@@ -20,7 +20,7 @@ export function cardFace(card, catalog) {
   return `<div class="card-face" data-tier="${esc(card.rarity)}" data-team="${esc(card.team)}" style="${esc(colors)}">
     <div class="card-top"><span class="card-code">KPL / ${number(card.serial)}</span><span class="tier">${esc(card.rarity)}</span></div>
     <div class="card-picture">
-      <span class="picture-mark" aria-hidden="true">✦</span>
+      <img class="arena" src="./assets/scenes/${esc(card.team)}.png" alt="">
       <img class="club-seal" src="./${esc(team.badge)}" alt="">
       <img class="portrait" src="./${esc(card.portrait)}" alt="">
     </div>

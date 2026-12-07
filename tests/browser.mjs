@@ -66,7 +66,7 @@ try {
       window.tearCapture.disconnect();
       for (const animation of seal.closest('.stage').getAnimations({ subtree: true })) {
         animation.pause();
-        animation.currentTime = 265;
+        animation.currentTime = 473;
       }
     });
     window.tearCapture.observe(document.querySelector('main'), { childList: true });
@@ -96,6 +96,12 @@ try {
   await desktop.mouse.up();
   await desktop.locator('.is-tearing .packet-seal').waitFor();
   assert.equal((await state(desktop)).ledger.length, 1);
+  assert.ok(await desktop.locator('.is-tearing .rip-trace').count());
+  const deckProgress = await desktop.locator('.is-tearing .emerging-deck').evaluate(deck => ({
+    opacity: Number(getComputedStyle(deck).opacity),
+    duration: deck.getAnimations()[0].effect.getTiming().duration,
+  }));
+  assert.ok(deckProgress.opacity > .75 && deckProgress.duration >= 900);
   await screenshot(desktop, '02-desktop-tear');
   assert.ok(await desktop.locator('.is-tearing .emerging-card').isVisible());
   await desktop.locator('.is-tearing').evaluate(node => node.getAnimations({ subtree: true }).forEach(animation => animation.play()));
@@ -111,6 +117,7 @@ try {
   await nav(desktop, '图鉴').click();
   await desktop.getByRole('heading', { name: '收藏图鉴' }).waitFor();
   assert.equal(await desktop.locator('.cards-grid .card-face').count(), 20);
+  await fit(desktop);
   await screenshot(desktop, '05-desktop-album');
   const shownPortraits = new Set();
   for (const card of cards) {
@@ -119,6 +126,8 @@ try {
     assert.equal(await face.getAttribute('data-team'), card.team);
     assert.equal(await face.getAttribute('data-tier'), card.rarity);
     assert.equal(await face.evaluate(el => el.style.getPropertyValue('--primary')), teams[card.team].primary);
+    assert.deepEqual(await face.locator('.portrait').evaluate(img => [img.naturalWidth, img.naturalHeight]), [24, 32]);
+    assert.deepEqual(await face.locator('.arena').evaluate(img => [img.naturalWidth, img.naturalHeight]), [88, 64]);
     shownPortraits.add(await face.locator('.portrait').getAttribute('src'));
     await control.click();
     if (card.serial === 2) await screenshot(desktop, '04-desktop-detail');
@@ -224,6 +233,7 @@ try {
   await screenshot(phone, '09-mobile-reveal');
   await touchTap(nav(phone, '图鉴'));
   await phone.getByRole('heading', { name: '收藏图鉴' }).waitFor();
+  await fit(phone);
   await screenshot(phone, '12-mobile-album');
   await touchTap(phone.locator('.cards-grid .card-tile').first());
   await phone.getByRole('dialog').waitFor();
@@ -251,7 +261,17 @@ try {
   await namedButton(adaptive, '开一包').click();
   await adaptive.locator('button.card-back').waitFor();
   assert.equal(await adaptive.locator('.stage').evaluate(stage => stage.getAnimations({ subtree: true }).length), 0);
-  checks.push('320/390/768/1024/1366/1440px 主页面无横向溢出，系统减少动画生效');
+  await namedButton(adaptive, '设置与存档').click();
+  await adaptive.getByLabel('开包动画').selectOption('full');
+  await adaptive.waitForFunction(() => document.documentElement.dataset.motion === 'full');
+  await adaptive.keyboard.press('Escape');
+  await adaptive.locator('button[data-action="reset"]').click();
+  await namedButton(adaptive, '开一包').click();
+  await adaptive.locator('.is-tearing').waitFor();
+  assert.ok(await adaptive.locator('.emerging-deck').evaluate(deck => deck.getAnimations().length > 0));
+  await adaptive.locator('button.card-back').waitFor();
+  assert.equal((await state(adaptive)).settings.motion, 'full');
+  checks.push('320/390/768/1024/1366/1440px 主页面无横向溢出，系统减少动画和手动完整动画均生效');
 
   const hub = await browser.newPage();
   for (const route of ['/', '/kpl2k/', '/guessing/', '/link/']) {

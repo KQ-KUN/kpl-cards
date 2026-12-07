@@ -6,5 +6,6 @@ docs/ui-reference/**/*.png
 local-portraits/
 verification/*.png
 verification/*.webm
+verification/*.gif
 verification/sample-cards/
 verification/local-result.json

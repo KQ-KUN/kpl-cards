@@ -53,7 +53,7 @@ function start(catalog) {
   const selected = () => catalog.packs.get(save.pack);
   const openingPack = () => receipt ? catalog.packs.get(receipt.batch.pack) : selected();
   const level = () => levelFor(stats.xp, catalog.rules);
-  const reduced = () => systemMotion.matches || save.settings.motion === 'reduced';
+  const reduced = () => save.settings.motion === 'reduced' || (save.settings.motion === 'system' && systemMotion.matches);
   const sound = key => playCue(key, save.settings.sound);
 
   function reload(next) {
@@ -104,11 +104,14 @@ function start(catalog) {
     const back = '<span aria-hidden="true">✦</span><b>赛场卡册</b><small>KPL SEASON SERIES</small>';
     if (phase === 'tearing' || phase === 'idle') {
       const tearing = phase === 'tearing';
+      const openingRare = tearing && receipt.results.some(({ card }) => ['SSR', 'UR'].includes(card.rarity));
       return `${heroTitle()}
         <section class="opening-layout" aria-label="${esc(pack.name)}">
-          <div class="stage ${tearing ? 'is-tearing' : ''}" ${common}>
-            ${tearing ? `<div class="emerging-card card-back" aria-hidden="true">${back}</div>` : ''}
-            <div class="stage-pack">${packArt(catalog, pack, { interactive: !tearing && !storageProblem })}</div>
+          <div class="stage ${tearing ? 'is-tearing' : ''} ${openingRare ? 'opening-rare' : ''}" ${common}>
+            ${tearing ? `<div class="emerging-deck${receipt.results.length > 1 ? ' stacked' : ''}" aria-hidden="true"><div class="emerging-card card-back">${back}</div></div>` : ''}
+            <div class="stage-pack">${packArt(catalog, pack, { interactive: !tearing && !storageProblem })}
+              ${tearing ? '<span class="rip-trace" aria-hidden="true"></span><span class="foil-flecks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''}
+            </div>
             <p class="stage-hint">${tearing ? '正在开包' : '向右划开封口'}</p>
           </div>
           <div class="opening-panel ${tearing ? 'during-tear' : ''}">
@@ -135,7 +138,7 @@ function start(catalog) {
       <section class="opening-layout">
         <div class="stage reveal-stage ${phase === 'revealing' ? 'is-revealing' : ''} ${rare ? 'rare-reveal' : ''}" ${common}>
           <div class="reveal-card">${card}</div>
-          <p class="stage-hint">${revealed ? esc(status) : '点击卡片翻面'}</p>
+          ${revealed ? '' : '<p class="stage-hint">点击卡片翻面</p>'}
         </div>
         <div class="opening-panel">
           ${multiple ? `<p class="pack-progress">${index + 1} / ${receipt.results.length}</p>` : ''}
@@ -159,7 +162,7 @@ function start(catalog) {
         <div><button type="button" class="secondary" data-action="reset">返回卡包</button>
         <button type="button" class="primary" data-action="ten">再开十包</button></div>
       </div>
-      <div class="cards-grid">${order.map(({ card, index }) => cardTile(card, catalog, receipt.results[index].copies === 1 ? '新卡' : '重复')).join('')}</div>`;
+      <div class="cards-grid result-spread">${order.map(({ card, index }) => cardTile(card, catalog, receipt.results[index].copies === 1 ? '新卡' : '重复')).join('')}</div>`;
   }
 
   function chooseOption(value, current, label) {
@@ -238,7 +241,11 @@ function start(catalog) {
       const last = save.ledger.at(-1);
       present(`<div class="dialog-content"><h2 id="dialog-title">设置与存档</h2>
         <label class="check-row"><input type="checkbox" data-setting="sound" ${save.settings.sound ? 'checked' : ''}> 交互音效</label>
-        <label class="check-row"><input type="checkbox" data-setting="motion" ${save.settings.motion === 'reduced' ? 'checked' : ''}> 始终减少动画</label>
+        <label class="motion-row">开包动画<select data-setting="motion">
+          ${chooseOption('system', save.settings.motion, systemMotion.matches ? '跟随系统（简化）' : '跟随系统（完整）')}
+          ${chooseOption('full', save.settings.motion, '完整动画')}
+          ${chooseOption('reduced', save.settings.motion, '减少动画')}
+        </select></label>
         <h3>本地存档</h3>
         <p class="feedback">${last ? `最近开包 ${esc(dateWithYear.format(last.at))}` : '进度保存在当前浏览器。'}</p>
         <div class="dialog-actions"><button type="button" class="secondary" data-action="export" ${storageProblem ? 'disabled' : ''}>导出存档</button>
@@ -250,10 +257,10 @@ function start(catalog) {
     }
   }
 
-  async function waitAnimation(selector) {
+  async function waitAnimation(selector, subtree = false) {
     if (reduced()) return;
     const element = main.querySelector(selector);
-    const animations = element?.getAnimations() ?? [];
+    const animations = element?.getAnimations?.({ subtree }) ?? [];
     await Promise.allSettled(animations.map(animation => animation.finished));
   }
 
@@ -294,7 +301,7 @@ function start(catalog) {
       index = 0;
       phase = 'tearing';
       render();
-      await waitAnimation('.is-tearing .packet-seal');
+      await waitAnimation('.is-tearing', true);
       phase = 'sealed-card';
       if (externalChange) synchronize();
       render();
@@ -390,12 +397,13 @@ function start(catalog) {
       focus(`[data-filter="${filter}"]`);
     }
     if (setting) {
-      const value = setting === 'sound' ? changed.checked : (changed.checked ? 'reduced' : 'system');
+      const value = setting === 'sound' ? changed.checked : changed.value;
       try {
         reload(await repository.update(fresh => ({ ...fresh, settings: { ...fresh.settings, [setting]: value } })));
         render();
       } catch {
-        changed.checked = !changed.checked;
+        if (setting === 'sound') changed.checked = save.settings.sound;
+        else changed.value = save.settings.motion;
         dialog.querySelector('#import-feedback').textContent = '无法保存设置';
       }
     }

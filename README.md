@@ -25,16 +25,6 @@ npm run dev -- --dist
 - [稀有度配置](data/rarities.json) · [卡包配置](data/packs.json) · [战队主题](data/teams.json)
 - [头像批处理](tools/generate_pixel_avatars.py) · [造型参数](tools/portraits.json)
 
-已有头像 PNG 可直接运行游戏。重绘首批像素资产需要 Python 与 Pillow，可执行 `python tools/generate_pixel_avatars.py --samples verification/portrait-trials.png`。
-
-当前本地试玩另有真人照片来源版。需要 Python、Pillow、NumPy 和 OpenCV。在游戏目录依次运行以下命令。
-
-```powershell
-python tools/generate_photo_portraits.py .. --samples verification/v02-photo-styles.png
-npm run build -- --local-portraits
-npm run dev -- --dist
-```
-
-缓存照片的派生文件放在 Git 忽略的 `local-portraits/`。默认 `npm run build` 使用仓库内美术资产。界面与动效参考及浏览器录像见 [开包改版观察](docs/OPENING_REDESIGN.md)。
+卡面包含原创全身像素角色与战队色赛场。重绘需要 Python 与 Pillow，可运行 `python tools/generate_pixel_avatars.py --samples verification/v03-sprite-samples.png`。动画提供跟随系统、完整动画、减少动画三种设置。开包实录对照见 [像素角色与开包演出](docs/SPRITES_AND_OPENING.md)。
 
 独立本地仓库使用 `codex/cards-v0.1`。平台正式接入需给注册表提供独立仓库地址、锁定提交和 `dist` 静态构建配置。当前预览将游戏挂载到本地 `/cards/`，其余路径由现有平台构建目录提供。

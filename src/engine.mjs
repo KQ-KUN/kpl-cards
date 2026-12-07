@@ -8,7 +8,7 @@ export const emptySave = () => ({ version: SAVE_VERSION, ledger: [], settings: {
 
 export function validateSave(value, catalog) {
   if (!value || value.version !== SAVE_VERSION || !Array.isArray(value.ledger) || !catalog.packs.has(value.pack)
-      || typeof value.settings?.sound !== 'boolean' || !['system', 'reduced'].includes(value.settings?.motion)) {
+      || typeof value.settings?.sound !== 'boolean' || !['system', 'full', 'reduced'].includes(value.settings?.motion)) {
     throw new Error('存档格式或版本不匹配');
   }
   const ids = new Set();
