@@ -46,14 +46,14 @@ export function packArt(catalog, pack, { mini = false, interactive = false } = {
     style="--packet-ink:${esc(theme.color)};--packet-foil:${esc(theme.accent)}">
     <span class="packet-body">
       <span class="packet-border">
-        <span class="packet-edition">KPL · SEASON SERIES</span>
-        <span class="packet-spark" aria-hidden="true">✦</span>
+        <span class="packet-edition">赛季收藏 / 01</span>
         <img src="./assets/pack/${esc(pack.mark)}.png" alt="" draggable="false">
         <b>${esc(pack.name)}</b>
-        <span class="packet-stars" aria-hidden="true">✦ &nbsp; ✦ &nbsp; ✦</span>
+        <span class="packet-stars" aria-hidden="true">KPL CARDS</span>
       </span>
     </span>
-    <span class="packet-seal" aria-hidden="true"><span>▷ ▷ ▷</span></span>
+    <span class="packet-mouth" aria-hidden="true"><i class="packet-crease"></i></span>
+    <span class="packet-seal" aria-hidden="true"><span>⇢</span></span>
   </${tag}>`;
 }
 

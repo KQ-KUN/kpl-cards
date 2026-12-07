@@ -1,6 +1,6 @@
 import { summarizeDraw } from './batch.mjs';
 import { createCatalog, draw, emptySave, levelFor, makeRepository, parseSave, probabilities, STORE, tally } from './engine.mjs';
-import { cardFace, cardTile, detailMarkup, esc, heading, packArt, packTheme, themeFor } from './render.mjs';
+import { cardTile, detailMarkup, esc, heading, packArt, packTheme } from './render.mjs';
 import { downloadBlob, makeShare } from './share.mjs';
 import { playCue } from './sound.mjs';
 
@@ -87,26 +87,13 @@ function start(catalog) {
   function lvBadge() {
     const progress = stats.xp % catalog.rules.xpPerLevel;
     return `<div class="level-meter">
-      <span class="level-icon" aria-hidden="true">✦</span>
       <div><div class="level-label"><b>Lv. ${level()}</b><span>${progress} / ${catalog.rules.xpPerLevel} XP</span></div>
       <progress aria-label="本级经验" max="${catalog.rules.xpPerLevel}" value="${progress}"></progress></div>
     </div>`;
   }
 
   function heroTitle() {
-    return `<div class="hero-head"><div><h1>赛场卡册<span aria-hidden="true">✦</span></h1><p>首刊 / KPL 选手赛季卡</p></div>${lvBadge()}</div>`;
-  }
-
-  function collectionStrip() {
-    return `<section class="collection-strip" aria-labelledby="sample-heading">
-      <div class="strip-head"><div><h2 id="sample-heading">首刊选手</h2><span>${stats.counts.size} / ${catalog.cards.size} 已收录</span></div><a href="#album">查看图鉴 <span aria-hidden="true">↗</span></a></div>
-      <div class="featured">${[...catalog.cards.values()].slice(0, 4).map(card => cardTile(card, catalog)).join('')}</div>
-    </section>`;
-  }
-
-  function panelIntro(pack) {
-    return `<div class="pack-meta"><span class="pack-section">每包 1 张</span><span>免费</span></div>
-      <h2>${esc(pack.name)}</h2><p>${pack.eligible.length} 款赛季卡</p>`;
+    return `<div class="hero-head"><div><h1>赛场卡册</h1><p>首刊 · KPL 选手赛季卡</p></div>${lvBadge()}</div>`;
   }
 
   function home() {
@@ -114,25 +101,25 @@ function start(catalog) {
     const theme = packTheme(catalog, pack);
     const common = `style="--stage:${esc(theme.theme)};--stage-ink:${esc(theme.color)}"`;
     if (phase === 'summary') return resultsPage(pack, common);
+    const back = '<span aria-hidden="true">✦</span><b>赛场卡册</b><small>KPL SEASON SERIES</small>';
     if (phase === 'tearing' || phase === 'idle') {
       const tearing = phase === 'tearing';
       return `${heroTitle()}
-        <section class="opening-layout">
+        <section class="opening-layout" aria-label="${esc(pack.name)}">
           <div class="stage ${tearing ? 'is-tearing' : ''}" ${common}>
-            <div class="court" aria-hidden="true"></div><i class="stage-star star-one" aria-hidden="true">✦</i><i class="stage-star star-two" aria-hidden="true">✧</i>
+            ${tearing ? `<div class="emerging-card card-back" aria-hidden="true">${back}</div>` : ''}
             <div class="stage-pack">${packArt(catalog, pack, { interactive: !tearing && !storageProblem })}</div>
-            <p class="stage-hint">${tearing ? '卡包开启中' : '点击或向右撕开'}</p>
+            <p class="stage-hint">${tearing ? '正在开包' : '向右划开封口'}</p>
           </div>
-          <div class="opening-panel">
-            <div>${panelIntro(pack)}</div>
+          <div class="opening-panel ${tearing ? 'during-tear' : ''}">
             <div class="opening-actions">
               ${storageProblem ? '<p role="alert" class="error">原存档无法读取。可从设置导入备份。</p>' : ''}
-              <button type="button" class="primary" data-action="tear" ${tearing || storageProblem ? 'disabled' : ''}>开一包 <span aria-hidden="true">↗</span></button>
-              <button type="button" class="secondary" data-action="ten" ${tearing || storageProblem ? 'disabled' : ''}>开十包 <span>×10</span></button>
-              <div class="pack-links"><a href="#market">更换卡包</a><button type="button" class="text-button" data-action="odds">抽卡概率</button></div>
+              <button type="button" class="primary" data-action="tear" ${tearing || storageProblem ? 'disabled' : ''}>开一包</button>
+              <button type="button" class="secondary" data-action="ten" ${tearing || storageProblem ? 'disabled' : ''}>开十包</button>
             </div>
+            <div class="pack-links"><a href="#market">更换卡包</a><button type="button" class="text-button" data-action="odds">抽卡概率</button></div>
           </div>
-        </section>${collectionStrip()}`;
+        </section>`;
     }
     const result = receipt.results[index];
     const revealed = phase === 'revealed' || phase === 'revealing';
@@ -140,7 +127,6 @@ function start(catalog) {
     const multiple = receipt.results.length > 1;
     const rare = ['SSR', 'UR'].includes(result.card.rarity) && revealed;
     const status = result.copies === 1 ? '新卡' : `已收录 ×${result.copies}`;
-    const back = '<span aria-hidden="true">✦</span><b>赛场卡册</b><small>KPL SEASON SERIES</small>';
     const front = cardTile(result.card, catalog, status);
     const card = phase === 'revealing'
       ? `<div class="turn-back card-back" inert>${back}</div><div class="turn-front" inert>${front}</div>`
@@ -148,21 +134,18 @@ function start(catalog) {
     return `${heroTitle()}
       <section class="opening-layout">
         <div class="stage reveal-stage ${phase === 'revealing' ? 'is-revealing' : ''} ${rare ? 'rare-reveal' : ''}" ${common}>
-          <div class="court" aria-hidden="true"></div>
           <div class="reveal-card">${card}</div>
           <p class="stage-hint">${revealed ? esc(status) : '点击卡片翻面'}</p>
         </div>
         <div class="opening-panel">
-          <div><div class="pack-meta"><span class="pack-section">${esc(pack.name)}</span><span>${index + 1} / ${receipt.results.length}</span></div>
-          <h2>${revealed ? esc(result.card.name) : '卡片已拆出'}</h2>
-          <p>${revealed ? esc(themeFor(catalog, result.card).name) + ' · ' + esc(result.card.rarity) : ''}</p></div>
+          ${multiple ? `<p class="pack-progress">${index + 1} / ${receipt.results.length}</p>` : ''}
           <div class="opening-actions">
             ${!revealed ? '<button type="button" class="primary" data-action="flip">翻开卡片 <span aria-hidden="true">↗</span></button>' :
               multiple ? `<button type="button" class="primary" data-action="next"${frozen}>${index + 1 < receipt.results.length ? '下一张' : '查看本次结果'} <span aria-hidden="true">→</span></button>` :
                 `<button type="button" class="primary" data-action="tear"${frozen}>再开一包 <span aria-hidden="true">↗</span></button><a class="secondary button-link" href="#album">查看图鉴</a>`}
             ${multiple ? `<button type="button" class="secondary" data-action="skip"${frozen}>全部翻开</button>` : ''}
-            <button type="button" class="text-button" data-action="reset"${frozen}>返回卡包</button>
           </div>
+          <button type="button" class="text-button" data-action="reset"${frozen}>返回卡包</button>
         </div>
       </section>`;
   }
@@ -274,6 +257,26 @@ function start(catalog) {
     await Promise.allSettled(animations.map(animation => animation.finished));
   }
 
+  function paintTear(packet, progress) {
+    const seal = packet.querySelector('.packet-seal');
+    const mouth = packet.querySelector('.packet-mouth');
+    const crease = packet.querySelector('.packet-crease');
+    if (progress === 0) {
+      seal.style.removeProperty('clip-path');
+      mouth.style.removeProperty('clip-path');
+      crease.style.removeProperty('opacity');
+      packet.classList.remove('under-tension');
+      return;
+    }
+    packet.classList.add('under-tension');
+    const fold = Math.round(progress * 100);
+    const open = Math.max(0, fold - 4);
+    const bent = Math.round(57 + 41 * progress);
+    seal.style.clipPath = `polygon(0 0, 100% 0, 100% 100%, ${fold}% 100%, ${open}% 76%, ${Math.round(open * .45)}% ${bent - 24}%, 0 33%)`;
+    mouth.style.clipPath = `polygon(0 0, ${fold}% 9%, ${open}% 23%, ${Math.round(open * .48)}% 64%, 0 87%)`;
+    crease.style.opacity = '.9';
+  }
+
   async function open(count) {
     if (busy || storageProblem || !['idle', 'revealed', 'summary'].includes(phase)) return;
     busy = true;
@@ -298,6 +301,8 @@ function start(catalog) {
       focus('.card-back');
       announcer.textContent = `已开启 ${count} 包。${level() > beforeLevel ? '升至 ' + level() + ' 级。' : ''}`;
     } catch (error) {
+      const packet = main.querySelector('button.packet.under-tension');
+      if (packet) paintTear(packet, 0);
       say(error.message || '写入存档失败，请重试');
     } finally { busy = false; }
   }
@@ -439,12 +444,12 @@ function start(catalog) {
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
     if (Math.abs(dy) > 24 && Math.abs(dy) > dx) {
-      drag.packet.style.removeProperty('--drag');
+      paintTear(drag.packet, 0);
       suppressPacketClick = true;
       drag = null;
       return;
     }
-    if (!reduced()) drag.packet.style.setProperty('--drag', Math.max(0, Math.min(dx, 58)) + 'px');
+    if (!reduced()) paintTear(drag.packet, Math.max(0, Math.min(1, dx / (drag.packet.offsetWidth * .60))));
   });
   main.addEventListener('pointerup', event => {
     if (touchFlip?.id === event.pointerId) {
@@ -456,15 +461,19 @@ function start(catalog) {
     if (drag?.id !== event.pointerId) return;
     const { packet, startX, startY } = drag;
     drag = null;
-    packet.style.removeProperty('--drag');
     const dx = event.clientX - startX;
     const dy = event.clientY - startY;
     suppressPacketClick = Math.hypot(dx, dy) > 10;
-    if (dx > 44 && Math.abs(dy) < 48) void open(1);
+    if (dx > 44 && Math.abs(dy) < 48) {
+      if (!reduced()) paintTear(packet, 1);
+      void open(1);
+    } else {
+      paintTear(packet, 0);
+    }
   });
   main.addEventListener('pointercancel', event => {
     if (touchFlip?.id === event.pointerId) touchFlip = null;
-    if (drag?.id === event.pointerId) { drag.packet.style.removeProperty('--drag'); drag = null; }
+    if (drag?.id === event.pointerId) { paintTear(drag.packet, 0); drag = null; }
   });
   dialog.addEventListener('close', () => { if (detailReturn?.isConnected) detailReturn.focus(); });
   window.addEventListener('hashchange', () => {

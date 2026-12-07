@@ -21,7 +21,7 @@ const readJson = async name => JSON.parse(await readFile(new URL(`../data/${name
 const cards = await readJson('cards');
 const teams = await readJson('teams');
 const originPage = [];
-const cardLoaded = page => page.locator('.portrait').first().waitFor();
+const packLoaded = page => page.locator('.packet-border img').first().waitFor();
 const namedButton = (page, name) => page.getByRole('button', { name, exact: true });
 const nav = (page, name) => page.getByRole('navigation').getByRole('link', { name, exact: true });
 const download = async (page, action) => {
@@ -49,7 +49,7 @@ try {
   const desktop = await desktopContext.newPage();
   monitor(desktop);
   assert.equal((await desktop.goto(url, { waitUntil: 'networkidle' })).status(), 200);
-  await cardLoaded(desktop);
+  await packLoaded(desktop);
   await fit(desktop);
   await screenshot(desktop, '01-desktop-home');
   await namedButton(desktop, '抽卡概率').click();
@@ -64,13 +64,10 @@ try {
       const seal = document.querySelector('.is-tearing .packet-seal');
       if (!seal) return;
       window.tearCapture.disconnect();
-      const animation = seal.getAnimations()[0];
-      if (!animation) return;
-      animation.pause();
-      animation.currentTime = 135;
-      const body = document.querySelector('.is-tearing .packet-body').getAnimations()[0];
-      body.pause();
-      body.currentTime = 135;
+      for (const animation of seal.closest('.stage').getAnimations({ subtree: true })) {
+        animation.pause();
+        animation.currentTime = 265;
+      }
     });
     window.tearCapture.observe(document.querySelector('main'), { childList: true });
   });
@@ -79,8 +76,11 @@ try {
   await desktop.mouse.move(packetBounds.x + 80, packetBounds.y + 75);
   await desktop.mouse.down();
   await desktop.mouse.move(packetBounds.x + 107, packetBounds.y + 75, { steps: 4 });
+  assert.match(await packet.locator('.packet-mouth').evaluate(el => el.style.clipPath), /^polygon/);
+  await screenshot(desktop, 'v02-mid-gesture');
   await desktop.mouse.up();
   assert.equal(await state(desktop), null, 'a partial tear should not submit a draw');
+  assert.equal(await packet.locator('.packet-mouth').evaluate(el => el.style.clipPath), '');
   await desktop.evaluate(() => {
     const next = Math.random;
     let remaining = 2;
@@ -97,10 +97,11 @@ try {
   await desktop.locator('.is-tearing .packet-seal').waitFor();
   assert.equal((await state(desktop)).ledger.length, 1);
   await screenshot(desktop, '02-desktop-tear');
-  await desktop.locator('.is-tearing .packet').evaluate(node => node.getAnimations({ subtree: true }).forEach(animation => animation.play()));
-  await desktop.locator('.card-back').waitFor();
+  assert.ok(await desktop.locator('.is-tearing .emerging-card').isVisible());
+  await desktop.locator('.is-tearing').evaluate(node => node.getAnimations({ subtree: true }).forEach(animation => animation.play()));
+  await desktop.locator('button.card-back').waitFor();
   await screenshot(desktop, '03-desktop-card-back');
-  await desktop.locator('.card-back').press('Enter');
+  await desktop.locator('button.card-back').press('Enter');
   await desktop.locator('.reveal-card .player').waitFor();
   assert.equal(await desktop.locator('.rare-reveal .card-face').getAttribute('data-tier'), 'UR');
   assert.equal(await desktop.locator('.reveal-card .card-status').textContent(), '新卡');
@@ -139,9 +140,9 @@ try {
   await screenshot(desktop, '06-desktop-market');
   await namedButton(desktop, '特辑').click();
   await desktop.locator('button[data-id="fmvp"]').click();
-  await namedButton(desktop, '开十包 ×10').click();
-  await desktop.locator('.card-back').waitFor();
-  await desktop.locator('.card-back').click();
+  await namedButton(desktop, '开十包').click();
+  await desktop.locator('button.card-back').waitFor();
+  await desktop.locator('button.card-back').click();
   await namedButton(desktop, '下一张').click();
   assert.ok(await desktop.locator('button.card-back').isVisible());
   await namedButton(desktop, '全部翻开').click();
@@ -188,7 +189,7 @@ try {
   await sibling.goto(url, { waitUntil: 'networkidle' });
   const one = page => namedButton(page, '开一包').click();
   await Promise.all([one(desktop), one(sibling)]);
-  await Promise.all([desktop.locator('.card-back').waitFor(), sibling.locator('.card-back').waitFor()]);
+  await Promise.all([desktop.locator('button.card-back').waitFor(), sibling.locator('button.card-back').waitFor()]);
   const combined = await state(sibling);
   assert.equal(combined.ledger.length, 4);
   assert.equal(combined.ledger.flatMap(batch => batch.cards).length, 13);
@@ -248,7 +249,7 @@ try {
   }
   await nav(adaptive, '开包').click();
   await namedButton(adaptive, '开一包').click();
-  await adaptive.locator('.card-back').waitFor();
+  await adaptive.locator('button.card-back').waitFor();
   assert.equal(await adaptive.locator('.stage').evaluate(stage => stage.getAnimations({ subtree: true }).length), 0);
   checks.push('320/390/768/1024/1366/1440px 主页面无横向溢出，系统减少动画生效');
 

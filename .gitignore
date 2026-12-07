@@ -2,6 +2,9 @@ dist/
 node_modules/
 __pycache__/
 docs/ui-reference/*.png
+docs/ui-reference/**/*.png
+local-portraits/
 verification/*.png
+verification/*.webm
 verification/sample-cards/
 verification/local-result.json

@@ -27,6 +27,8 @@
 
 [20 张分享样卡](../verification/sample-cards/) · [三套像素头像试样](../verification/portrait-trials.png)
 
+开包改版复跑了上表验收，并增加拖动一小段时封口出现裂口、松手回位且不扣包、撕离中卡背可见三项浏览器断言。改版参考、录像和真实照片对照见 [开包改版观察](OPENING_REDESIGN.md)。
+
 ## 复跑
 
 在游戏目录执行 `npm test`、`npm run build`，用 `npm run dev -- --dist` 启动预览。另一个终端执行 `npm run test:browser`。若 Playwright 来自现有工具环境，可用 `CARDS_PLAYWRIGHT` 指向该模块、用 `CARDS_CHROMIUM` 指向对应 Chromium 程序。预览使用其他端口时设置 `CARDS_URL`。最后四个路由冒烟测试读取同级 `kplgame/dist/` 中的既有平台构建。
