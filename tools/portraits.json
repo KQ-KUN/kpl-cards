@@ -1,0 +1,17 @@
+{
+  "yinuo":{"jaw":13,"height":0,"hair":"sweep","hairColor":"#36282a","skin":"#f4bf9f","eyes":"soft","mouth":"smile","kit":"wide"},
+  "fly":{"jaw":14,"height":1,"hair":"brush","hairColor":"#322826","skin":"#e9ad86","eyes":"flat","mouth":"line","kit":"v"},
+  "qingrong":{"jaw":12,"height":0,"hair":"split","hairColor":"#312927","skin":"#f3c4a5","eyes":"soft","mouth":"line","kit":"v"},
+  "nuanyang":{"jaw":12,"height":1,"hair":"fringe","hairColor":"#322c2b","skin":"#f0b28f","eyes":"round","mouth":"smile","kit":"wide"},
+  "cat":{"jaw":13,"height":1,"hair":"cropped","hairColor":"#373136","skin":"#e9ae92","eyes":"flat","glasses":"square","mouth":"smile","kit":"stripe"},
+  "huahai":{"jaw":13,"height":0,"hair":"round","hairColor":"#30272a","skin":"#edb592","eyes":"flat","mouth":"smile","kit":"stripe"},
+  "wuwei":{"jaw":12,"height":1,"hair":"side","hairColor":"#3e2d2a","skin":"#f2bf9c","eyes":"soft","mouth":"smile","kit":"wide"},
+  "xiaopang":{"jaw":16,"height":1,"hair":"cropped","hairColor":"#302828","skin":"#eab38e","eyes":"soft","mouth":"smile","kit":"v"},
+  "jiuwei":{"jaw":12,"height":0,"hair":"wave","hairColor":"#6c4840","skin":"#f3c0a4","eyes":"flat","mouth":"line","kit":"stripe"},
+  "qiancheng":{"jaw":12,"height":1,"hair":"round","hairColor":"#332a2c","skin":"#eeb79c","eyes":"round","mouth":"smile","kit":"wide"},
+  "laoshuai":{"jaw":14,"height":1,"hair":"brush","hairColor":"#302b2a","skin":"#e6ae8c","eyes":"flat","mouth":"line","kit":"wide"},
+  "jiucheng":{"jaw":12,"height":1,"hair":"fringe","hairColor":"#382c31","skin":"#edbd9e","eyes":"flat","mouth":"line","kit":"v"},
+  "adou":{"jaw":14,"height":0,"hair":"split","hairColor":"#322829","skin":"#ebaf92","eyes":"soft","mouth":"smile","kit":"stripe"},
+  "dashuai":{"jaw":15,"height":0,"hair":"cropped","hairColor":"#342b2b","skin":"#e8ad8c","eyes":"flat","mouth":"line","kit":"stripe"},
+  "qingqing":{"jaw":12,"height":0,"hair":"fringe","hairColor":"#332729","skin":"#efba9a","eyes":"soft","mouth":"line","kit":"v"}
+}

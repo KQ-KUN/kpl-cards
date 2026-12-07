@@ -1,0 +1,16 @@
+# 修改文件清单
+
+| 路径 | 内容 |
+| --- | --- |
+| `index.html`、`style.css` | 刊头、开包台、卡面、市场、收藏图鉴和响应式样式 |
+| `src/app.mjs`、`src/render.mjs` | 页内导航、撕包与逐卡翻面、结果、筛选、卡牌详情和存档交互 |
+| `src/engine.mjs`、`src/batch.mjs` | 主题卡池、权重、经验、批次账本、存档校验、连抽统计 |
+| `src/share.mjs`、`src/sound.mjs` | 本地 PNG 分享图和可关闭的合成音效 |
+| `data/cards.json`、`data/teams.json`、`data/packs.json`、`data/rarities.json` | 20 张卡牌快照、战队主题、19 种卡包与五档稀有度 |
+| `assets/portraits/`、`assets/teams/`、`assets/pack/` | 20 个透明像素头像、11 个时期徽记、4 个卡包图案 |
+| `tools/import-cards.mjs`、`tools/selection.json`、`tools/portraits.json`、`tools/generate_pixel_avatars.py` | KPL2K 快照导入、首刊赛季选材、头像参数与批量绘制 |
+| `tools/build.mjs`、`tools/serve.mjs`、`package.json`、`.gitignore` | 独立构建、子路径预览和测试命令 |
+| `tests/engine.test.mjs`、`tests/browser.mjs` | 抽卡、存档与 Playwright 操作回归 |
+| `README.md`、`UPSTREAM_RESEARCH.md`、`docs/`、`licenses/eric-thy-MIT.txt` | 使用方法、来源和复用、扩充清单、版本记录和许可证 |
+
+参考游戏截图位于 `docs/ui-reference/`，交付截图及分享样卡位于 `verification/`。两处均作为本地验收资料。新增源码与素材集中在独立仓库 `cards/`。

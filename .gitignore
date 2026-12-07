@@ -1,0 +1,7 @@
+dist/
+node_modules/
+__pycache__/
+docs/ui-reference/*.png
+verification/*.png
+verification/sample-cards/
+verification/local-result.json

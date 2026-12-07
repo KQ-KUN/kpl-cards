@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "e6d65d36a03823b1be7cfd0abc206c1c676e764c",
+  "inputs": {
+    "processed/players.json": "c104a8104513fd916c89b2763bdea5652c4eff16f8fd7decf31b2870ac4f5d79",
+    "processed/seasons.json": "c6645f98bf1345d121dcfd1e4c24ff3a9da3526fe429d14561ced5ad258f8dfa",
+    "processed/franchises.json": "3bb3bea7aa2385d8c9ecc9130c6134ba9ac73d9cbe2f3246deb761dc58d1e763",
+    "processed/player_season_stats.json": "e2d76857aadd8b346ec4aceec85b17e02181512af833c1b8c5e95d3ec77fe98a",
+    "processed/player_attribution.json": "69919f06dd571eaa54eb6993efb363ffb578e4c69f10b3e067788a70bb8e42ea",
+    "curated/championships.json": "cab77ba1e36dd8308dee47bd7d995bf1a47b11efe9b45bdb4f775a9b6338168f"
+  }
+}

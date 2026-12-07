@@ -1,0 +1,22 @@
+[
+  {"id":"yinuo","player":"924F7C93F262FC99443B7C27E9A3D6AA","season":"KPL2024S2","team":"10027","tier":"SSR","champ":"KPL2024S2"},
+  {"id":"fly","player":"81AEA3A32BA205D61F400FA612808490","season":"KPL2023S1","team":"10001","tier":"UR","champ":"KPL2023S1","fmvp":"https://m.bjnews.com.cn/detail/1683985680169391.html","story":"重庆狼队在总决赛以 4 比 1 战胜北京 WB，Fly 获得总决赛最有价值选手。"},
+  {"id":"qingrong","player":"B9134A31BCF50E4600D1DEDFB79A2735","season":"KPL2021S1","team":"10007","tier":"SSR","champ":"KPL2021S1","fmvp":"https://finance.sina.cn/2021-06-27/detail-ikqciyzk2060781.d.html","story":"南京 Hero 久竞以 4 比 3 战胜广州 TTG。清融继冬冠杯后，再次获得总决赛最有价值选手。"},
+  {"id":"nuanyang","player":"B61E31C87EB42BE852DEADE5273AB0DE","season":"L20200003","team":"10003","tier":"SR","champ":"KCC2020","fmvp":"https://www.ttplus.cn/publish/app/data/2020/08/17/332020/os_news.html","story":"TS 在世冠总决赛连赢四局逆转 DYG，暖阳获得该届总决赛最有价值选手。"},
+  {"id":"cat","player":"A25A35A18EE5DC93117789871D929E83","season":"KPL2023S1","team":"10031","tier":"SR"},
+  {"id":"huahai","player":"6317ACA4810A9CE2501FA24B0050C02F","season":"KPL2022S1","team":"10006","tier":"SSR","champ":"KPL2022S1"},
+  {"id":"wuwei","player":"F95EE73A43207678BF73129A2717E243","season":"KCC2020W","team":"10007","tier":"R","champ":"KCC2020W"},
+  {"id":"xiaopang","player":"32A60408B2D697ABC6F8F84919412C37","season":"KPL2022S2","team":"10001","tier":"UR","champ":"KPL2022S2","fmvp":"https://www.sina.cn/news/detail/5339029186808944.html","story":"重庆狼队以 4 比 2 战胜武汉 eStarPro，打野选手小胖获得总决赛最有价值选手。"},
+  {"id":"jiuwei","player":"5CAC8191AF8F3503F7D7C9B3A3D5D171","season":"KPL2021S1","team":"10017","tier":"R"},
+  {"id":"qiancheng","player":"B85FF8B85DEC3E142B8FD38CF06AE36F","season":"KPL2021S1","team":"10017","tier":"N"},
+  {"id":"laoshuai","player":"BTL老帅","season":"L20190004","team":"10027","tier":"UR","champ":"KPL2019S2","fmvp":"https://tyj.wuhan.gov.cn/zwgk_47/tydt/202001/t20200114_803756.html","story":"AG 超玩会以 4 比 1 击败 QGhappy，拿下队史首座 KPL 冠军。老帅获颁总决赛最有价值选手奖杯。"},
+  {"id":"jiucheng","player":"919D5E5E2A9039A5E7393859C9B4E012","season":"L20200001","team":"10008","tier":"SR"},
+  {"id":"adou","player":"6D54271544D17B374436D7189EEBC522","season":"L20200001","team":"10003","tier":"R","champ":"KPL2020S1"},
+  {"id":"dashuai","player":"2B8B4F16F808BA4F7BB5D862DBB85C89","season":"KPL2024S2","team":"10027","tier":"SR","champ":"KPL2024S2"},
+  {"id":"fly","player":"81AEA3A32BA205D61F400FA612808490","season":"KPL2024S2","team":"10018","tier":"R"},
+  {"id":"jiuwei","player":"5CAC8191AF8F3503F7D7C9B3A3D5D171","season":"KPL2024S2","team":"10031","tier":"N"},
+  {"id":"qiancheng","player":"B85FF8B85DEC3E142B8FD38CF06AE36F","season":"KPL2024S2","team":"10008","tier":"N"},
+  {"id":"adou","player":"6D54271544D17B374436D7189EEBC522","season":"KPL2024S2","team":"10016","tier":"N"},
+  {"id":"qingrong","player":"B9134A31BCF50E4600D1DEDFB79A2735","season":"KPL2022S2","team":"10006","tier":"N"},
+  {"id":"qingqing","player":"7E1379DA0DE522674BE6D3D950792E19","season":"KPL2023S2","team":"10017","tier":"R","champ":"KPL2023S2"}
+]
