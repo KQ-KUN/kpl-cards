@@ -1,7 +1,7 @@
 import { summarizeDraw } from './batch.mjs';
 import { artFor } from './art.mjs';
 import { collectionGoals } from './collections.mjs';
-import { claimPack, createCatalog, draw, emptySave, levelFor, makeRepository, marketStatus, parseSave, probabilities, STORE, tally } from './engine.mjs';
+import { cardProbability, claimPack, createCatalog, draw, emptySave, levelFor, makeRepository, marketStatus, parseSave, probabilities, STORE, tally } from './engine.mjs';
 import { cardTile, detailMarkup, esc, heading, packArt, packTheme, themeFor } from './render.mjs';
 import { downloadBlob, makeShare } from './share.mjs';
 import { playCue } from './sound.mjs';
@@ -114,7 +114,7 @@ function start(catalog) {
   }
 
   function heroTitle() {
-    return `<div class="hero-head"><div><h1>赛场卡册</h1><p>V0.2 测试版 · KPL 选手赛季卡</p></div>${lvBadge()}</div>`;
+    return `<div class="hero-head"><div><h1>赛场卡册</h1><p>已收录 ${stats.counts.size} / ${catalog.cards.size} 张 · <a href="#album" class="text-button">查看图鉴</a></p></div>${lvBadge()}</div>`;
   }
 
   function home() {
@@ -167,7 +167,7 @@ function start(catalog) {
           <div class="opening-actions">
             ${!revealed ? '<button type="button" class="primary" data-action="flip">翻开卡片 <span aria-hidden="true">↗</span></button>' :
               multiple ? `<button type="button" class="primary" data-action="next"${frozen}>${index + 1 < receipt.results.length ? '下一张' : '查看本次结果'} <span aria-hidden="true">→</span></button>` :
-                `<button type="button" class="primary" data-action="tear"${frozen}>${selected().id === pack.id ? '再开一包' : '开基础包'} <span aria-hidden="true">↗</span></button><a class="secondary button-link" href="#album">查看图鉴</a>`}
+                `<button type="button" class="primary" data-action="tear"${frozen}>${selected().id === pack.id ? '再开一包' : '开基础包'} <span aria-hidden="true">↗</span></button>${selected().id === 'base' ? '<button type="button" class="secondary" data-action="ten"' + frozen + '>开十包</button>' : '<a class="secondary button-link" href="#album">查看图鉴</a>'}`}
             ${multiple ? `<button type="button" class="secondary" data-action="skip"${frozen}>全部翻开</button>` : ''}
           </div>
           <button type="button" class="text-button" data-action="reset"${frozen}>返回卡包</button>
@@ -178,7 +178,7 @@ function start(catalog) {
   function resultsPage(pack, common) {
     const { order, counts } = summarizeDraw(receipt.results.map(result => result.card), catalog.rules.tiers);
     const newCount = receipt.results.filter(result => result.copies === 1).length;
-    return `${heading(pack.id === 'base' ? '十连结果' : '本次开包', `<span>${esc(pack.name)} · ${newCount} 张新卡</span>`)}
+    return `${heading(pack.id === 'base' ? '十连结果' : '本次开包', `<span>${esc(pack.name)} · ${newCount} 张新卡 · ${receipt.results.length - newCount} 张重复</span>`)}
       <div class="result-controls" ${common}>
         <p>${counts.flatMap((count, i) => count ? [`<span>${catalog.rules.tiers[i]} ×${count}</span>`] : []).join('')}</p>
         <div><button type="button" class="secondary" data-action="reset">返回卡包</button>
@@ -198,15 +198,15 @@ function start(catalog) {
     const title = heading('收藏图鉴', `<span>${stats.counts.size} / ${catalog.cards.size} 已收录 · ${stats.duplicates} 张重复</span>`);
     if (albumSection !== '卡牌') return `${title}${tabs}${collectionPage()}`;
     const output = [...catalog.cards.values()].filter(card => (album.rarity === 'all' || card.rarity === album.rarity)
-      && (album.team === 'all' || card.team === album.team) && (album.owned === 'all' || stats.counts.has(card.id)));
+      && (album.team === 'all' || card.team === album.team) && (album.owned === 'all' || (album.owned === 'owned' ? stats.counts.has(card.id) : !stats.counts.has(card.id))));
     const toolbar = `<div class="filters" aria-label="图鉴筛选">
-      <label>收录<select data-filter="owned">${chooseOption('all', album.owned, '全部')}${chooseOption('owned', album.owned, '已收录')}</select></label>
+      <label>收录<select data-filter="owned">${chooseOption('all', album.owned, '全部')}${chooseOption('owned', album.owned, '已收录')}${chooseOption('missing', album.owned, '未收录')}</select></label>
       <label>稀有度<select data-filter="rarity">${chooseOption('all', album.rarity, '全部')}${catalog.rules.tiers.map(tier => chooseOption(tier, album.rarity, tier)).join('')}</select></label>
       <label>战队<select data-filter="team">${chooseOption('all', album.team, '全部')}${Object.entries(catalog.teams).map(([id, team]) => chooseOption(id, album.team, team.name)).join('')}</select></label>
     </div>`;
     return `${title}${tabs}
       ${toolbar}<div class="cards-grid">${output.map(card => cardTile(card, catalog, stats.counts.has(card.id) ? '×' + stats.counts.get(card.id) : '未收录')).join('')}</div>
-      ${output.length ? '' : '<p class="empty">这个筛选下还没有卡片。<a href="#open">去开包</a></p>'}`;
+      ${output.length ? '' : '<p class="empty">这个筛选下没有符合条件的卡片。</p>'}`;
   }
 
   function collectionPage() {
@@ -292,10 +292,28 @@ function start(catalog) {
     dialog.showModal();
   }
 
+  function cardOddsMarkup(card) {
+    const currentMarket = marketStatus(save, catalog);
+    const availablePacks = [...catalog.packs.values()].map(pack => {
+      const chance = cardProbability(catalog, pack, card.id, level());
+      const available = pack.id === 'base' || (currentMarket.stock.get(pack.id) ?? 0) > 0 ||
+        (currentMarket.offered.has(pack.id) && currentMarket.remaining > 0);
+      const status = pack.id === 'base' ? '不限量' : (currentMarket.stock.get(pack.id) ?? 0) > 0 ? '已领取' :
+        currentMarket.offered.has(pack.id) ? (currentMarket.remaining > 0 ? '可领取' : '本轮额度已用完') : '等待轮换';
+      return { pack, chance, available, status };
+    }).filter(row => row.chance > 0).sort((a, b) => Number(b.available) - Number(a.available) || b.chance - a.chance);
+    return `<section class="dialog-content" aria-label="单卡获取概率">
+      <h3>这张卡在哪里抽？</h3>
+      <p class="feedback">当前 Lv. ${level()} 的单抽概率，按可用性和掉率排序。十连期间升级可能改变基础包概率。</p>
+      <dl class="odds-list">${availablePacks.map(({ pack, chance, status }) => `<div><dt>${esc(pack.name)}<small> · ${esc(status)}</small></dt><dd>${percent(chance)}</dd></div>`).join('')}</dl>
+      <p class="feedback">主题包以市场当轮库存和领取额度为准。</p>
+    </section>`;
+  }
+
   function overlays(action, opener) {
     if (action === 'detail') {
       const card = catalog.cards.get(opener.dataset.id);
-      present(detailMarkup(card, catalog, stats.counts.get(card.id)), opener);
+      present(detailMarkup(card, catalog, stats.counts.get(card.id)) + cardOddsMarkup(card), opener);
     } else if (action === 'odds') {
       const pack = catalog.packs.get(opener.dataset.id) ?? selected();
       const odds = probabilities(catalog, pack, level());
