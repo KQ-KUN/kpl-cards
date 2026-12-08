@@ -30,3 +30,7 @@
 ## 浏览器视觉参考
 
 本地参考图在 `docs/ui-reference/`。首页看斜放卡包、封口和紧凑导航，档案看像素半身像与纸边，市场看彩色小卡包如何露出分类。V0.1 保留这三处体验，用米白刊头、赛场轮廓、原创奖杯包装和战队主题卡片建立自己的版式。
+
+## 开卡衔接
+
+2026-12-08 在 Chromium 390 像素竖屏实际打开社区版卡包，并再次读取同版本的 `src/game.js`。`moveGrip` 把拖动更新交给下一帧，`springBack` 从当前裂口回收，`animateTear` 从当前进度继续撕开。赛场卡册独立用 Pointer Events 和 CSS 实现相同的交互顺序，同时让出卡和待翻卡共用一个位置和尺寸。授权依据和直接复用范围见上文。[社区版具体源码](https://github.com/qiyongzheng/100bcards/blob/107785b2dfb1410c47c14c231ff9020e0640d448ed6007efba33deb8a37dc80c/src/game.js#L4976-L5110)

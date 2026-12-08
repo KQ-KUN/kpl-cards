@@ -1,3 +1,5 @@
+import { artFor, sceneLayout } from './art.mjs';
+
 const escapeChars = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, char => escapeChars[char]);
 export const number = value => String(value).padStart(3, '0');
@@ -16,19 +18,25 @@ export function packTheme(catalog, pack) {
 
 export function cardFace(card, catalog) {
   const team = themeFor(catalog, card);
+  const art = artFor(catalog, card);
+  const layout = art.sprite ? ' data-layout="scene"' : '';
+  const percent = value => `${value * 100}%`;
+  const spriteStyle = art.sprite ? ` style="--sprite-height:${percent(art.sprite.height)};--sprite-left:${percent(-art.sprite.anchorX)};--sprite-top:${percent(-art.sprite.anchorY)}"` : '';
+  const pictureStyle = art.sprite ? ` style="--scene-ratio:${sceneLayout.ratio};--scene-x:${percent(sceneLayout.x)};--scene-y:${percent(sceneLayout.y)}"` : '';
   const colors = `--primary:${team.primary};--secondary:${team.secondary};--team-bg:${team.background};--team-border:${team.border};--team-text:${team.text}`;
-  return `<div class="card-face" data-tier="${esc(card.rarity)}" data-team="${esc(card.team)}" style="${esc(colors)}">
+  return `<div class="card-face" data-tier="${esc(card.rarity)}" data-team="${esc(card.team)}"${layout} style="${esc(colors)}">
     <div class="card-top"><span class="card-code">KPL / ${number(card.serial)}</span><span class="tier">${esc(card.rarity)}</span></div>
-    <div class="card-picture">
-      <img class="arena" src="./assets/scenes/${esc(card.team)}.png" alt="">
+    <div class="card-picture"${pictureStyle}>
+      <img class="arena" src="./${esc(art.image)}" alt="">
       <img class="club-seal" src="./${esc(team.badge)}" alt="">
-      <img class="portrait" src="./${esc(card.portrait)}" alt="">
+      <img class="portrait" src="./${esc(art.portrait)}" alt=""${spriteStyle}>
     </div>
     <div class="card-caption">
       <b class="player">${esc(card.name)}</b><span class="card-stars" aria-hidden="true">${stars[card.rarity]}</span>
       <span class="card-team">${esc(team.name)}</span>
       <span class="card-season">${esc(card.season)} · ${esc(card.lane)}</span>
     </div>
+    ${art.name ? `<p class="card-venue">${esc(art.name)}</p>` : ''}
   </div>`;
 }
 
@@ -63,6 +71,7 @@ export function heading(title, right = '') {
 
 export function detailMarkup(card, catalog, count) {
   const team = themeFor(catalog, card);
+  const art = artFor(catalog, card);
   const sources = card.source.report ? `<a href="${esc(card.source.report)}" target="_blank" rel="noopener noreferrer">赛事报道 ↗</a>` : '';
   return `<div class="detail-layout">
     ${cardFace(card, catalog)}
@@ -72,6 +81,7 @@ export function detailMarkup(card, catalog, count) {
       <p class="detail-team">${esc(team.name)} · ${esc(card.lane)}</p>
       <dl>
         <div><dt>赛季</dt><dd>${esc(card.season)}</dd></div>
+        ${art.source ? `<div><dt>${esc(art.context)}取材</dt><dd><a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${esc(art.name)} ↗</a></dd></div>` : ''}
         <div><dt>出场局数</dt><dd>${esc(card.games)}</dd></div>
         ${card.honors.length ? `<div><dt>赛季荣誉</dt><dd>${card.honors.map(esc).join('、')}</dd></div>` : ''}
         ${card.heroes.length ? `<div><dt>赛季使用英雄</dt><dd>${card.heroes.map(esc).join('、')}</dd></div>` : ''}

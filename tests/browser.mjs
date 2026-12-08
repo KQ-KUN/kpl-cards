@@ -20,6 +20,7 @@ const screenshot = (page, file, fullPage = false) => page.screenshot({ path: res
 const readJson = async name => JSON.parse(await readFile(new URL(`../data/${name}.json`, import.meta.url)));
 const cards = await readJson('cards');
 const teams = await readJson('teams');
+const art = await readJson('art');
 const originPage = [];
 const packLoaded = page => page.locator('.packet-border img').first().waitFor();
 const namedButton = (page, name) => page.getByRole('button', { name, exact: true });
@@ -29,6 +30,22 @@ const download = async (page, action) => {
   await action();
   return here;
 };
+
+async function measureOpeningHandoff(deck) {
+  return deck.evaluate(el => {
+    const animation = el.getAnimations()[0];
+    const { duration } = animation.effect.getTiming();
+    animation.currentTime = duration - 1;
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+}
+
+function assertSameCard(before, after) {
+  for (const key of ['x', 'y', 'width', 'height']) {
+    assert.ok(Math.abs(before[key] - after[key]) < 1, `card ${key} jumped from ${before[key]} to ${after[key]}`);
+  }
+}
 
 function monitor(page) {
   page.on('request', request => { if (!request.url().startsWith(appOrigin + '/')) issues.push('运行时外部请求 ' + request.url()); });
@@ -66,7 +83,7 @@ try {
       window.tearCapture.disconnect();
       for (const animation of seal.closest('.stage').getAnimations({ subtree: true })) {
         animation.pause();
-        animation.currentTime = 473;
+        animation.currentTime = 0;
       }
     });
     window.tearCapture.observe(document.querySelector('main'), { childList: true });
@@ -76,10 +93,12 @@ try {
   await desktop.mouse.move(packetBounds.x + 80, packetBounds.y + 75);
   await desktop.mouse.down();
   await desktop.mouse.move(packetBounds.x + 107, packetBounds.y + 75, { steps: 4 });
+  await desktop.waitForFunction(() => document.querySelector('button.packet').classList.contains('under-tension'));
   assert.match(await packet.locator('.packet-mouth').evaluate(el => el.style.clipPath), /^polygon/);
   await screenshot(desktop, 'v02-mid-gesture');
   await desktop.mouse.up();
   assert.equal(await state(desktop), null, 'a partial tear should not submit a draw');
+  await desktop.waitForFunction(() => !document.querySelector('button.packet').classList.contains('under-tension'));
   assert.equal(await packet.locator('.packet-mouth').evaluate(el => el.style.clipPath), '');
   await desktop.evaluate(() => {
     const next = Math.random;
@@ -93,22 +112,64 @@ try {
   await desktop.mouse.move(packetBounds.x + 80, packetBounds.y + 75);
   await desktop.mouse.down();
   await desktop.mouse.move(packetBounds.x + 150, packetBounds.y + 71, { steps: 8 });
+  await desktop.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  const releasedPose = await packet.locator('.packet-seal').evaluate(seal => {
+    const style = getComputedStyle(seal);
+    return [style.clipPath, style.transform];
+  });
   await desktop.mouse.up();
   await desktop.locator('.is-tearing .packet-seal').waitFor();
+  assert.deepEqual(await desktop.locator('.is-tearing .packet-seal').evaluate(seal => {
+    const style = getComputedStyle(seal);
+    return [style.clipPath, style.transform];
+  }), releasedPose, 'the committed tear must begin from the displayed grip');
   assert.equal((await state(desktop)).ledger.length, 1);
   assert.ok(await desktop.locator('.is-tearing .rip-trace').count());
+  await desktop.locator('.is-tearing').evaluate(node => node.getAnimations({ subtree: true }).forEach(animation => {
+    animation.currentTime = animation.effect.getTiming().duration * .57;
+  }));
   const deckProgress = await desktop.locator('.is-tearing .emerging-deck').evaluate(deck => ({
     opacity: Number(getComputedStyle(deck).opacity),
     duration: deck.getAnimations()[0].effect.getTiming().duration,
   }));
-  assert.ok(deckProgress.opacity > .75 && deckProgress.duration >= 900);
+  assert.ok(deckProgress.opacity > .75 && deckProgress.duration >= 540 && deckProgress.duration < 650);
   await screenshot(desktop, '02-desktop-tear');
   assert.ok(await desktop.locator('.is-tearing .emerging-card').isVisible());
+  const landed = await measureOpeningHandoff(desktop.locator('.emerging-deck'));
   await desktop.locator('.is-tearing').evaluate(node => node.getAnimations({ subtree: true }).forEach(animation => animation.play()));
   await desktop.locator('button.card-back').waitFor();
+  const standing = await desktop.locator('button.card-back').boundingBox();
+  assertSameCard(landed, standing);
   await screenshot(desktop, '03-desktop-card-back');
+  await desktop.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const card = document.querySelector('.is-revealing .reveal-card');
+      if (!card) return;
+      observer.disconnect();
+      const animation = card.getAnimations()[0];
+      animation.pause();
+      animation.currentTime = 0;
+    });
+    observer.observe(document.querySelector('main'), { childList: true });
+  });
   await desktop.locator('button.card-back').press('Enter');
-  await desktop.locator('.reveal-card .player').waitFor();
+  const turning = desktop.locator('.is-revealing .reveal-card');
+  const flip = await turning.evaluate(card => {
+    const animation = card.getAnimations()[0];
+    const duration = animation.effect.getTiming().duration;
+    const angles = [.06, .18, .38, .60, .82, .98].map(fraction => {
+      animation.currentTime = fraction * duration;
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+      return Math.atan2(-matrix.m13, matrix.m11) * 180 / Math.PI;
+    });
+    animation.currentTime = duration * .64;
+    return { duration, angles };
+  });
+  assert.ok(flip.duration <= 400 && flip.angles.every((angle, index) => angle < 0 && (!index || angle < flip.angles[index - 1])));
+  await screenshot(desktop, '13-desktop-mid-flip');
+  await turning.evaluate(card => card.getAnimations()[0].play());
+  await desktop.locator('.reveal-card > button.card-tile').waitFor();
+  assertSameCard(standing, await desktop.locator('.reveal-card > button.card-tile').boundingBox());
   assert.equal(await desktop.locator('.rare-reveal .card-face').getAttribute('data-tier'), 'UR');
   assert.equal(await desktop.locator('.reveal-card .card-status').textContent(), '新卡');
   await desktop.locator('.reveal-card button').click();
@@ -120,16 +181,33 @@ try {
   await fit(desktop);
   await screenshot(desktop, '05-desktop-album');
   const shownPortraits = new Set();
+  const shownScenes = new Set();
   for (const card of cards) {
     const control = desktop.locator(`.cards-grid button[data-id="${card.id}"]`);
     const face = control.locator('.card-face');
     assert.equal(await face.getAttribute('data-team'), card.team);
     assert.equal(await face.getAttribute('data-tier'), card.rarity);
     assert.equal(await face.evaluate(el => el.style.getPropertyValue('--primary')), teams[card.team].primary);
-    assert.deepEqual(await face.locator('.portrait').evaluate(img => [img.naturalWidth, img.naturalHeight]), [24, 32]);
-    assert.deepEqual(await face.locator('.arena').evaluate(img => [img.naturalWidth, img.naturalHeight]), [88, 64]);
-    shownPortraits.add(await face.locator('.portrait').getAttribute('src'));
+    const custom = art.cards[card.id];
+    const scene = custom && art.scenes[custom.scene];
+    const portrait = face.locator('.portrait');
+    const background = face.locator('.arena');
+    const portraitSrc = await portrait.getAttribute('src');
+    assert.equal(portraitSrc, `./${custom?.portrait ?? card.portrait}`);
+    assert.deepEqual(await portrait.evaluate(img => [img.naturalWidth, img.naturalHeight]), custom?.box.slice(0, 2) ?? [24, 32]);
+    shownPortraits.add(portraitSrc);
+    if (custom) {
+      assert.equal(await background.getAttribute('src'), `./${scene.image}`);
+      assert.ok(await background.evaluate(img => img.naturalWidth > 1000));
+      const [[, height, , top, , bottom], frame, sprite] = [custom.box, await background.boundingBox(), await portrait.boundingBox()];
+      assert.ok(Math.abs(frame.width / frame.height - 1.9) < .07);
+      assert.ok(Math.abs(sprite.height * (bottom - top) / height / frame.height - .28) < .015);
+      shownScenes.add(custom.scene);
+    } else {
+      assert.deepEqual(await background.evaluate(img => [img.naturalWidth, img.naturalHeight]), [88, 64]);
+    }
     await control.click();
+    if (scene?.source) assert.equal(await desktop.getByRole('dialog').getByRole('link', { name: `${scene.name} ↗`, exact: true }).getAttribute('href'), scene.source);
     if (card.serial === 2) await screenshot(desktop, '04-desktop-detail');
     const output = await download(desktop, () => desktop.getByRole('button', { name: '保存分享图' }).click());
     const path = resolve(artifacts, output.suggestedFilename());
@@ -141,7 +219,8 @@ try {
     await desktop.keyboard.press('Escape');
   }
   assert.equal(shownPortraits.size, 20);
-  checks.push('拖动撕包与逐张翻卡、键盘操作、20 张本地头像与战队主题、20 张 768×1024 PNG 实际下载');
+  assert.equal(shownScenes.size, Object.keys(art.scenes).length);
+  checks.push('拖动松手回位、连续撕口、出卡零跳变、单方向翻面、键盘操作、20 张本地头像与战队主题、横幅场馆与 28% 人物比例、场馆链接、20 张 768×1024 PNG 实际下载');
 
   await nav(desktop, '市场').click();
   await desktop.getByRole('heading', { name: '卡包市场' }).waitFor();
@@ -227,7 +306,9 @@ try {
     await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x + dx, y: point.y }] });
   }
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const phoneDeck = await measureOpeningHandoff(phone.locator('.emerging-deck'));
   await phone.locator('button.card-back').waitFor();
+  assertSameCard(phoneDeck, await phone.locator('button.card-back').boundingBox());
   await touchTap(phone.locator('button.card-back'));
   await phone.locator('.reveal-card > button.card-tile').waitFor();
   await screenshot(phone, '09-mobile-reveal');

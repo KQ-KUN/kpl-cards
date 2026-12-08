@@ -1,0 +1,39 @@
+{
+  "scenes": {
+    "arena": { "image": "assets/illustrations/arena.png" },
+    "chengdu-ag-2024": {
+      "image": "assets/illustrations/chengdu-ag-2024.png",
+      "name": "成都 AG 电竞中心",
+      "context": "主场",
+      "source": "https://k.sina.cn/article_6380259663_17c4b094f00101edea.html"
+    },
+    "nanjing-hero-2020": {
+      "image": "assets/illustrations/nanjing-hero-2020.png",
+      "name": "南京 Hero 久竞电竞中心",
+      "context": "主场",
+      "source": "https://sports.nanjing.gov.cn/ztzl/njtyxfxcj/clxm/202307/t20230720_3967132.html"
+    },
+    "guangzhou-ttg-2021": {
+      "image": "assets/illustrations/guangzhou-ttg-2021.png",
+      "name": "广州天河区文化艺术中心",
+      "context": "主场",
+      "source": "https://tyj.gz.gov.cn/hdjl/rdhy/content/post_7946138.html"
+    },
+    "hangzhou-finals-2023": {
+      "image": "assets/illustrations/hangzhou-finals-2023.png",
+      "name": "杭州电竞中心",
+      "context": "总决赛场地",
+      "source": "https://app.bjtitle.com/8816/newshow.php?did=867950049830928&mood=&newsid=6346352&typeid=3&uid=0"
+    }
+  },
+  "cards": {
+    "yinuo-kpl2024s2-10027": { "scene": "chengdu-ag-2024", "portrait": "assets/illustrations/yinuo.png", "box": [1150, 1368, 225, 248, 901, 1189] },
+    "fly-kpl2023s1-10001": { "scene": "hangzhou-finals-2023", "portrait": "assets/illustrations/fly.png", "box": [1312, 1199, 322, 183, 957, 1062] },
+    "cat-kpl2023s1-10031": { "scene": "arena", "portrait": "assets/illustrations/cat.png", "box": [1152, 1365, 220, 181, 933, 1197] },
+    "dashuai-kpl2024s2-10027": { "scene": "chengdu-ag-2024", "box": [24, 32, 3, 2, 22, 31] },
+    "qingrong-kpl2021s1-10007": { "scene": "nanjing-hero-2020", "box": [24, 32, 4, 2, 22, 31] },
+    "wuwei-kcc2020w-10007": { "scene": "nanjing-hero-2020", "box": [24, 32, 4, 2, 23, 31] },
+    "jiuwei-kpl2021s1-10017": { "scene": "guangzhou-ttg-2021", "box": [24, 32, 4, 2, 22, 31] },
+    "qiancheng-kpl2021s1-10017": { "scene": "guangzhou-ttg-2021", "box": [24, 32, 4, 2, 20, 31] }
+  }
+}

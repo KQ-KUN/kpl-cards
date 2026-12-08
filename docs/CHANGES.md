@@ -14,3 +14,15 @@
 | `README.md`、`UPSTREAM_RESEARCH.md`、`docs/`、`licenses/eric-thy-MIT.txt` | 使用方法、来源和复用、扩充清单、版本记录和许可证 |
 
 参考游戏截图位于 `docs/ui-reference/`，交付截图及分享样卡位于 `verification/`。两处均作为本地验收资料。新增源码与素材集中在独立仓库 `cards/`。
+
+## 场馆取材卡面
+
+| 路径 | 内容 |
+| --- | --- |
+| `assets/illustrations/`、`data/art.json` | 四处场馆插画、通用场馆、三张像素小人，按卡牌时期绑定场馆和来源 |
+| `src/art.mjs`、`src/app.mjs`、`src/render.mjs`、`src/share.mjs`、`style.css` | 共用横幅场馆和透明人物定位，详情显示场馆取材来源 |
+| `tests/browser.mjs`、`docs/SOURCES.md`、`docs/TEST_REPORT.md` | 检查场馆链接、图像尺寸、画幅和人物比例，记录依据和验收结果 |
+
+## 开卡动效
+
+`src/app.mjs` 逐帧更新手势、处理回位并准备当前和下一张卡的图片。`style.css` 调整封口离开与卡背接续，统一卡背和正面位置。`tests/browser.mjs` 测量手势收尾、出卡交接与翻转角度。`UPSTREAM_RESEARCH.md` 和 `docs/TEST_REPORT.md` 记录社区版源码及验收证据。

@@ -9,7 +9,7 @@
   --accent: #27574d;
   --accent-hover: #1d473e;
   --ease-out: cubic-bezier(.20,.74,.24,1);
-  --rip-duration: 940ms;
+  --seal-edge: 0 0, 4% 15%, 8% 0, 12% 15%, 16% 0, 20% 15%, 24% 0, 28% 15%, 32% 0, 36% 15%, 40% 0, 44% 15%, 48% 0, 52% 15%, 56% 0, 60% 15%, 64% 0, 68% 15%, 72% 0, 76% 15%, 80% 0, 84% 15%, 88% 0, 92% 15%, 96% 0, 100% 15%;
   --serif: "Songti SC", "Noto Serif CJK SC", SimSun, Georgia, serif;
   --sans: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
   font-family: var(--sans);
@@ -58,6 +58,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 
 .opening-layout { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: min(100%, 690px); margin-inline: auto; }
 .stage {
+  --rip-duration: calc(660ms - 110ms * var(--tear-from, 0));
   position: relative;
   isolation: isolate;
   display: grid;
@@ -69,9 +70,10 @@ progress::-moz-progress-bar { background: var(--accent); }
   color: var(--accent);
 }
 .stage::before { content: ""; position: absolute; inset: 0 7%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse, var(--stage), transparent 65%); opacity: .62; }
-.stage-pack { position: relative; z-index: 1; transform: rotate(-7deg); transition: transform 170ms ease-out; }
-.stage-pack:has(.under-tension), .is-tearing .stage-pack { transform: rotate(0); }
+.stage-pack { position: relative; z-index: 1; transform: rotate(-7deg); }
+.is-tearing .stage-pack { animation: square-pack var(--rip-duration) var(--ease-out) both; }
 .stage-pack::after { position: absolute; z-index: -1; inset: auto 10% -12px; height: 18px; content: ""; border-radius: 50%; background: #37433c33; filter: blur(12px); }
+.is-tearing .stage-pack::after { animation: fade-pack-shadow var(--rip-duration) linear both; }
 .stage-hint { position: absolute; bottom: 5px; color: #4d6056; padding: 4px 7px; font-size: 14px; }
 .opening-panel { display: grid; justify-items: center; gap: 5px; width: min(100%, 340px); margin-top: 9px; }
 .opening-panel.during-tear { visibility: hidden; }
@@ -134,7 +136,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 .packet-seal {
   position: absolute; inset: 0 0 auto; height: 25px; display: flex; align-items: center; justify-content: end;
   padding-right: 9px; color: #fff3d7; background: var(--packet-ink);
-  clip-path: polygon(0 0, 4% 15%, 8% 0, 12% 15%, 16% 0, 20% 15%, 24% 0, 28% 15%, 32% 0, 36% 15%, 40% 0, 44% 15%, 48% 0, 52% 15%, 56% 0, 60% 15%, 64% 0, 68% 15%, 72% 0, 76% 15%, 80% 0, 84% 15%, 88% 0, 92% 15%, 96% 0, 100% 15%, 100% 100%, 0 100%);
+  clip-path: polygon(var(--seal-edge), 100% 100%, 0 100%);
   border-bottom: 1px dashed var(--packet-foil);
   transform-origin: left center;
 }
@@ -142,10 +144,12 @@ progress::-moz-progress-bar { background: var(--accent); }
 .packet-seal::before { inset: 4px 0 0; height: auto; border-top: 0; }
 .packet-mouth { position: absolute; inset: 11px 0 auto; height: 35px; clip-path: inset(0 100% 0 0); background: linear-gradient(#f9f3df 10%, #828f7c 30%, #2e514d 58%, #d0ddc4 75%, #fff8d8 81%); }
 .packet-crease { position: absolute; inset: 14px 0 0; background: repeating-linear-gradient(112deg, transparent 0 10px, #faf7da99 10px 12px); opacity: 0; }
-.is-tearing .packet-seal { animation: tear-seal var(--rip-duration) var(--ease-out) both; }
-.is-tearing .packet-body, .is-tearing .packet-mouth { animation: tear-body var(--rip-duration) var(--ease-out) both; }
-.is-tearing .packet-mouth { clip-path: polygon(0 15%, 25% 2%, 63% 12%, 100% 7%, 100% 72%, 74% 90%, 40% 79%, 0 96%); }
-.emerging-deck { position: absolute; z-index: 0; width: min(53%,218px); animation: lift-card var(--rip-duration) var(--ease-out) both; }
+.under-tension .packet-crease, .is-tearing .packet-crease { opacity: .9; }
+.is-tearing .packet-seal { animation: tear-seal var(--rip-duration) linear both; }
+.is-tearing .packet-body { animation: tear-body var(--rip-duration) linear both; }
+.is-tearing .packet-mouth { animation: tear-body var(--rip-duration) linear both, open-mouth var(--rip-duration) var(--ease-out) both; }
+.emerging-deck, .reveal-card { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(53%, 218px); }
+.emerging-deck { z-index: 0; animation: lift-card var(--rip-duration) linear both; }
 .emerging-deck.stacked::before, .emerging-deck.stacked::after { position: absolute; z-index: -1; content: ""; inset: 0; background: var(--accent); border: 4px double #d6b276; animation: deck-fan var(--rip-duration) var(--ease-out) both; }
 .emerging-deck.stacked::before { --fan-x: -18px; --fan-r: -11deg; }
 .emerging-deck.stacked::after { --fan-x: 17px; --fan-r: 10deg; }
@@ -158,26 +162,31 @@ progress::-moz-progress-bar { background: var(--accent); }
 .foil-flecks i:nth-child(4) { --left: 70%; --x: 29px; --y: -26px; --spin: 70deg; }
 .foil-flecks i:nth-child(5) { --left: 91%; --x: 37px; --y: -52px; --spin: -50deg; }
 .opening-rare::after { content: ""; position: absolute; z-index: -1; inset: 4% 11% 5%; pointer-events: none; background: radial-gradient(ellipse, #efd59a 0, #fcf2d1 41%, transparent 62%); animation: warm-pulse var(--rip-duration) ease-out both; }
+@keyframes square-pack {
+  from { transform: rotate(var(--tear-angle, -7deg)); }
+  37%, to { transform: rotate(0); }
+}
 @keyframes tear-seal {
-  0%, 9% { transform: skewY(-2deg); }
-  23% { transform: translate(6px, -6px) skewY(5deg); }
-  40% { opacity: 1; transform: translate(51px, -37px) rotate(16deg); }
-  63% { opacity: 1; transform: translate(95px, -48px) rotate(31deg); }
-  87%, 100% { opacity: 0; transform: translate(154px, -74px) rotate(44deg); }
+  from { transform: var(--seal-pose); clip-path: var(--seal-start); }
+  29% { transform: translate(12px, -14px) rotate(8deg); clip-path: var(--seal-end); }
+  51% { opacity: 1; transform: translate(54px, -39px) rotate(22deg); }
+  86%, to { opacity: 0; transform: translate(141px, -74px) rotate(42deg); clip-path: var(--seal-end); }
+}
+@keyframes open-mouth {
+  from { clip-path: var(--mouth-start); }
+  34%, to { clip-path: var(--mouth-end); }
 }
 @keyframes tear-body {
-  13% { transform: translateY(4px) rotate(-2deg) scaleX(.97); }
-  33% { transform: translateY(8px) rotate(2deg); }
-  54% { opacity: 1; transform: translateY(19px) rotate(-5deg); }
-  74% { opacity: .85; transform: translateY(54px) rotate(-9deg) scaleY(.9); }
-  91%, 100% { opacity: 0; transform: translateY(98px) rotate(-13deg) scaleY(.82); }
+  from { transform: translateY(0) rotate(0) scale(1); }
+  32% { opacity: 1; transform: translateY(7px) rotate(-1deg) scale(1); animation-timing-function: var(--ease-out); }
+  78%, to { opacity: 0; transform: translateY(110px) rotate(-9deg) scale(.94); }
 }
+@keyframes fade-pack-shadow { 0%, 35% { opacity: 1; } 82%, to { opacity: 0; } }
 @keyframes lift-card {
-  0%, 24% { opacity: 0; transform: translateY(52px) scale(.79); }
-  41% { opacity: 1; transform: translateY(-13px) rotate(-7deg) scale(.84); }
-  62% { opacity: 1; transform: translateY(-58px) rotate(-6deg) scale(.92); }
-  83% { transform: translateY(7px) rotate(2deg) scale(1.02); }
-  100% { opacity: 1; transform: translateY(0); }
+  0%, 15% { opacity: 0; transform: translateY(25%) rotate(-3deg) scale(.95); }
+  37% { opacity: 1; transform: translateY(-4%) rotate(-2deg) scale(.98); animation-timing-function: var(--ease-out); }
+  65% { opacity: 1; transform: translateY(-12%) rotate(-1deg) scale(1); animation-timing-function: var(--ease-out); }
+  100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
 }
 @keyframes rip-trace {
   0%, 7% { opacity: 0; transform: scaleX(.04); }
@@ -227,10 +236,18 @@ progress::-moz-progress-bar { background: var(--accent); }
 .card-stars { font-size: 8px; letter-spacing: -.06em; white-space: nowrap; justify-self: end; color: var(--primary); }
 .card-team { grid-column: 1 / -1; font-size: 13px; font-weight: 750; }
 .card-season { grid-column: 1 / -1; font-size: 11px; line-height: 1.35; }
+.card-face[data-layout="scene"] { grid-template-rows: auto auto 1fr auto; }
+.card-face[data-layout="scene"] .card-picture { min-height: 0; aspect-ratio: var(--scene-ratio); border-radius: 4px; }
+.card-face[data-layout="scene"] .arena { object-fit: cover; }
+.card-face[data-layout="scene"] .club-seal { width: 12%; }
+.card-face[data-layout="scene"] .card-picture::before { position: absolute; z-index: 1; content: ""; left: var(--scene-x); top: var(--scene-y); width: 10%; height: 3%; transform: translate(-50%, -45%); border-radius: 50%; background: #554836; opacity: .28; }
+.card-face[data-layout="scene"] .portrait { left: var(--scene-x); top: var(--scene-y); bottom: auto; max-width: none; height: var(--sprite-height); transform: translate(var(--sprite-left), var(--sprite-top)); }
+.card-face[data-layout="scene"] .card-caption { align-content: center; padding-block: 4px; }
+.card-venue { margin: 0 2px; padding-top: 4px; color: var(--team-text); border-top: 1px solid var(--team-border); font-size: 10px; line-height: 1.25; }
+.card-face[data-layout="scene"] + .card-status { top: 41px; right: auto; bottom: auto; left: 13px; }
 .card-status { position: absolute; right: 13px; bottom: 77px; z-index: 2; padding: 2px 6px; background: #fff9ea; border: 1px solid var(--edge); color: var(--ink); font-size: 11px; font-weight: 700; }
 
-.reveal-card { position: relative; width: min(100%, 218px); }
-.reveal-card .card-tile .card-face { min-height: 282px; }
+.reveal-card .card-tile .card-face { aspect-ratio: .75; }
 .card-back { display: flex; width: 100%; aspect-ratio: .75; flex-direction: column; justify-content: center; align-items: center; gap: 10px; background: var(--accent); padding: 14px; border: 4px double #d6b276; outline: 1px solid #d6b276; outline-offset: -12px; color: #fff1d4; }
 .card-back span { font-size: 70px; line-height: 1.05; color: #efce8f; }
 .card-back b { font: 700 25px var(--serif); }
@@ -239,14 +256,12 @@ progress::-moz-progress-bar { background: var(--accent); }
 .turn-back { position: absolute; z-index: 1; inset: 0; backface-visibility: hidden; }
 .turn-front { transform: rotateY(180deg); backface-visibility: hidden; }
 .is-revealing .reveal-card { transform-style: preserve-3d; }
-.is-revealing .reveal-card { animation: card-turn 410ms var(--ease-out) both; }
-.is-revealing.rare-reveal .reveal-card { animation: card-turn 570ms var(--ease-out) both; }
-.is-revealing.rare-reveal::after { content: "✦"; position: absolute; z-index: -1; font-size: min(55vw, 360px); line-height: 1; color: #b57e3f; animation: rare-stamp 440ms ease-out both; }
+.is-revealing .reveal-card { animation: card-turn 320ms cubic-bezier(.38, .08, .24, 1) both; }
+.is-revealing.rare-reveal .reveal-card { animation-duration: 385ms; }
+.is-revealing.rare-reveal::after { content: "✦"; position: absolute; z-index: -1; font-size: min(55vw, 360px); line-height: 1; color: #b57e3f; animation: rare-stamp 355ms var(--ease-out) both; }
 @keyframes card-turn {
-  0% { transform: translateY(0) rotateY(0); }
-  20% { transform: translateY(-6px) rotateY(14deg) scale(.98); }
-  78% { transform: translateY(-8px) rotateY(-191deg) scale(1.04); }
-  100% { transform: translateY(0) rotateY(-180deg); }
+  from { transform: rotateY(0); }
+  to { transform: rotateY(-180deg); }
 }
 @keyframes rare-stamp { 0% { opacity: 0; scale: .70; } 48% { opacity: .49; } 100% { opacity: 0; scale: 1.08; } }
 
@@ -348,8 +363,6 @@ dt { color: var(--muted); }
   .opening-panel { gap: 7px; }
   .opening-panel p { font-size: 14px; }
   .opening-actions .primary, .opening-actions .secondary { min-height: 44px; padding-inline: 14px; }
-  .reveal-card { width: min(53%, 218px); }
-  .reveal-card .card-tile .card-face { min-height: 220px; }
   .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .card-caption .player { font-size: 23px; }
   .section-head span { font-size: 12px; }
@@ -367,6 +380,7 @@ dt { color: var(--muted); }
   dialog { padding: 17px; }
   .detail-layout { grid-template-columns: 1fr; justify-items: center; gap: 10px; align-items: start; }
   .detail-layout > .card-face { width: min(172px, 77%); }
+  .detail-layout > .card-face[data-layout="scene"] { width: min(216px, 77%); }
   .detail-data { width: 100%; padding-top: 0; }
   .detail-data h2 { font-size: 34px; }
   .detail-data dl { margin-top: 9px; }

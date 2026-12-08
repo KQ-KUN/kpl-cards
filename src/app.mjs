@@ -1,6 +1,7 @@
 import { summarizeDraw } from './batch.mjs';
+import { artFor } from './art.mjs';
 import { createCatalog, draw, emptySave, levelFor, makeRepository, parseSave, probabilities, STORE, tally } from './engine.mjs';
-import { cardTile, detailMarkup, esc, heading, packArt, packTheme } from './render.mjs';
+import { cardTile, detailMarkup, esc, heading, packArt, packTheme, themeFor } from './render.mjs';
 import { downloadBlob, makeShare } from './share.mjs';
 import { playCue } from './sound.mjs';
 
@@ -19,9 +20,21 @@ const json = async file => {
 const percent = value => new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 2 }).format(value);
 const shortDate = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 const dateWithYear = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const clampProgress = value => Math.max(0, Math.min(1, value));
 
-const catalog = await Promise.all(['cards', 'teams', 'packs', 'rarities'].map(json))
-  .then(args => createCatalog(...args))
+function tearPose(progress) {
+  const tip = progress * 100;
+  const fold = Math.max(0, tip - 5);
+  return {
+    angle: `${-7 * (1 - clampProgress(progress * 2))}deg`,
+    lift: `translate(${progress * 5}px, ${-progress * 8}px) rotate(${progress * 5}deg)`,
+    seal: `polygon(var(--seal-edge), 100% 100%, ${tip}% 100%, ${fold}% ${100 - 24 * progress}%, ${fold * .45}% ${100 - 38 * progress}%, 0 ${100 - 50 * progress}%)`,
+    mouth: `polygon(0 12%, ${tip}% 12%, ${fold}% 32%, ${fold * .7}% 78%, 0 92%)`,
+  };
+}
+
+const catalog = await Promise.all(['cards', 'teams', 'packs', 'rarities', 'art'].map(json))
+  .then(([cards, teams, packs, rarities, art]) => ({ ...createCatalog(cards, teams, packs, rarities), art }))
   .catch(error => {
     main.innerHTML = `<p role="alert">卡册加载失败。<a href="./">重新加载</a></p>`;
     console.error(error);
@@ -48,6 +61,8 @@ function start(catalog) {
   let marketSection = '全部';
   let album = { owned: 'all', rarity: 'all', team: 'all' };
   let drag = null;
+  let tearFrame = 0;
+  let tearProgress = 0;
   let suppressPacketClick = false;
   let touchFlip = null;
   const selected = () => catalog.packs.get(save.pack);
@@ -213,6 +228,11 @@ function start(catalog) {
   }
 
   function render() {
+    cancelAnimationFrame(tearFrame);
+    tearFrame = 0;
+    tearProgress = 0;
+    drag = null;
+    touchFlip = null;
     document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full';
     for (const link of document.querySelectorAll('[data-route]')) {
       if (link.dataset.route === page) link.setAttribute('aria-current', 'page');
@@ -257,35 +277,74 @@ function start(catalog) {
     }
   }
 
-  async function waitAnimation(selector, subtree = false) {
+  async function waitAnimation(selector) {
     if (reduced()) return;
     const element = main.querySelector(selector);
-    const animations = element?.getAnimations?.({ subtree }) ?? [];
+    const animations = element?.getAnimations?.() ?? [];
     await Promise.allSettled(animations.map(animation => animation.finished));
   }
 
   function paintTear(packet, progress) {
+    tearProgress = progress;
+    const wrapper = packet.closest('.stage-pack');
     const seal = packet.querySelector('.packet-seal');
     const mouth = packet.querySelector('.packet-mouth');
-    const crease = packet.querySelector('.packet-crease');
     if (progress === 0) {
       seal.style.removeProperty('clip-path');
+      seal.style.removeProperty('transform');
       mouth.style.removeProperty('clip-path');
-      crease.style.removeProperty('opacity');
+      wrapper.style.removeProperty('transform');
       packet.classList.remove('under-tension');
       return;
     }
+    const pose = tearPose(progress);
     packet.classList.add('under-tension');
-    const fold = Math.round(progress * 100);
-    const open = Math.max(0, fold - 4);
-    const bent = Math.round(57 + 41 * progress);
-    seal.style.clipPath = `polygon(0 0, 100% 0, 100% 100%, ${fold}% 100%, ${open}% 76%, ${Math.round(open * .45)}% ${bent - 24}%, 0 33%)`;
-    mouth.style.clipPath = `polygon(0 0, ${fold}% 9%, ${open}% 23%, ${Math.round(open * .48)}% 64%, 0 87%)`;
-    crease.style.opacity = '.9';
+    wrapper.style.transform = `rotate(${pose.angle})`;
+    seal.style.clipPath = pose.seal;
+    seal.style.transform = pose.lift;
+    mouth.style.clipPath = pose.mouth;
+  }
+
+  function relaxTear(packet) {
+    cancelAnimationFrame(tearFrame);
+    const from = tearProgress;
+    if (reduced() || from === 0) { paintTear(packet, 0); return; }
+    const start = performance.now();
+    const settle = now => {
+      const progress = from * (1 - clampProgress((now - start) / 180)) ** 3;
+      paintTear(packet, progress);
+      tearFrame = progress > 0 ? requestAnimationFrame(settle) : 0;
+    };
+    tearFrame = requestAnimationFrame(settle);
+  }
+
+  function startOpening(from) {
+    const stage = main.querySelector('.is-tearing');
+    if (!stage || reduced()) return;
+    const first = tearPose(from);
+    const last = tearPose(1);
+    stage.style.setProperty('--tear-from', from);
+    stage.style.setProperty('--tear-angle', first.angle);
+    stage.style.setProperty('--seal-pose', first.lift);
+    stage.style.setProperty('--seal-start', first.seal);
+    stage.style.setProperty('--seal-end', last.seal);
+    stage.style.setProperty('--mouth-start', first.mouth);
+    stage.style.setProperty('--mouth-end', last.mouth);
+  }
+
+  function prepareCard(card) {
+    const art = artFor(catalog, card);
+    for (const path of [art.image, art.portrait, themeFor(catalog, card).badge]) {
+      const image = new Image();
+      image.src = new URL('../' + path, import.meta.url).href;
+      void image.decode().catch(() => {});
+    }
   }
 
   async function open(count) {
     if (busy || storageProblem || !['idle', 'revealed', 'summary'].includes(phase)) return;
+    const from = tearProgress;
+    cancelAnimationFrame(tearFrame);
     busy = true;
     const packId = openingPack().id;
     const beforeLevel = level();
@@ -299,9 +358,11 @@ function start(catalog) {
       reload(next);
       receipt = completed;
       index = 0;
+      prepareCard(receipt.results[0].card);
       phase = 'tearing';
       render();
-      await waitAnimation('.is-tearing', true);
+      startOpening(from);
+      await waitAnimation('.is-tearing .emerging-deck');
       phase = 'sealed-card';
       if (externalChange) synchronize();
       render();
@@ -309,7 +370,7 @@ function start(catalog) {
       announcer.textContent = `已开启 ${count} 包。${level() > beforeLevel ? '升至 ' + level() + ' 级。' : ''}`;
     } catch (error) {
       const packet = main.querySelector('button.packet.under-tension');
-      if (packet) paintTear(packet, 0);
+      if (packet) relaxTear(packet);
       say(error.message || '写入存档失败，请重试');
     } finally { busy = false; }
   }
@@ -318,6 +379,7 @@ function start(catalog) {
     if (busy || phase !== 'sealed-card') return;
     busy = true;
     const { card, copies } = receipt.results[index];
+    if (receipt.results[index + 1]) prepareCard(receipt.results[index + 1].card);
     sound(['SSR', 'UR'].includes(card.rarity) ? 'rare' : 'flip');
     phase = 'revealing';
     render();
@@ -442,9 +504,11 @@ function start(catalog) {
       return;
     }
     const packet = event.target.closest('button.packet');
-    if (!packet || event.button !== 0 || busy) return;
+    if (!packet || event.button !== 0 || !event.isPrimary || busy || drag) return;
     suppressPacketClick = false;
-    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, packet };
+    cancelAnimationFrame(tearFrame);
+    tearFrame = 0;
+    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, base: tearProgress, travel: packet.offsetWidth * .60, packet };
     packet.setPointerCapture(event.pointerId);
   });
   main.addEventListener('pointermove', event => {
@@ -452,12 +516,15 @@ function start(catalog) {
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
     if (Math.abs(dy) > 24 && Math.abs(dy) > dx) {
-      paintTear(drag.packet, 0);
+      relaxTear(drag.packet);
       suppressPacketClick = true;
       drag = null;
       return;
     }
-    if (!reduced()) paintTear(drag.packet, Math.max(0, Math.min(1, dx / (drag.packet.offsetWidth * .60))));
+    if (reduced()) return;
+    const { packet, base, travel } = drag;
+    cancelAnimationFrame(tearFrame);
+    tearFrame = requestAnimationFrame(() => { tearFrame = 0; paintTear(packet, clampProgress(base + dx / travel)); });
   });
   main.addEventListener('pointerup', event => {
     if (touchFlip?.id === event.pointerId) {
@@ -473,16 +540,17 @@ function start(catalog) {
     const dy = event.clientY - startY;
     suppressPacketClick = Math.hypot(dx, dy) > 10;
     if (dx > 44 && Math.abs(dy) < 48) {
-      if (!reduced()) paintTear(packet, 1);
       void open(1);
     } else {
-      paintTear(packet, 0);
+      relaxTear(packet);
     }
   });
-  main.addEventListener('pointercancel', event => {
+  function cancelGrip(event) {
     if (touchFlip?.id === event.pointerId) touchFlip = null;
-    if (drag?.id === event.pointerId) { paintTear(drag.packet, 0); drag = null; }
-  });
+    if (drag?.id === event.pointerId) { relaxTear(drag.packet); drag = null; }
+  }
+  main.addEventListener('pointercancel', cancelGrip);
+  main.addEventListener('lostpointercapture', cancelGrip);
   dialog.addEventListener('close', () => { if (detailReturn?.isConnected) detailReturn.focus(); });
   window.addEventListener('hashchange', () => {
     page = getPage();
