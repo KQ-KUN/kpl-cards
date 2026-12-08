@@ -114,7 +114,7 @@ function start(catalog) {
   }
 
   function heroTitle() {
-    return `<div class="hero-head"><div><h1>赛场卡册</h1><p>已收录 ${stats.counts.size} / ${catalog.cards.size} 张 · <a href="#album" class="text-button">查看图鉴</a></p></div>${lvBadge()}</div>`;
+    return `<div class="hero-head"><div><h1>赛场卡册</h1><p>已收录 ${stats.counts.size} / ${catalog.cards.size} 张 · <a href="#album" class="collection-link">查看图鉴</a></p></div>${lvBadge()}</div>`;
   }
 
   function home() {
@@ -302,10 +302,10 @@ function start(catalog) {
         currentMarket.offered.has(pack.id) ? (currentMarket.remaining > 0 ? '可领取' : '本轮额度已用完') : '等待轮换';
       return { pack, chance, available, status };
     }).filter(row => row.chance > 0).sort((a, b) => Number(b.available) - Number(a.available) || b.chance - a.chance);
-    return `<section class="dialog-content" aria-label="单卡获取概率">
+    return `<section class="dialog-content card-odds" aria-label="单卡获取概率">
       <h3>这张卡在哪里抽？</h3>
       <p class="feedback">当前 Lv. ${level()} 的单抽概率，按可用性和掉率排序。十连期间升级可能改变基础包概率。</p>
-      <dl class="odds-list">${availablePacks.map(({ pack, chance, status }) => `<div><dt>${esc(pack.name)}<small> · ${esc(status)}</small></dt><dd>${percent(chance)}</dd></div>`).join('')}</dl>
+      <dl class="odds-list">${availablePacks.map(({ pack, chance, status }) => `<div><dt>${esc(pack.name)}<small>${esc(status)}</small></dt><dd>${percent(chance)}</dd></div>`).join('')}</dl>
       <p class="feedback">主题包以市场当轮库存和领取额度为准。</p>
     </section>`;
   }
