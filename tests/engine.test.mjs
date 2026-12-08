@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { summarizeDraw } from '../src/batch.mjs';
-import { claimPack, createCatalog, draw, emptySave, levelFor, marketStatus, parseSave, probabilities, tally } from '../src/engine.mjs';
+import { cardProbability, claimPack, createCatalog, draw, emptySave, levelFor, marketStatus, parseSave, probabilities, tally } from '../src/engine.mjs';
 import { collectionGoals } from '../src/collections.mjs';
 
 const json = async name => JSON.parse(await readFile(new URL(`../data/${name}.json`, import.meta.url)));
@@ -114,4 +114,25 @@ test('V0.1 inventory and earned XP survive, and goals count distinct cards', asy
   assert.equal(goals.roster.find(event => event.id === 'KPL2023S1').owned, 1);
   assert.equal(goals.careers.find(person => person.name === 'Fly').owned, 1);
   assert.equal(goals.achievements.filter(goal => goal.unlocked).length, 2);
+});
+
+test('individual card odds sum to the pack odds and exclude unavailable cards', () => {
+  for (const level of [1, 5, 25, 999]) {
+    for (const pack of catalog.packs.values()) {
+      const cards = [...catalog.cards.values()];
+      const chances = cards.map(card => cardProbability(catalog, pack, card.id, level));
+      assert.ok(Math.abs(chances.reduce((sum, value) => sum + value, 0) - (pack.closed ? 0 : 1)) < 1e-12);
+      for (const card of cards) {
+        const tier = catalog.rules.tiers.indexOf(card.rarity);
+        const pool = pack.pools[tier];
+        const expected = !pack.closed && pool.some(row => row.id === card.id)
+          ? probabilities(catalog, pack, level)[tier] / pool.length : 0;
+        assert.equal(cardProbability(catalog, pack, card.id, level), expected);
+      }
+    }
+  }
+  assert.equal(cardProbability(catalog, catalog.packs.get('base'), 'missing-card', 1), 0);
+  const ur = [...catalog.cards.values()].find(card => card.rarity === 'UR');
+  const base = catalog.packs.get('base');
+  assert.ok(cardProbability(catalog, base, ur.id, 25) > cardProbability(catalog, base, ur.id, 1));
 });

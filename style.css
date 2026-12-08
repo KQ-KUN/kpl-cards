@@ -419,3 +419,10 @@ dt { color: var(--muted); }
   :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after { animation: none !important; transition: none !important; }
 }
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after { animation: none !important; transition: none !important; }
+
+/* Collection progress and individual card sourcing */
+.hero-head .collection-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.card-odds { max-width: none; margin-top: 24px; }
+.card-odds .odds-list > div { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.card-odds dt { min-width: 0; overflow-wrap: anywhere; }
+.card-odds dt small { display: block; color: var(--muted); margin-top: 3px; }
