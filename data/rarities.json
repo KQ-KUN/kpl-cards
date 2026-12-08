@@ -5,5 +5,15 @@
   "matureLevel": 25,
   "curve": 0.065,
   "xpPerLevel": 12,
-  "xpPerCard": [1, 2, 3, 5, 8]
+  "xpPerCard": [1, 2, 3, 5, 8],
+  "market": {
+    "hours": 8,
+    "claims": 2,
+    "rotationSize": 4,
+    "minimumCards": 3,
+    "minimumTiers": 2,
+    "topRateCap": 12,
+    "urRateCap": 2,
+    "xpPerCard": 1
+  }
 }

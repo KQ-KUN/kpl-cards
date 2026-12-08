@@ -269,6 +269,23 @@ progress::-moz-progress-bar { background: var(--accent); }
 .filters label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
 .filters select { width: min(34vw, 180px); min-width: 86px; min-height: 44px; padding: 6px 8px; border: 1px solid var(--edge); border-radius: 4px; color: var(--ink); background: var(--surface); font-size: 16px; }
 .market-filters { gap: 6px; }
+.market-refresh { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-block: -12px 6px; color: var(--muted); font-size: 13px; }
+.market-actions { display: grid; gap: 4px; margin-top: auto; }
+.market-actions .secondary { padding-inline: 7px; }
+.pack-unavailable { min-height: 44px; display: grid; place-items: center; color: var(--muted); border-top: 1px solid var(--rule); }
+.collection-tabs .secondary { padding-inline: 12px; }
+.collection-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.collection-group { border: 1px solid var(--rule); background: var(--surface); padding: 14px; }
+.collection-group h2 { font: 720 19px/1.28 var(--serif); }
+.collection-group h2 small { font: 650 13px/1.4 var(--sans); display: block; margin-top: 3px; }
+.collection-group p { margin-block: 6px; color: var(--muted); font-size: 13px; }
+.collection-group ul { padding: 0; margin: 0; list-style: none; }
+.collection-group a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; }
+.collection-entry { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; gap: 6px; border: 0; border-top: 1px solid var(--rule); background: transparent; text-align: start; font-size: 14px; }
+.collection-entry span { color: var(--muted); white-space: nowrap; font-size: 12px; }
+.achievements li > span { font-size: 13px; }
+.achievements [data-unlocked] { border-color: var(--accent); }
+.achievements [data-unlocked] > span { color: var(--accent); font-weight: 700; }
 .market-filters button { min-width: 44px; }
 .shelf + .shelf { margin-top: 25px; }
 .shelf h2 { padding-bottom: 7px; border-bottom: 1px solid var(--rule); margin-bottom: 10px; font: 700 25px var(--serif); }

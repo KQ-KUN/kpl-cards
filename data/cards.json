@@ -26,10 +26,10 @@
     "tags": [
       "champion"
     ],
-    "story": "",
+    "story": "成都 AG 在总决赛以 4 比 1 战胜苏州 KSG，捧起队史第二座银龙杯。",
     "source": {
       "championEvent": "KPL2024S2",
-      "report": null
+      "report": "https://www.ithome.com/0/796/264.htm"
     }
   },
   {
@@ -193,10 +193,10 @@
     "tags": [
       "champion"
     ],
-    "story": "",
+    "story": "2022 春决在线上举行，武汉 eStarPro 以 4 比 0 击败重庆狼队夺冠。",
     "source": {
       "championEvent": "KPL2022S1",
-      "report": null
+      "report": "https://app.bjtitle.com/8816/newshow.php?did=867950049830928&mood=&newsid=6152562&typeid=3&uid=0"
     }
   },
   {
@@ -219,10 +219,10 @@
     "tags": [
       "champion"
     ],
-    "story": "",
+    "story": "南京 Hero 久竞在深圳举行的冬冠杯决赛中以 4 比 1 击败深圳 DYG，捧起冰凤凰杯。",
     "source": {
       "championEvent": "KCC2020W",
-      "report": null
+      "report": "https://www.thepaper.cn/newsDetail_forward_10917636"
     }
   },
   {
@@ -281,12 +281,14 @@
       "墨子",
       "姜子牙"
     ],
-    "honors": [],
+    "honors": [
+      "赛季亚军"
+    ],
     "tags": [],
-    "story": "",
+    "story": "九尾与钎城随广州 TTG 打进春季总决赛，球队在巅峰对决后以 3 比 4 惜败南京 Hero 久竞。",
     "source": {
       "championEvent": null,
-      "report": null
+      "report": "https://k.sina.cn/article_5497953930_147b41e8a001011odo.html"
     }
   },
   {
@@ -310,12 +312,14 @@
       "澜",
       "狄仁杰"
     ],
-    "honors": [],
+    "honors": [
+      "赛季亚军"
+    ],
     "tags": [],
-    "story": "",
+    "story": "钎城与九尾随广州 TTG 打进春季总决赛，球队与南京 Hero 久竞打满七局，获得亚军。",
     "source": {
       "championEvent": null,
-      "report": null
+      "report": "https://k.sina.cn/article_5497953930_147b41e8a001011odo.html"
     }
   },
   {
@@ -442,10 +446,10 @@
     "tags": [
       "champion"
     ],
-    "story": "",
+    "story": "成都 AG 曾在胜者组决赛以 3 比 4 负于苏州 KSG，两队总决赛再遇时，成都 AG 以 4 比 1 赢下冠军。",
     "source": {
       "championEvent": "KPL2024S2",
-      "report": null
+      "report": "https://www.ithome.com/0/796/264.htm"
     }
   },
   {
@@ -620,10 +624,10 @@
     "tags": [
       "champion"
     ],
-    "story": "",
+    "story": "广州 TTG 在夏决以 4 比 2 击败重庆狼队，拿到队史首冠。清清首局使用蒙恬。",
     "source": {
       "championEvent": "KPL2023S2",
-      "report": null
+      "report": "https://www.thepaper.cn/newsDetail_forward_24563017"
     }
   }
 ]

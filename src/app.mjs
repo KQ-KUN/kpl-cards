@@ -1,6 +1,7 @@
 import { summarizeDraw } from './batch.mjs';
 import { artFor } from './art.mjs';
-import { createCatalog, draw, emptySave, levelFor, makeRepository, parseSave, probabilities, STORE, tally } from './engine.mjs';
+import { collectionGoals } from './collections.mjs';
+import { claimPack, createCatalog, draw, emptySave, levelFor, makeRepository, marketStatus, parseSave, probabilities, STORE, tally } from './engine.mjs';
 import { cardTile, detailMarkup, esc, heading, packArt, packTheme, themeFor } from './render.mjs';
 import { downloadBlob, makeShare } from './share.mjs';
 import { playCue } from './sound.mjs';
@@ -19,6 +20,7 @@ const json = async file => {
 };
 const percent = value => new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 2 }).format(value);
 const shortDate = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const refreshTime = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const dateWithYear = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 const clampProgress = value => Math.max(0, Math.min(1, value));
 
@@ -33,8 +35,8 @@ function tearPose(progress) {
   };
 }
 
-const catalog = await Promise.all(['cards', 'teams', 'packs', 'rarities', 'art'].map(json))
-  .then(([cards, teams, packs, rarities, art]) => ({ ...createCatalog(cards, teams, packs, rarities), art }))
+const catalog = await Promise.all(['cards', 'teams', 'packs', 'rarities', 'art', 'champions'].map(json))
+  .then(([cards, teams, packs, rarities, art, champions]) => ({ ...createCatalog(cards, teams, packs, rarities), art, champions }))
   .catch(error => {
     main.innerHTML = `<p role="alert">卡册加载失败。<a href="./">重新加载</a></p>`;
     console.error(error);
@@ -58,14 +60,18 @@ function start(catalog) {
   let toastTimer;
   let detailReturn = null;
   let historyLimit = 12;
-  let marketSection = '全部';
+  let marketSection = '上架';
+  let marketTimer;
+  let market;
+  let albumSection = '卡牌';
   let album = { owned: 'all', rarity: 'all', team: 'all' };
   let drag = null;
   let tearFrame = 0;
   let tearProgress = 0;
   let suppressPacketClick = false;
   let touchFlip = null;
-  const selected = () => catalog.packs.get(save.pack);
+  const stock = id => id === 'base' ? Infinity : market.stock.get(id) ?? 0;
+  const selected = () => catalog.packs.get(stock(save.pack) > 0 ? save.pack : 'base');
   const openingPack = () => receipt ? catalog.packs.get(receipt.batch.pack) : selected();
   const level = () => levelFor(stats.xp, catalog.rules);
   const reduced = () => save.settings.motion === 'reduced' || (save.settings.motion === 'system' && systemMotion.matches);
@@ -108,7 +114,7 @@ function start(catalog) {
   }
 
   function heroTitle() {
-    return `<div class="hero-head"><div><h1>赛场卡册</h1><p>首刊 · KPL 选手赛季卡</p></div>${lvBadge()}</div>`;
+    return `<div class="hero-head"><div><h1>赛场卡册</h1><p>V0.2 测试版 · KPL 选手赛季卡</p></div>${lvBadge()}</div>`;
   }
 
   function home() {
@@ -133,9 +139,10 @@ function start(catalog) {
             <div class="opening-actions">
               ${storageProblem ? '<p role="alert" class="error">原存档无法读取。可从设置导入备份。</p>' : ''}
               <button type="button" class="primary" data-action="tear" ${tearing || storageProblem ? 'disabled' : ''}>开一包</button>
-              <button type="button" class="secondary" data-action="ten" ${tearing || storageProblem ? 'disabled' : ''}>开十包</button>
+              ${pack.id === 'base' ? `<button type="button" class="secondary" data-action="ten" ${tearing || storageProblem ? 'disabled' : ''}>开十包</button>` :
+                stock(pack.id) >= 2 ? `<button type="button" class="secondary" data-action="both" ${tearing || storageProblem ? 'disabled' : ''}>开两包</button>` : ''}
             </div>
-            <div class="pack-links"><a href="#market">更换卡包</a><button type="button" class="text-button" data-action="odds">抽卡概率</button></div>
+            <div class="pack-links"><a href="#market">更换卡包</a><button type="button" class="text-button" data-action="odds">抽卡概率</button>${!tearing && pack.id !== 'base' ? `<span>余 ${stock(pack.id)} 包</span>` : ''}</div>
           </div>
         </section>`;
     }
@@ -160,7 +167,7 @@ function start(catalog) {
           <div class="opening-actions">
             ${!revealed ? '<button type="button" class="primary" data-action="flip">翻开卡片 <span aria-hidden="true">↗</span></button>' :
               multiple ? `<button type="button" class="primary" data-action="next"${frozen}>${index + 1 < receipt.results.length ? '下一张' : '查看本次结果'} <span aria-hidden="true">→</span></button>` :
-                `<button type="button" class="primary" data-action="tear"${frozen}>再开一包 <span aria-hidden="true">↗</span></button><a class="secondary button-link" href="#album">查看图鉴</a>`}
+                `<button type="button" class="primary" data-action="tear"${frozen}>${selected().id === pack.id ? '再开一包' : '开基础包'} <span aria-hidden="true">↗</span></button><a class="secondary button-link" href="#album">查看图鉴</a>`}
             ${multiple ? `<button type="button" class="secondary" data-action="skip"${frozen}>全部翻开</button>` : ''}
           </div>
           <button type="button" class="text-button" data-action="reset"${frozen}>返回卡包</button>
@@ -171,11 +178,11 @@ function start(catalog) {
   function resultsPage(pack, common) {
     const { order, counts } = summarizeDraw(receipt.results.map(result => result.card), catalog.rules.tiers);
     const newCount = receipt.results.filter(result => result.copies === 1).length;
-    return `${heading('十连结果', `<span>${esc(pack.name)} · ${newCount} 张新卡</span>`)}
+    return `${heading(pack.id === 'base' ? '十连结果' : '本次开包', `<span>${esc(pack.name)} · ${newCount} 张新卡</span>`)}
       <div class="result-controls" ${common}>
         <p>${counts.flatMap((count, i) => count ? [`<span>${catalog.rules.tiers[i]} ×${count}</span>`] : []).join('')}</p>
         <div><button type="button" class="secondary" data-action="reset">返回卡包</button>
-        <button type="button" class="primary" data-action="ten">再开十包</button></div>
+        ${pack.id === 'base' ? '<button type="button" class="primary" data-action="ten">再开十包</button>' : '<a href="#market" class="primary">查看市场</a>'}</div>
       </div>
       <div class="cards-grid result-spread">${order.map(({ card, index }) => cardTile(card, catalog, receipt.results[index].copies === 1 ? '新卡' : '重复')).join('')}</div>`;
   }
@@ -185,6 +192,11 @@ function start(catalog) {
   }
 
   function albumPage() {
+    const pages = ['卡牌', '冠军阵容', '选手生涯', '成就'];
+    const tabs = `<div class="filters collection-tabs" aria-label="图鉴分类">${pages.map(section =>
+      `<button type="button" class="secondary" data-action="album-section" data-id="${section}" aria-pressed="${section === albumSection}">${section}</button>`).join('')}</div>`;
+    const title = heading('收藏图鉴', `<span>${stats.counts.size} / ${catalog.cards.size} 已收录 · ${stats.duplicates} 张重复</span>`);
+    if (albumSection !== '卡牌') return `${title}${tabs}${collectionPage()}`;
     const output = [...catalog.cards.values()].filter(card => (album.rarity === 'all' || card.rarity === album.rarity)
       && (album.team === 'all' || card.team === album.team) && (album.owned === 'all' || stats.counts.has(card.id)));
     const toolbar = `<div class="filters" aria-label="图鉴筛选">
@@ -192,24 +204,47 @@ function start(catalog) {
       <label>稀有度<select data-filter="rarity">${chooseOption('all', album.rarity, '全部')}${catalog.rules.tiers.map(tier => chooseOption(tier, album.rarity, tier)).join('')}</select></label>
       <label>战队<select data-filter="team">${chooseOption('all', album.team, '全部')}${Object.entries(catalog.teams).map(([id, team]) => chooseOption(id, album.team, team.name)).join('')}</select></label>
     </div>`;
-    return `${heading('收藏图鉴', `<span>${stats.counts.size} / ${catalog.cards.size} 已收录 · ${stats.duplicates} 张重复</span>`)}
+    return `${title}${tabs}
       ${toolbar}<div class="cards-grid">${output.map(card => cardTile(card, catalog, stats.counts.has(card.id) ? '×' + stats.counts.get(card.id) : '未收录')).join('')}</div>
       ${output.length ? '' : '<p class="empty">这个筛选下还没有卡片。<a href="#open">去开包</a></p>'}`;
+  }
+
+  function collectionPage() {
+    const { roster, careers, achievements } = collectionGoals(catalog, stats.counts);
+    const owned = (cardId, label) => `<button class="collection-entry" type="button" data-action="detail" data-id="${esc(cardId)}"><b>${esc(label)}</b><span>${stats.counts.has(cardId) ? '已收录' : '未收录'}</span></button>`;
+    if (albumSection === '冠军阵容') return `<div class="collection-list">${roster.map(event => `<section class="collection-group">
+      <h2>${esc(event.name)} <small>${esc(event.team)}</small></h2>
+      <p>${event.owned} / ${event.available} 已收录 · 本期开放 ${event.available} / 5 位</p>
+      <ul>${event.players.map(player => `<li>${player.card ? owned(player.card, player.name) : `<span class="collection-entry"><b>${esc(player.name)}</b><span>待发行</span></span>`}</li>`).join('')}</ul>
+      <a href="${esc(event.source)}" target="_blank" rel="noopener noreferrer">总决赛战报 ↗</a></section>`).join('')}</div>`;
+    if (albumSection === '选手生涯') return `<div class="collection-list">${careers.map(career => `<section class="collection-group">
+      <h2>${esc(career.name)}</h2><p>${career.owned} / ${career.cards.length} 已收录</p>
+      <ul>${career.cards.map(card => `<li>${owned(card.id, `${card.season} · ${themeFor(catalog, card).name}`)}</li>`).join('')}</ul></section>`).join('')}</div>`;
+    return `<ul class="collection-list achievements">${achievements.map(row => `<li class="collection-group"${row.unlocked ? ' data-unlocked="true"' : ''}>
+      <h2>${esc(row.title)}</h2><p>${esc(row.task)}</p><span>${row.unlocked ? '已达成' : `${Math.min(row.goal, row.value)} / ${row.goal}`}</span></li>`).join('')}</ul>`;
   }
 
   function marketPage() {
     const all = [...catalog.packs.values()];
     const sections = ['基础', '特辑', '战队', '分路'];
-    const shelves = marketSection === '全部' ? ['常用卡包', '战队', '分路'] : [marketSection];
-    return `${heading('卡包市场', '<span>所有卡包免费</span>')}
-      <div class="filters market-filters" aria-label="卡包分类">${['全部', ...sections].map(section =>
+    const shelves = marketSection === '全部' ? sections : [marketSection];
+    const forShelf = section => all.filter(pack => section === '上架' ? (pack.id === 'base' || market.offered.has(pack.id)) : pack.section === section);
+    const count = catalog.rules.market.claims;
+    return `${heading('卡包市场', `<span>本轮可领取 ${market.remaining} / ${count}</span>`)}
+      <div class="market-refresh"><span>${market.frozen ? '设备时间早于上次领取时段' : `北京时间 ${refreshTime.format(market.next)} 换班`}</span><button type="button" class="text-button" data-action="market-rules">领取规则</button></div>
+      <div class="filters market-filters" aria-label="卡包分类">${['上架', '全部', ...sections].map(section =>
         `<button type="button" class="secondary" data-action="market-filter" data-id="${section}" aria-pressed="${section === marketSection}">${section}</button>`).join('')}</div>
       ${shelves.map(section => `<section class="shelf">
-        <h2>${section}</h2><div class="packs-grid">${all.filter(pack => section === '常用卡包' ? ['基础', '特辑'].includes(pack.section) : pack.section === section).map(pack => `
+        <h2>${section === '上架' ? '本轮卡包' : section}</h2><div class="packs-grid">${forShelf(section).map(pack => `
           <article class="market-pack">
             <div class="mini-stage" style="--mini:${esc(packTheme(catalog, pack).theme)}">${packArt(catalog, pack, { mini: true })}</div>
-            <div class="market-caption"><h3>${esc(pack.name)}</h3><p>${pack.eligible.length} 款赛季卡</p></div>
-            <button type="button" class="secondary" data-action="choose" data-id="${esc(pack.id)}" ${storageProblem ? 'disabled' : ''}>${save.pack === pack.id ? '继续开包' : '选用卡包'} <span aria-hidden="true">↗</span></button>
+            <div class="market-caption"><h3>${esc(pack.name)}</h3><p>${pack.eligible.length} 款赛季卡${pack.id === 'base' ? ' · 不限量' : stock(pack.id) ? ` · 已领 ${stock(pack.id)} 包` : ''}</p></div>
+            <div class="market-actions">
+              ${stock(pack.id) > 0 ? `<button type="button" class="secondary" data-action="choose" data-id="${esc(pack.id)}" ${storageProblem ? 'disabled' : ''}>去开包</button>` : ''}
+              ${pack.id === 'base' ? '' : pack.closed ? `<span class="pack-unavailable">${esc(pack.closed)}</span>` : market.offered.has(pack.id) ?
+                `<button type="button" class="secondary" data-action="claim" data-id="${esc(pack.id)}" ${!market.remaining || storageProblem ? 'disabled' : ''}>${market.remaining ? '领取一包' : '本轮已领完'}</button>` : '<span class="pack-unavailable">等候轮换</span>'}
+              ${!pack.closed ? `<button type="button" class="text-button" data-action="odds" data-id="${esc(pack.id)}" aria-label="${esc(pack.name)}掉率">掉率</button>` : ''}
+            </div>
           </article>`).join('')}</div></section>`).join('')}`;
   }
 
@@ -233,12 +268,22 @@ function start(catalog) {
     tearProgress = 0;
     drag = null;
     touchFlip = null;
+    market = marketStatus(save, catalog);
+    clearTimeout(marketTimer);
+    marketTimer = setTimeout(() => {
+      if (busy || dialog.open) { scheduleRefresh(); return; }
+      render();
+    }, Math.max(250, Math.min(2_147_000_000, market.next - Date.now() + 100)));
     document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full';
     for (const link of document.querySelectorAll('[data-route]')) {
       if (link.dataset.route === page) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
     main.innerHTML = { open: home, album: albumPage, market: marketPage, history: historyPage }[page]();
+  }
+
+  function scheduleRefresh() {
+    marketTimer = setTimeout(() => busy || dialog.open ? scheduleRefresh() : render(), 1000);
   }
 
   function present(markup, opener) {
@@ -252,11 +297,13 @@ function start(catalog) {
       const card = catalog.cards.get(opener.dataset.id);
       present(detailMarkup(card, catalog, stats.counts.get(card.id)), opener);
     } else if (action === 'odds') {
-      const pack = selected();
+      const pack = catalog.packs.get(opener.dataset.id) ?? selected();
       const odds = probabilities(catalog, pack, level());
       present(`<div class="dialog-content"><h2 id="dialog-title">抽卡概率</h2><p>${esc(pack.name)} · Lv. ${level()}</p>
         <dl class="odds-list">${catalog.rules.tiers.map((tier, i) => `<div><dt>${tier}</dt><dd>${percent(odds[i])}</dd></div>`).join('')}</dl>
-        ${pack.weights ? '' : '<p class="feedback">等级越高，高稀有度卡牌的概率越高。</p>'}</div>`, opener);
+        <p class="feedback">${pack.id === 'base' ? '基础包会随等级提高稀有卡掉率。' : '本包使用固定掉率，每张提供 1 XP。'}</p></div>`, opener);
+    } else if (action === 'market-rules') {
+      present(`<div class="dialog-content"><h2 id="dialog-title">领取规则</h2><p>基础包免费不限量。主题包每 ${catalog.rules.market.hours} 小时轮换，每轮可免费领取 ${catalog.rules.market.claims} 包，已领取的包当轮有效。</p><p>主题卡每张提供 ${catalog.rules.market.xpPerCard} XP。空卡池的档位不参与抽取，卡池太小的主题包会暂停上架。</p></div>`, opener);
     } else {
       const last = save.ledger.at(-1);
       present(`<div class="dialog-content"><h2 id="dialog-title">设置与存档</h2>
@@ -346,7 +393,7 @@ function start(catalog) {
     const from = tearProgress;
     cancelAnimationFrame(tearFrame);
     busy = true;
-    const packId = openingPack().id;
+    const packId = selected().id;
     const beforeLevel = level();
     sound('tear');
     try {
@@ -371,6 +418,7 @@ function start(catalog) {
     } catch (error) {
       const packet = main.querySelector('button.packet.under-tension');
       if (packet) relaxTear(packet);
+      if (externalChange) { synchronize(); render(); }
       say(error.message || '写入存档失败，请重试');
     } finally { busy = false; }
   }
@@ -396,7 +444,10 @@ function start(catalog) {
     if (busy || storageProblem) return;
     busy = true;
     try {
-      reload(await repository.update(fresh => ({ ...fresh, pack: id })));
+      reload(await repository.update(fresh => {
+        if (id !== 'base' && (marketStatus(fresh, catalog).stock.get(id) ?? 0) < 1) throw new Error('这个卡包尚未领取');
+        return { ...fresh, pack: id };
+      }));
       reset();
       go('open');
     } catch (error) {
@@ -404,14 +455,33 @@ function start(catalog) {
     } finally { busy = false; }
   }
 
+  async function claim(id) {
+    if (busy || storageProblem) return;
+    const index = `[data-action="choose"][data-id="${id}"]`;
+    busy = true;
+    try {
+      reload(await repository.update(fresh => claimPack(fresh, catalog, id)));
+      reset();
+      if (externalChange) synchronize();
+      render();
+      focus(index);
+      say('已领取一包');
+    } catch (error) {
+      synchronize();
+      render();
+      say(error.message || '领取失败');
+    } finally { busy = false; }
+  }
+
   function reset() { receipt = null; phase = 'idle'; index = 0; }
 
   function act(action, control) {
-    if (['settings', 'odds', 'detail'].includes(action)) { if (!busy) overlays(action, control); return; }
+    if (['settings', 'odds', 'detail', 'market-rules'].includes(action)) { if (!busy) overlays(action, control); return; }
     switch (action) {
       case 'close': dialog.close(); break;
       case 'tear': void open(1); break;
       case 'ten': void open(10); break;
+      case 'both': void open(2); break;
       case 'flip': void flip(); break;
       case 'next':
         if (busy) break;
@@ -422,7 +492,9 @@ function start(catalog) {
       case 'skip': if (!busy) { sound('flip'); phase = 'summary'; render(); focus('.result-controls button'); } break;
       case 'reset': if (!busy) { reset(); render(); focus('.packet'); } break;
       case 'choose': void choosePack(control.dataset.id); break;
+      case 'claim': void claim(control.dataset.id); break;
       case 'market-filter': marketSection = control.dataset.id; render(); focus('[aria-pressed="true"]'); break;
+      case 'album-section': albumSection = control.dataset.id; render(); focus('[aria-pressed="true"]'); break;
       case 'more': historyLimit += 12; render(); focus('.history-row:nth-child(' + (historyLimit - 11) + ') button'); break;
       case 'export':
         downloadBlob(new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' }), 'kpl-cards-save.json');

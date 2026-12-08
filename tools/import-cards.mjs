@@ -34,9 +34,9 @@ const cards = selection.map((entry, index) => {
     id: `${id}-${season.toLowerCase()}-${team}`, serial: index + 1, playerId: player, name: person.name, seasonId: season,
     season: contest.name, year: contest.year, team, lane: row.position, rarity: tier, games: row.games,
     portrait: `assets/portraits/${id}-${team}.png`, heroes: attendance.length === 1 ? attendance[0].heroes.slice(0, 6) : [],
-    honors: [entry.champ && '总决赛冠军首发', entry.fmvp && '总决赛最有价值选手'].filter(Boolean),
+    honors: [entry.champ && '总决赛冠军首发', entry.fmvp && '总决赛最有价值选手', ...(entry.storySource ? entry.honors ?? [] : [])].filter(Boolean),
     tags: [entry.champ && 'champion', entry.fmvp && 'fmvp'].filter(Boolean), story: entry.story ?? '',
-    source: { championEvent: entry.champ ?? null, report: entry.fmvp ?? null }
+    source: { championEvent: entry.champ ?? null, report: entry.storySource ?? entry.fmvp ?? null }
   };
 });
 if (new Set(cards.map(card => card.id)).size !== cards.length) throw new Error('收藏卡 ID 重复');

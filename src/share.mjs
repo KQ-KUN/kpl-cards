@@ -26,6 +26,8 @@ export async function makeShare(card, catalog) {
   canvas.width = 768;
   canvas.height = 1024;
   const ctx = canvas.getContext('2d');
+  const premium = card.rarity === 'UR' || card.rarity === 'SSR';
+  const foil = card.rarity === 'UR' ? '#91623b' : '#a18c61';
   const rect = (color, x, y, w, h) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
   const line = (color, x, y, w, h, width = 2) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.strokeRect(x, y, w, h); };
   const text = (value, x, y, size, color, { weight = 500, serif = false, width } = {}) => {
@@ -37,7 +39,13 @@ export async function makeShare(card, catalog) {
   rect('#f6f2e9', 0, 0, 768, 1024);
   rect('#fffaf0', 53, 60, 662, 863);
   line(team.primary, 53, 60, 662, 863, 4);
-  line(card.rarity === 'UR' ? '#b28647' : team.border, 67, 74, 634, 835, 2);
+  line(premium ? foil : team.border, 67, 74, 634, 835, 2);
+  if (premium) {
+    line(foil, 73, 80, 622, 823, 1);
+    for (const [x, y] of [[67, 74], [701, 74], [67, 909], [701, 909]]) {
+      rect(foil, x - 4, y - 4, 8, 8);
+    }
+  }
   text(`KPL / ${number(card.serial)}`, 87, 124, 28, team.text, { weight: 650 });
   rect(team.primary, 581, 90, 100, 48);
   text(card.rarity, 598, 124, 30, '#fffaf0', { weight: 700 });
@@ -70,9 +78,14 @@ export async function makeShare(card, catalog) {
   ctx.drawImage(club, 607, 177, 51, 51);
   const titleY = art.sprite ? 598 : 765;
   text(card.name, 87, titleY, 72, team.text, { serif: true, weight: 700, width: 400 });
-  text(stars[card.rarity], 515, titleY - 16, 26, team.primary, { width: 165 });
+  text(stars[card.rarity], 515, titleY - 16, 26, premium ? foil : team.primary, { width: 165 });
   text(team.name, 89, titleY + 54, 33, team.text, { weight: 650, width: 590 });
   text(`${card.season} · ${card.lane}`, 89, titleY + 101, 27, team.text, { width: 590 });
+  if (premium && art.sprite && card.honors.length) {
+    rect(team.background, 87, 738, 594, 57);
+    rect(foil, 87, 738, 3, 57);
+    text(card.honors.join(' · '), 105, 775, 25, team.text, { weight: 650, width: 555 });
+  }
   if (art.name) {
     rect(team.border, 89, 814, 590, 1);
     text(`${art.context}取材 · ${art.name}`, 89, 857, 25, team.text, { width: 590 });

@@ -5,9 +5,9 @@
 | 人物、赛季、出场分路与局数 | KPL2K 的 `players.json`、`seasons.json` 和 `player_season_stats.json`。导入需匹配唯一的选手 ID、赛季和战队。实际输入哈希见 [DATA_MANIFEST.json](DATA_MANIFEST.json) |
 | 战队历史名称 | KPL2K 的 `franchises.json`，按卡牌赛季设置主题期别。TS、2019 AG、2023 春 LGD 和 2020 春 DYG 保留当时用名 |
 | 冠军 | KPL2K 的 `data/curated/championships.json`，采用冠军总决赛五人首发口径，并显式连接旧赛季 ID |
-| FMVP、赛季故事 | 5 张卡通过赛事报道或政府报道核对。链接在 [selection.json](../tools/selection.json) 及卡牌详情，分别覆盖 Fly、清融、暖阳、小胖、老帅 |
+| 荣誉与赛季故事 | 12 张卡有赛事报道或政府报道。链接见 [selection.json](../tools/selection.json) 和卡牌详情。广州 TTG 春决亚军依据来自[双 C 赛后专访](https://k.sina.cn/article_5497953930_147b41e8a001011odo.html)。冠军阵容图鉴链接至 KPL2K 已对齐的总决赛逐局来源 |
 | 赛季使用英雄 | KPL2K 的 `player_attribution.json`，只取唯一匹配记录中最多 6 个英雄。保留该表顺序，未按使用率排名。没有唯一匹配时留空 |
-| 人物 PNG 与徽记 | `tools/portraits.json` 与 `tools/generate_pixel_avatars.py` 生成初版角色、战队色收藏徽记和卡包像素图形。Fly、一诺、Cat 的新版透明小人依据 KPL2K 本地选手照，用 ImageGen 概括脸型、发型、眼镜和队服 |
+| 人物 PNG 与徽记 | `tools/portraits.json` 与 `tools/generate_pixel_avatars.py` 生成初版角色、战队色收藏徽记和卡包像素图形。V0.2 的 20 张透明小人依据 KPL2K 选手照改绘，按 [美术规范](V02-ART.md) 统一尺寸 |
 | 横幅场馆插画 | ImageGen 按已确认的像素试样绘制。卡牌、场馆图、人物透明边界及场馆来源见 [art.json](../data/art.json)。 |
 | 声音及界面 | 自制 CSS、系统字体与本机 Web Audio。无外部字体、音频或图像请求 |
 | 连抽工具 | [上游研究](../UPSTREAM_RESEARCH.md) 记录社区代码来源，[MIT 许可证](../licenses/eric-thy-MIT.txt) 随站点分发 |

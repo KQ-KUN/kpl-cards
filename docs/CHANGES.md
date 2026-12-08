@@ -26,3 +26,14 @@
 ## 开卡动效
 
 `src/app.mjs` 逐帧更新手势、处理回位并准备当前和下一张卡的图片。`style.css` 调整封口离开与卡背接续，统一卡背和正面位置。`tests/browser.mjs` 测量手势收尾、出卡交接与翻转角度。`UPSTREAM_RESEARCH.md` 和 `docs/TEST_REPORT.md` 记录社区版源码及验收证据。
+
+## V0.2 测试版
+
+| 文件 | 内容 |
+| --- | --- |
+| `data/packs.json`、`data/rarities.json`、`src/engine.mjs` | 固定主题掉率、八小时轮换、配额与发放账本、V0.1 存档迁移 |
+| `data/champions.json`、`src/collections.mjs`、`src/app.mjs`、`style.css` | 市场和冠军阵容、生涯、成就的界面及统计 |
+| `assets/sprites-v02/`、`data/art.json`、`src/share.mjs` | 20 个透明小人和统一场景比例，SSR/UR 分享图荣誉栏和工艺边框 |
+| `tools/normalize_avatar_sheets.py`、`tools/avatar-sheet-order.json` | 本地编号参考板与角色表切分导出 |
+| `tools/selection.json`、`tools/import-cards.mjs`、`data/cards.json`、`tools/audit-history.mjs` | 可追溯的赛季荣誉、故事与首发可导入候选 |
+| `tools/audit-probabilities.mjs`、`tools/simulate.mjs`、`tests/`、`docs/V02-*`、`docs/v0.2/` | 可复现模拟、报告、浏览器验证和精简证据 |

@@ -1,6 +1,6 @@
-# 赛场卡册 V0.1
+# 赛场卡册 V0.2 测试版
 
-KPL GAME 的免费选手抽卡收藏游戏。首刊包含 20 张赛季卡、10 支战队和 N、R、SR、SSR、UR 五档。点击或向右拖动封口开一包，十连可逐张翻面，也可一次查看。图鉴可按收录状态、战队及稀有度筛选。
+KPL GAME 的免费选手抽卡收藏游戏。本期包含 20 张赛季卡、10 支战队和五档稀有度。基础包免费不限量，主题卡包每八小时轮换。图鉴包括冠军阵容、选手生涯和成就。点击或向右拖动封口开包，基础包支持十连。[手机测试入口](https://kq-kun.github.io/kpl-cards/)
 
 ## 本地运行
 
@@ -20,11 +20,10 @@ npm run dev -- --dist
 
 - [上游研究](UPSTREAM_RESEARCH.md)
 - [素材与数据来源](docs/SOURCES.md)
-- [扩充材料清单](docs/EXPANSION.md)
-- [修改清单](docs/CHANGES.md) · [浏览器验收](docs/TEST_REPORT.md)
+- [数值审计及游玩时间估计](docs/V02-ODDS.md) · [KPL2K 盘点和首发候选](docs/V02-HISTORY.md)
+- [美术规范与生成提示词](docs/V02-ART.md)
+- [修改清单](docs/CHANGES.md) · [V0.2 实机验收](docs/v0.2/README.md)
 - [稀有度配置](data/rarities.json) · [卡包配置](data/packs.json) · [战队主题](data/teams.json)
 - [头像批处理](tools/generate_pixel_avatars.py) · [造型参数](tools/portraits.json)
 
-卡面包含原创全身像素角色与战队色赛场。重绘需要 Python 与 Pillow，可运行 `python tools/generate_pixel_avatars.py --samples verification/v03-sprite-samples.png`。动画提供跟随系统、完整动画、减少动画三种设置。开包实录对照见 [像素角色与开包演出](docs/SPRITES_AND_OPENING.md)。
-
-独立本地仓库使用 `codex/cards-v0.1`。平台正式接入需给注册表提供独立仓库地址、锁定提交和 `dist` 静态构建配置。当前预览将游戏挂载到本地 `/cards/`，其余路径由现有平台构建目录提供。
+测试分支 `codex/cards-v0.2` 基于 `f46d417`，由本仓库的 GitHub Pages 提供独立公网预览。本地运行挂载在 `/cards/`。

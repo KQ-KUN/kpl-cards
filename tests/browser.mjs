@@ -64,6 +64,7 @@ async function fit(page) {
 try {
   const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
   const desktop = await desktopContext.newPage();
+  await desktop.clock.setFixedTime(new Date('2026-12-08T12:00:00+08:00'));
   monitor(desktop);
   assert.equal((await desktop.goto(url, { waitUntil: 'networkidle' })).status(), 200);
   await packLoaded(desktop);
@@ -222,12 +223,46 @@ try {
   assert.equal(shownScenes.size, Object.keys(art.scenes).length);
   checks.push('拖动松手回位、连续撕口、出卡零跳变、单方向翻面、键盘操作、20 张本地头像与战队主题、横幅场馆与 28% 人物比例、场馆链接、20 张 768×1024 PNG 实际下载');
 
+  await namedButton(desktop, '冠军阵容').click();
+  assert.equal(await desktop.locator('.collection-group').count(), 9);
+  assert.ok(await desktop.getByText('待发行').first().isVisible());
+  await namedButton(desktop, '选手生涯').click();
+  assert.ok(await desktop.getByRole('heading', { name: 'Fly', exact: true }).isVisible());
+  await namedButton(desktop, '成就').click();
+  assert.equal(await desktop.locator('.achievements li').count(), 6);
+  assert.equal(await desktop.locator('.achievements [data-unlocked]').count(), 2);
+  await namedButton(desktop, '卡牌').click();
   await nav(desktop, '市场').click();
   await desktop.getByRole('heading', { name: '卡包市场' }).waitFor();
+  assert.equal(await desktop.locator('.market-pack').count(), 5);
+  await namedButton(desktop, '全部').click();
   assert.equal(await desktop.locator('.market-pack').count(), 19);
+  assert.ok(await desktop.locator('.market-pack').filter({ hasText: '重庆狼队专属包' }).getByText('待扩充', { exact: true }).isVisible());
   await screenshot(desktop, '06-desktop-market');
   await namedButton(desktop, '特辑').click();
-  await desktop.locator('button[data-id="fmvp"]').click();
+  const fmvp = desktop.locator('.market-pack').filter({ hasText: 'FMVP 卡包' });
+  await fmvp.getByRole('button', { name: 'FMVP 卡包掉率' }).click();
+  assert.deepEqual(await desktop.getByRole('dialog').locator('dd').allTextContents(), ['0%', '0%', '90%', '9%', '1%']);
+  await desktop.keyboard.press('Escape');
+  const claim = fmvp.getByRole('button', { name: '领取一包' });
+  await claim.click();
+  await fmvp.getByText('已领 1 包', { exact: false }).waitFor();
+  await claim.click();
+  await fmvp.getByText('已领 2 包', { exact: false }).waitFor();
+  assert.ok(await fmvp.getByRole('button', { name: '本轮已领完' }).isDisabled());
+  await fmvp.getByRole('button', { name: '去开包' }).click();
+  await namedButton(desktop, '开两包').click();
+  await desktop.locator('button.card-back').waitFor();
+  await namedButton(desktop, '全部翻开').click();
+  await desktop.getByRole('heading', { name: '本次开包' }).waitFor();
+  assert.equal(await desktop.locator('.cards-grid .card-tile').count(), 2);
+  const qualified = new Set(cards.filter(card => card.tags.includes('fmvp')).map(card => card.id));
+  assert.ok((await state(desktop)).ledger[1].cards.every(id => qualified.has(id)));
+  await desktop.clock.setFixedTime(new Date('2026-12-08T16:00:00+08:00'));
+  await nav(desktop, '市场').click();
+  await fmvp.getByText('等候轮换', { exact: true }).waitFor();
+  await namedButton(desktop, '基础').click();
+  await namedButton(desktop, '去开包').click();
   await namedButton(desktop, '开十包').click();
   await desktop.locator('button.card-back').waitFor();
   await desktop.locator('button.card-back').click();
@@ -237,22 +272,20 @@ try {
   await desktop.getByRole('heading', { name: '十连结果' }).waitFor();
   assert.equal(await desktop.locator('.cards-grid .card-tile').count(), 10);
   const initial = await state(desktop);
-  assert.equal(initial.ledger.length, 2);
-  assert.equal(initial.ledger[1].cards.length, 10);
-  const qualified = new Set(cards.filter(card => card.tags.includes('fmvp')).map(card => card.id));
-  assert.ok(initial.ledger[1].cards.every(id => qualified.has(id)));
+  assert.equal(initial.ledger.length, 3);
+  assert.equal(initial.ledger[2].cards.length, 10);
   await screenshot(desktop, '07-desktop-ten');
   await desktop.reload({ waitUntil: 'networkidle' });
   assert.deepEqual(await state(desktop), initial);
   await nav(desktop, '记录').click();
   await desktop.locator('.history-row').first().waitFor();
-  assert.equal(await desktop.locator('.history-row').count(), 2);
-  assert.equal(await desktop.locator('.record-chip').count(), 11);
+  assert.equal(await desktop.locator('.history-row').count(), 3);
+  assert.equal(await desktop.locator('.record-chip').count(), 13);
   const allDraws = initial.ledger.flatMap(batch => batch.cards);
   await nav(desktop, '图鉴').click();
   await desktop.locator('select[data-filter="owned"]').selectOption('owned');
   assert.equal(await desktop.locator('.cards-grid .card-tile').count(), new Set(allDraws).size);
-  assert.ok((await desktop.locator('.section-head').textContent()).includes(`${11 - new Set(allDraws).size} 张重复`));
+  assert.ok((await desktop.locator('.section-head').textContent()).includes(`${13 - new Set(allDraws).size} 张重复`));
 
   await namedButton(desktop, '设置与存档').click();
   const save = await download(desktop, () => namedButton(desktop, '导出存档').click());
@@ -268,7 +301,7 @@ try {
   await desktop.getByRole('dialog').waitFor({ state: 'hidden' });
   assert.deepEqual(await state(desktop), modified);
   assert.equal(await desktop.locator('html').getAttribute('data-motion'), 'reduced');
-  checks.push('十连两张逐翻与全部翻开、FMVP 指定卡池、存档刷新、历史/重复数、JSON 导出和显式导入、坏存档保护');
+  checks.push('9 套冠军阵容、选手生涯、6 项成就、19 个市场条目、固定掉率、限领与过期、FMVP 卡池、基础十连、历史与存档迁移流程');
 
   // Two pages share an origin and contend for the Web Lock.
   await nav(desktop, '开包').click();
@@ -279,11 +312,29 @@ try {
   await Promise.all([one(desktop), one(sibling)]);
   await Promise.all([desktop.locator('button.card-back').waitFor(), sibling.locator('button.card-back').waitFor()]);
   const combined = await state(sibling);
-  assert.equal(combined.ledger.length, 4);
-  assert.equal(combined.ledger.flatMap(batch => batch.cards).length, 13);
-  assert.equal(new Set(combined.ledger.map(batch => batch.id)).size, 4);
+  assert.equal(combined.ledger.length, 5);
+  assert.equal(combined.ledger.flatMap(batch => batch.cards).length, 15);
+  assert.equal(new Set(combined.ledger.map(batch => batch.id)).size, 5);
   await sibling.close();
-  checks.push('同源两个标签页同时开包，13 张记录与四个批次均保留');
+  checks.push('同源两个标签页同时开包，15 张记录与五个批次均保留');
+
+  const claimContext = await browser.newContext();
+  const claimPages = await Promise.all([claimContext.newPage(), claimContext.newPage()]);
+  await Promise.all(claimPages.map(async page => {
+    monitor(page);
+    await page.clock.setFixedTime(new Date('2026-12-08T12:00:00+08:00'));
+    await page.goto(url + '#market', { waitUntil: 'networkidle' });
+  }));
+  const claimOne = page => page.locator('button[data-action="claim"][data-id="fmvp"]').click({ timeout: 2500 });
+  await claimOne(claimPages[0]);
+  await Promise.all(claimPages.map(page => page.getByText('本轮可领取 1 / 2').waitFor()));
+  await Promise.all(claimPages.map(page => claimOne(page).catch(async error => {
+    if (!await page.getByText('本轮可领取 0 / 2').isVisible()) throw error;
+  })));
+  await Promise.all(claimPages.map(page => page.getByText('本轮可领取 0 / 2').waitFor()));
+  assert.deepEqual((await state(claimPages[0])).market.claims, ['fmvp', 'fmvp']);
+  await claimContext.close();
+  checks.push('两个标签页争抢最后一个主题配额，最多记录两次领取');
 
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   monitor(phone);
