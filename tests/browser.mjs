@@ -201,8 +201,8 @@ try {
       assert.equal(await background.getAttribute('src'), `./${scene.image}`);
       assert.ok(await background.evaluate(img => img.naturalWidth > 1000));
       const [[, height, , top, , bottom], frame, sprite] = [custom.box, await background.boundingBox(), await portrait.boundingBox()];
-      assert.ok(Math.abs(frame.width / frame.height - 1.48) < .07);
-      assert.ok(Math.abs(sprite.height * (bottom - top) / height / frame.height - .64) < .015);
+      assert.ok(Math.abs(frame.width / frame.height - 1.9) < .07);
+      assert.ok(Math.abs(sprite.height * (bottom - top) / height / frame.height - .28) < .015);
       shownScenes.add(custom.scene);
     } else {
       assert.deepEqual(await background.evaluate(img => [img.naturalWidth, img.naturalHeight]), [88, 64]);
@@ -221,7 +221,7 @@ try {
   }
   assert.equal(shownPortraits.size, 20);
   assert.equal(shownScenes.size, Object.keys(art.scenes).length);
-  checks.push('拖动松手回位、连续撕口、出卡零跳变、单方向翻面、键盘操作、20 张本地头像与战队主题、场馆背景与 64% 人物比例、场馆链接、20 张 768×1024 PNG 实际下载');
+  checks.push('拖动松手回位、连续撕口、出卡零跳变、单方向翻面、键盘操作、20 张本地头像与战队主题、横幅场馆与 28% 人物比例、场馆链接、20 张 768×1024 PNG 实际下载');
 
   await namedButton(desktop, '冠军阵容').click();
   assert.equal(await desktop.locator('.collection-group').count(), 9);
