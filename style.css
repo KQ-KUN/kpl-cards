@@ -438,7 +438,7 @@ main { padding-top: 22px; }
 .about-game { margin-top: 22px; color: var(--muted); font-size: 13px; }
 .stage { perspective: 950px; }
 .stage::before { background: radial-gradient(ellipse, color-mix(in srgb, var(--stage), #ffffff 30%) 0%, transparent 66%); opacity: .95; }
-.is-idle .stage-pack { animation: packet-float 4s ease-in-out infinite; }
+.is-idle .stage-pack { perspective: 850px; animation: packet-float 4s ease-in-out infinite; }
 .is-idle.is-gripped .stage-pack { animation: none; }
 .is-idle .stage-pack::after { inset: auto 7% -26px; height: 17px; background: #26453642; filter: blur(12px); }
 .is-idle .packet { transform-style: preserve-3d; transform: rotateY(calc(var(--pack-turn, 0deg) + var(--tilt-y, 0deg))) rotateX(var(--tilt-x, 0deg)); transition: transform 420ms cubic-bezier(.2,.75,.25,1); }
@@ -451,6 +451,8 @@ main { padding-top: 22px; }
 .packet-back small { letter-spacing: .1em; font-size: 11px; }
 .packet-back i { width: 53%; height: 28px; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 9px); opacity: .6; }
 .is-idle .packet-body, .is-idle .packet-seal, .is-idle .packet-mouth { backface-visibility: hidden; }
+.is-idle .packet-body { box-shadow: inset 0 0 12px #c2a77155; }
+.is-idle .packet-back { transform: rotateY(180deg) translateZ(1px); }
 .packet-body { background: linear-gradient(105deg, color-mix(in srgb, var(--packet-foil), #fff 12%) 0%, #fff9e5 7%, #fffdf9 28%, color-mix(in srgb, var(--packet-foil), #fff 78%) 48%, #fffaf0 62%, #faf0d2 90%, var(--packet-foil) 100%); }
 .packet-border { overflow: hidden; }
 .is-idle .packet-border::after { inset: -30% auto -30% -65%; width: 42%; height: 160%; border: 0; background: linear-gradient(90deg, transparent, #ffffffb8, transparent); transform: skewX(-24deg); animation: pack-shine 4.6s ease-in-out infinite; pointer-events: none; }
