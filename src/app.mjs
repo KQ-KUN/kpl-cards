@@ -436,6 +436,7 @@ function start(catalog) {
       if (phase === 'arriving') { phase = previousPhase; render(); }
       const packet = main.querySelector('button.packet.under-tension');
       if (packet) relaxTear(packet);
+      else main.querySelector('.is-gripped')?.classList.remove('is-gripped');
       if (externalChange) { synchronize(); render(); }
       say(error.message || '写入存档失败，请重试');
     } finally { busy = false; }
@@ -626,9 +627,10 @@ function start(catalog) {
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
     if (Math.abs(dy) > 24 && Math.abs(dy) > dx) {
-      relaxTear(drag.packet);
-      suppressPacketClick = true;
+      const packet = drag.packet;
       drag = null;
+      relaxTear(packet);
+      suppressPacketClick = true;
       return;
     }
     if (reduced()) return;
@@ -657,7 +659,11 @@ function start(catalog) {
   });
   function cancelGrip(event) {
     if (touchFlip?.id === event.pointerId) touchFlip = null;
-    if (drag?.id === event.pointerId) { relaxTear(drag.packet); drag = null; }
+    if (drag?.id === event.pointerId) {
+      const packet = drag.packet;
+      drag = null;
+      relaxTear(packet);
+    }
   }
   main.addEventListener('pointerout', event => {
     const packet = event.target.closest('.is-idle .packet');
