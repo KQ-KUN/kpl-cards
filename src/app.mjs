@@ -74,6 +74,7 @@ function start(catalog) {
   let tearProgress = 0;
   let suppressPacketClick = false;
   let touchFlip = null;
+  let suppressFlipClick = false;
   let packTurned = false;
   let packAngle = 0;
   const stock = id => id === 'base' ? Infinity : market.stock.get(id) ?? 0;
@@ -628,6 +629,10 @@ function start(catalog) {
   }
 
   document.addEventListener('click', event => {
+    if (suppressFlipClick && event.detail && event.target.closest('.reveal-card')) {
+      suppressFlipClick = false;
+      return;
+    }
     const control = event.target.closest('[data-action]');
     if (control?.matches('.packet') && event.detail) {
       if (suppressPacketClick) { suppressPacketClick = false; return; }
@@ -687,6 +692,7 @@ function start(catalog) {
     }
   });
   main.addEventListener('pointerdown', event => {
+    suppressFlipClick = false;
     const back = event.target.closest('button.card-back');
     if (back && event.pointerType === 'touch' && event.isPrimary) {
       touchFlip = { id: event.pointerId, x: event.clientX, y: event.clientY, button: back };
@@ -741,7 +747,11 @@ function start(catalog) {
     if (touchFlip?.id === event.pointerId) {
       const { x, y, button } = touchFlip;
       touchFlip = null;
-      if (button.contains(event.target) && Math.hypot(event.clientX - x, event.clientY - y) < 12) void flip();
+      if (button.contains(event.target) && Math.hypot(event.clientX - x, event.clientY - y) < 12) {
+        // A reduced-motion flip immediately swaps the button under this touch.
+        suppressFlipClick = true;
+        void flip();
+      }
       return;
     }
     if (drag?.id !== event.pointerId) return;

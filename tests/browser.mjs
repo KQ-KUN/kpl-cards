@@ -459,6 +459,18 @@ try {
   await phone.locator('.showcase [data-action=close]').tap();
   assert.match(phone.url(), /#album$/);
   checks.push('390/430px 触屏拖包身观察正反面不抽卡，划封口才拆包；支持卡牌深链接、触屏偏光、纯净截图与恢复控件');
+  await phone.emulateMedia({ reducedMotion: 'reduce' });
+  await nav(phone, '开包').tap();
+  // A direct navigation clears the prior reveal for a fresh reduced-motion draw.
+  await phone.reload({ waitUntil: 'networkidle' });
+  await namedButton(phone, '开一包').tap();
+  await phone.locator('button.card-back').tap();
+  const tappedFace = phone.locator('.reveal-card > .card-tile');
+  await tappedFace.waitFor();
+  assert.equal(await phone.getByRole('dialog').count(), 0);
+  await tappedFace.tap();
+  await phone.getByRole('dialog').waitFor();
+  checks.push('减少动画模式下，第一次触屏点按只翻面，第二次点按才进入卡牌展示');
 
   // Priming a pack must consume neither randomness nor stock until the player tears it.
   const repeatPage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
