@@ -5,6 +5,11 @@ export const esc = value => String(value ?? '').replace(/[&<>"']/g, char => esca
 export const number = value => String(value).padStart(3, '0');
 export const stars = { N: '✦', R: '✦✦', SR: '✦✦✦', SSR: '✦✦✦✦', UR: '✦✦✦✦✦' };
 
+export function featuredHonor(card) {
+  if (card.rarity !== 'UR' && card.rarity !== 'SSR') return '';
+  return card.honors.find(honor => honor.includes('最有价值')) ?? card.honors[0] ?? '';
+}
+
 export function themeFor(catalog, card) {
   const team = catalog.teams[card.team];
   const period = team.periods[card.seasonId];
@@ -16,7 +21,7 @@ export function packTheme(catalog, pack) {
   return team ? { color: team.primary, accent: team.secondary, theme: team.background } : pack;
 }
 
-export function cardFace(card, catalog) {
+export function cardFace(card, catalog, titleId = '') {
   const team = themeFor(catalog, card);
   const art = artFor(catalog, card);
   const layout = art.sprite ? ' data-layout="scene"' : '';
@@ -24,19 +29,22 @@ export function cardFace(card, catalog) {
   const spriteStyle = art.sprite ? ` style="--sprite-height:${percent(art.sprite.height)};--sprite-left:${percent(-art.sprite.anchorX)};--sprite-top:${percent(-art.sprite.anchorY)}"` : '';
   const pictureStyle = art.sprite ? ` style="--scene-ratio:${sceneLayout.ratio};--scene-x:${percent(sceneLayout.x)};--scene-y:${percent(sceneLayout.y)}"` : '';
   const colors = `--primary:${team.primary};--secondary:${team.secondary};--team-bg:${team.background};--team-border:${team.border};--team-text:${team.text}`;
+  const honor = featuredHonor(card);
   return `<div class="card-face" data-tier="${esc(card.rarity)}" data-team="${esc(card.team)}"${layout} style="${esc(colors)}">
-    <div class="card-top"><span class="card-code">KPL / ${number(card.serial)}</span><span class="tier">${esc(card.rarity)}</span></div>
+    <div class="card-top"><span class="card-series">KPL<span>赛季收藏</span></span><span class="tier">${esc(card.rarity)}</span></div>
     <div class="card-picture"${pictureStyle}>
       <img class="arena" src="./${esc(art.image)}" alt="">
       <img class="club-seal" src="./${esc(team.badge)}" alt="">
       <img class="portrait" src="./${esc(art.portrait)}" alt=""${spriteStyle}>
     </div>
     <div class="card-caption">
-      <b class="player">${esc(card.name)}</b><span class="card-stars" aria-hidden="true">${stars[card.rarity]}</span>
-      <span class="card-team">${esc(team.name)}</span>
-      <span class="card-season">${esc(card.season)} · ${esc(card.lane)}</span>
+      <div class="card-identity">${titleId ? `<h2 class="player" id="${esc(titleId)}">${esc(card.name)}</h2>` : `<b class="player">${esc(card.name)}</b>`}<span class="card-stars" aria-hidden="true">${stars[card.rarity]}</span></div>
+      ${honor ? `<p class="card-honor">${esc(honor)}</p>` : ''}
     </div>
-    ${art.name ? `<p class="card-venue">${esc(art.name)}</p>` : ''}
+    <div class="card-credit">
+      <div class="card-team"><b>${esc(team.name)}</b><span>${esc(card.lane)}</span></div>
+      <div class="card-imprint"><span class="card-season">${esc(card.season)}</span><span class="card-code">NO. ${number(card.serial)}</span></div>
+    </div>
   </div>`;
 }
 
@@ -50,7 +58,7 @@ export function cardTile(card, catalog, status = '') {
 export function packArt(catalog, pack, { mini = false, interactive = false } = {}) {
   const theme = packTheme(catalog, pack);
   const tag = interactive ? 'button' : 'div';
-  return `<${tag} class="packet${mini ? ' mini' : ''}" ${interactive ? 'type="button" data-action="tear" aria-label="撕开卡包，点击或向右拖动"' : 'aria-hidden="true"'}
+  return `<${tag} class="packet${mini ? ' mini' : ''}" ${interactive ? 'type="button" data-action="tear" aria-label="撕开卡包，点击封口或向右划动"' : 'aria-hidden="true"'}
     style="--packet-ink:${esc(theme.color)};--packet-foil:${esc(theme.accent)}">
     <span class="packet-body">
       <span class="packet-border">
@@ -71,24 +79,19 @@ export function heading(title, right = '') {
 }
 
 export function detailMarkup(card, catalog, count) {
-  const team = themeFor(catalog, card);
   const art = artFor(catalog, card);
+  const awards = card.honors.filter(honor => honor !== featuredHonor(card));
   const sources = card.source.report ? `<a href="${esc(card.source.report)}" target="_blank" rel="noopener noreferrer">赛事报道 ↗</a>` : '';
   return `<div class="detail-layout" data-detail-tier="${esc(card.rarity)}">
-    ${cardFace(card, catalog)}
+    ${cardFace(card, catalog, 'dialog-title')}
     <div class="detail-data">
-      <p class="detail-serial"><span class="detail-edition">SEASON COLLECTION / ${number(card.serial)}</span><span class="detail-rarity">${esc(card.rarity)}</span></p>
-      <h2 id="dialog-title">${esc(card.name)}</h2>
-      <p class="detail-team">${esc(team.name)} · ${esc(card.lane)}</p>
-      <div class="detail-meta"><div><small>赛季</small><b>${esc(card.season)}</b></div><div><small>出场局数</small><b>${esc(card.games)}</b></div><div><small>收藏</small><b>${count ? `×${count}` : '未收录'}</b></div></div>
-      ${card.honors.length ? `<div class="honor-tags">${card.honors.map(honor => `<span>✦ ${esc(honor)}</span>`).join('')}</div>` : ''}
-      ${card.story ? `<p class="story">${esc(card.story)} ${sources}</p>` : ''}
-      <dl>
-        ${art.source ? `<div><dt>${esc(art.context)}取材</dt><dd><a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${esc(art.name)} ↗</a></dd></div>` : ''}
-        ${card.heroes.length ? `<div><dt>赛季使用英雄</dt><dd>${card.heroes.map(esc).join('、')}</dd></div>` : ''}
-      </dl>
-      <button class="primary" data-action="share" data-id="${esc(card.id)}" type="button">保存分享图 <span aria-hidden="true">↓</span></button>
-      <p id="share-status" class="feedback" role="status"></p>
+      <div class="detail-meta"><div><span>收藏</span><b>${count ? `${count} 张` : '未收录'}</b></div><div><span>赛季出场</span><b>${esc(card.games)} 局</b></div></div>
+      ${awards.length ? `<ul class="detail-tags detail-awards" aria-label="其他赛季荣誉">${awards.map(honor => `<li>${esc(honor)}</li>`).join('')}</ul>` : ''}
+      ${card.heroes.length ? `<section class="detail-section"><h3>赛季使用英雄</h3><ul class="detail-tags">${card.heroes.map(hero => `<li>${esc(hero)}</li>`).join('')}</ul></section>` : ''}
+      ${card.story ? `<section class="detail-section"><h3>赛季回顾</h3><p class="story">${esc(card.story)} ${sources}</p></section>` : ''}
+      ${art.source ? `<a class="detail-source" href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${esc(art.context)}取材 · ${esc(art.name)} ↗</a>` : ''}
+      <div class="detail-share"><button class="primary" data-action="share" data-id="${esc(card.id)}" type="button">保存分享图 <span aria-hidden="true">↓</span></button>
+      <p id="share-status" class="feedback" role="status"></p></div>
     </div>
   </div>`;
 }

@@ -91,9 +91,9 @@ try {
   });
   const packet = desktop.locator('button.packet');
   const packetBounds = await packet.boundingBox();
-  await desktop.mouse.move(packetBounds.x + 80, packetBounds.y + 75);
+  await desktop.mouse.move(packetBounds.x + 80, packetBounds.y + 30);
   await desktop.mouse.down();
-  await desktop.mouse.move(packetBounds.x + 107, packetBounds.y + 75, { steps: 4 });
+  await desktop.mouse.move(packetBounds.x + 107, packetBounds.y + 30, { steps: 4 });
   await desktop.waitForFunction(() => document.querySelector('button.packet').classList.contains('under-tension'));
   assert.match(await packet.locator('.packet-mouth').evaluate(el => el.style.clipPath), /^polygon/);
   await screenshot(desktop, 'v02-mid-gesture');
@@ -110,9 +110,9 @@ try {
       return next();
     };
   });
-  await desktop.mouse.move(packetBounds.x + 80, packetBounds.y + 75);
+  await desktop.mouse.move(packetBounds.x + 80, packetBounds.y + 30);
   await desktop.mouse.down();
-  await desktop.mouse.move(packetBounds.x + 150, packetBounds.y + 71, { steps: 8 });
+  await desktop.mouse.move(packetBounds.x + 150, packetBounds.y + 27, { steps: 8 });
   await desktop.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
   const releasedPose = await packet.locator('.packet-seal').evaluate(seal => {
     const style = getComputedStyle(seal);
@@ -170,6 +170,7 @@ try {
   await screenshot(desktop, '13-desktop-mid-flip');
   await turning.evaluate(card => card.getAnimations()[0].play());
   await desktop.locator('.reveal-card > button.card-tile').waitFor();
+  assert.ok(await desktop.locator('.reveal-card > button.card-tile').evaluate(button => button === document.activeElement));
   assertSameCard(standing, await desktop.locator('.reveal-card > button.card-tile').boundingBox());
   assert.equal(await desktop.locator('.rare-reveal .card-face').getAttribute('data-tier'), 'UR');
   assert.equal(await desktop.locator('.reveal-card .card-status').textContent(), '新卡');
@@ -208,7 +209,10 @@ try {
       assert.deepEqual(await background.evaluate(img => [img.naturalWidth, img.naturalHeight]), [88, 64]);
     }
     await control.click();
-    if (scene?.source) assert.equal(await desktop.getByRole('dialog').getByRole('link', { name: `${scene.name} ↗`, exact: true }).getAttribute('href'), scene.source);
+    const detail = desktop.getByRole('dialog');
+    assert.equal(await detail.getByRole('heading', { name: card.name, exact: true }).count(), 1);
+    assert.equal(await detail.locator('.detail-data dl').count(), 0);
+    if (scene?.source) assert.equal(await detail.locator('.detail-source').getAttribute('href'), scene.source);
     if (card.serial === 2) await screenshot(desktop, '04-desktop-detail');
     const output = await download(desktop, () => desktop.getByRole('button', { name: '保存分享图' }).click());
     const path = resolve(artifacts, output.suggestedFilename());
@@ -350,13 +354,27 @@ try {
     await new Promise(resolve => setTimeout(resolve, 45));
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
-  const phonePack = await phone.locator('button.packet').boundingBox();
-  const point = { x: Math.round(phonePack.x + phonePack.width / 2), y: Math.round(phonePack.y + 36) };
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
-  for (const dx of [15, 35, 55, 72]) {
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x + dx, y: point.y }] });
+  async function touchSwipe(fraction, deltas, onDrag) {
+    const phonePack = await phone.locator('button.packet').boundingBox();
+    const point = { x: Math.round(phonePack.x + phonePack.width / 2), y: Math.round(phonePack.y + phonePack.height * fraction) };
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    for (const dx of deltas) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x + dx, y: point.y }] });
+    if (onDrag) await onDrag();
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touchSwipe(.52, [16, 35, 56, 84], async () => {
+    assert.ok(await phone.locator('.is-rotating .packet').count());
+    assert.notEqual(await phone.locator('.packet').evaluate(el => Number(new DOMMatrixReadOnly(getComputedStyle(el).transform).m11.toFixed(2))), 1);
+  });
+  const phoneRotate = namedButton(phone, '旋转卡包');
+  assert.equal(await phoneRotate.getAttribute('aria-pressed'), 'true');
+  assert.equal(await state(phone), null);
+  await phone.waitForFunction(() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.is-idle .packet')).transform).m11 < -.95);
+  await touchSwipe(.52, [-16, -35, -56, -84]);
+  assert.equal(await phoneRotate.getAttribute('aria-pressed'), 'false');
+  assert.equal(await state(phone), null);
+  await phone.waitForFunction(() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.is-idle .packet')).transform).m11 > .98);
+  await touchSwipe(.11, [15, 35, 55, 72]);
   const phoneDeck = await measureOpeningHandoff(phone.locator('.emerging-deck'));
   await phone.locator('button.card-back').waitFor();
   assertSameCard(phoneDeck, await phone.locator('button.card-back').boundingBox());
@@ -375,7 +393,7 @@ try {
   await touchTap(nav(phone, '市场'));
   await phone.getByRole('heading', { name: '卡包市场' }).waitFor();
   await screenshot(phone, '11-mobile-market');
-  checks.push('390px 竖屏触控拆包、翻牌、图鉴详情和市场');
+  checks.push('390px 触屏拖包身观察正反面不抽卡，划封口才拆包，翻牌与图鉴详情可用');
 
   // Repeat opens must show a fresh pack and the full tear before the next card.
   const repeatPage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
@@ -402,6 +420,15 @@ try {
   await repeatPage.locator('.is-tearing .packet-seal').waitFor();
   await repeatPage.locator('button.card-back').waitFor();
   assert.equal((await state(repeatPage)).ledger.length, 2);
+  await repeatPage.locator('[data-action="reset"]').click();
+  await namedButton(repeatPage, '开十包').click();
+  await repeatPage.locator('button.card-back').waitFor();
+  await namedButton(repeatPage, '全部翻开').click();
+  await namedButton(repeatPage, '再开十包').click();
+  await repeatPage.locator('.is-arriving .stage-pack').waitFor();
+  await repeatPage.locator('.is-tearing .emerging-deck.stacked').waitFor();
+  await repeatPage.locator('button.card-back').waitFor();
+  assert.deepEqual((await state(repeatPage)).ledger.map(batch => batch.cards.length), [1, 1, 10, 10]);
   await repeatPage.close();
   checks.push('初始悬浮与星光、卡包180度翻转、底部导航、重复开包完整入场和撕包');
 
@@ -409,12 +436,36 @@ try {
   monitor(adaptive);
   await adaptive.goto(url, { waitUntil: 'networkidle' });
   assert.equal(await adaptive.locator('html').getAttribute('data-motion'), 'reduced');
-  for (const width of [320, 390, 768, 1024, 1366, 1440]) {
-    await adaptive.setViewportSize({ width, height: 900 });
+  for (const [width, height] of [[320, 667], [390, 844], [430, 932], [768, 900], [1440, 930]]) {
+    await adaptive.setViewportSize({ width, height });
     for (const [tab, heading] of [['开包', '赛场卡册'], ['图鉴', '收藏图鉴'], ['市场', '卡包市场']]) {
       await nav(adaptive, tab).click();
       await main(adaptive).getByRole('heading', { name: heading }).first().waitFor();
       await fit(adaptive);
+      if (tab === '开包') {
+        assert.ok(await adaptive.locator('.opening-panel').evaluate(panel => panel.getBoundingClientRect().bottom < document.querySelector('.bottom-nav').getBoundingClientRect().top));
+      } else if (tab === '图鉴') {
+        const testCard = adaptive.locator('.cards-grid [data-id="qiancheng-kpl2021s1-10017"]');
+        assert.equal(await testCard.evaluate(el => {
+          const card = el.querySelector('.card-face');
+          const fields = [card.querySelector('.player'), card.querySelector('.card-team b'), card.querySelector('.card-season')];
+          const content = ['QianchengSeasonSpecial', '广州TTG电子竞技俱乐部', '2024年王者荣耀职业联赛年度总决赛'];
+          const restore = fields.map(field => field.textContent);
+          fields.forEach((field, i) => { field.textContent = content[i]; });
+          const box = card.getBoundingClientRect();
+          const fits = fields.every(field => field.scrollWidth - field.clientWidth <= 1 && field.getBoundingClientRect().bottom < box.bottom);
+          fields.forEach((field, i) => { field.textContent = restore[i]; });
+          return fits;
+        }), true, `long card text fits at ${width}px`);
+        await testCard.click();
+        const detail = adaptive.getByRole('dialog');
+        await detail.getByRole('heading', { name: '钎城', exact: true }).waitFor();
+        await detail.locator('.detail-layout').evaluate(layout => { layout.scrollTop = layout.scrollHeight; });
+        const close = detail.getByRole('button', { name: '关闭', exact: true });
+        assert.ok(await close.evaluate(button => document.elementFromPoint(button.getBoundingClientRect().x + 20, button.getBoundingClientRect().y + 20) === button));
+        await close.click();
+        await detail.waitFor({ state: 'hidden' });
+      }
     }
   }
   await nav(adaptive, '开包').click();
@@ -422,6 +473,8 @@ try {
   await adaptive.locator('button.card-back').waitFor();
   assert.equal(await adaptive.locator('.stage').evaluate(stage => stage.getAnimations({ subtree: true }).length), 0);
   await namedButton(adaptive, '设置与存档').click();
+  await adaptive.getByText('关于游戏', { exact: true }).click();
+  assert.ok(await adaptive.getByRole('link', { name: '开源许可' }).isVisible());
   await adaptive.getByLabel('开包动画').selectOption('full');
   await adaptive.waitForFunction(() => document.documentElement.dataset.motion === 'full');
   await adaptive.keyboard.press('Escape');
@@ -431,7 +484,7 @@ try {
   assert.ok(await adaptive.locator('.emerging-deck').evaluate(deck => deck.getAnimations().length > 0));
   await adaptive.locator('button.card-back').waitFor();
   assert.equal((await state(adaptive)).settings.motion, 'full');
-  checks.push('320/390/768/1024/1366/1440px 主页面无横向溢出，系统减少动画和手动完整动画均生效');
+  checks.push('320/390/430/768/1440px 主页面无横向溢出，底部导航不挡开包操作，长文字和滚动详情可关闭，系统减少动画和手动完整动画均生效');
 
   const hub = await browser.newPage();
   for (const route of ['/', '/kpl2k/', '/guessing/', '/link/']) {

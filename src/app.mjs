@@ -71,12 +71,27 @@ function start(catalog) {
   let suppressPacketClick = false;
   let touchFlip = null;
   let packTurned = false;
+  let packAngle = 0;
   const stock = id => id === 'base' ? Infinity : market.stock.get(id) ?? 0;
   const selected = () => catalog.packs.get(stock(save.pack) > 0 ? save.pack : 'base');
   const openingPack = () => receipt ? catalog.packs.get(receipt.batch.pack) : selected();
   const level = () => levelFor(stats.xp, catalog.rules);
   const reduced = () => save.settings.motion === 'reduced' || (save.settings.motion === 'system' && systemMotion.matches);
   const sound = key => playCue(key, save.settings.sound);
+
+  function setPackAngle(angle) {
+    packAngle = angle;
+    packTurned = Math.abs(Math.round(angle / 180)) % 2 === 1;
+    const stage = main.querySelector('.is-idle');
+    stage?.style.setProperty('--pack-turn', `${angle}deg`);
+    stage?.classList.toggle('pack-turned', packTurned);
+    main.querySelector('.rotate-pack')?.setAttribute('aria-pressed', String(packTurned));
+  }
+
+  function atSeal(packet, y) {
+    const box = packet.getBoundingClientRect();
+    return !packTurned && y < box.top + Math.min(56, box.height * .2);
+  }
 
   function reload(next) {
     save = next;
@@ -121,7 +136,7 @@ function start(catalog) {
   function home() {
     const pack = phase === 'arriving' ? selected() : openingPack();
     const theme = packTheme(catalog, pack);
-    const common = `style="--stage:${esc(theme.theme)};--stage-ink:${esc(theme.color)}"`;
+    const common = `style="--stage:${esc(theme.theme)};--stage-ink:${esc(theme.color)};--pack-turn:${packAngle}deg"`;
     if (phase === 'summary') return resultsPage(pack, common);
     const back = '<span aria-hidden="true">✦</span><b>赛场卡册</b><small>KPL SEASON SERIES</small>';
     if (['tearing', 'idle', 'arriving'].includes(phase)) {
@@ -136,7 +151,7 @@ function start(catalog) {
             <div class="stage-pack">${packArt(catalog, pack, { interactive: !tearing && !arriving && !storageProblem })}
               ${tearing ? '<span class="rip-trace" aria-hidden="true"></span><span class="foil-flecks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''}
             </div>
-            <p class="stage-hint">${tearing ? '正在开包' : arriving ? '新的卡包' : '点击卡包或向右划开'}</p>
+            <p class="stage-hint">${tearing ? '正在开包' : arriving ? '新的卡包' : '向右划开封口 · 拖动包身旋转'}</p>
           </div>
           <div class="opening-panel ${tearing || arriving ? 'during-tear' : ''}">
             <div class="opening-actions">
@@ -161,7 +176,8 @@ function start(catalog) {
       : revealed ? front : `<button class="card-back" type="button" data-action="flip" aria-label="翻开第 ${index + 1} 张卡">${back}</button>`;
     return `${heroTitle()}
       <section class="opening-layout">
-        <div class="stage reveal-stage ${phase === 'revealing' ? 'is-revealing' : ''} ${rare ? 'rare-reveal' : ''}" ${common}>
+        <div class="stage reveal-stage ${phase === 'revealing' ? 'is-revealing' : ''} ${rare ? 'rare-reveal' : ''}" data-reveal-tier="${esc(result.card.rarity)}" ${common}>
+          ${rare && phase === 'revealing' ? '<div class="rarity-effect" aria-hidden="true"><i></i><i></i></div>' : ''}
           <div class="reveal-card">${card}</div>
           ${revealed ? '' : '<p class="stage-hint">点击卡片翻面</p>'}
         </div>
@@ -291,6 +307,7 @@ function start(catalog) {
 
   function present(markup, opener) {
     detailReturn = opener;
+    dialog.classList.toggle('card-dialog', opener.dataset.action === 'detail');
     dialog.innerHTML = `<button class="close" type="button" data-action="close" aria-label="关闭" autofocus>×</button>${markup}`;
     dialog.showModal();
   }
@@ -397,7 +414,7 @@ function start(catalog) {
     }
   }
 
-  async function open(count) {
+  async function open(count, keyboard = false) {
     if (busy || storageProblem || !['idle', 'revealed', 'summary'].includes(phase)) return;
     const from = tearProgress;
     cancelAnimationFrame(tearFrame);
@@ -406,13 +423,17 @@ function start(catalog) {
     const beforeLevel = level();
     const previousPhase = phase;
     const repeat = phase !== 'idle';
-    packTurned = false;
     try {
       if (repeat) {
         phase = 'arriving';
         render();
         await waitAnimation('.is-arriving .stage-pack', 360);
+      } else if (packTurned) {
+        setPackAngle(packAngle - 180);
+        await waitAnimation('.is-idle .packet');
       }
+      packTurned = false;
+      packAngle = 0;
       sound('tear');
       let completed;
       const next = await repository.update(fresh => {
@@ -430,7 +451,7 @@ function start(catalog) {
       phase = 'sealed-card';
       if (externalChange) synchronize();
       render();
-      focus('.card-back');
+      if (keyboard) focus('.card-back');
       announcer.textContent = `已开启 ${count} 包。${level() > beforeLevel ? '升至 ' + level() + ' 级。' : ''}`;
     } catch (error) {
       if (phase === 'arriving') { phase = previousPhase; render(); }
@@ -442,7 +463,7 @@ function start(catalog) {
     } finally { busy = false; }
   }
 
-  async function flip() {
+  async function flip(keyboard = false) {
     if (busy || phase !== 'sealed-card') return;
     busy = true;
     const { card, copies } = receipt.results[index];
@@ -455,7 +476,7 @@ function start(catalog) {
     busy = false;
     if (externalChange) synchronize();
     render();
-    focus('.reveal-card .card-tile');
+    if (keyboard) focus('.reveal-card .card-tile');
     announcer.textContent = `${card.name}，${card.rarity}，${copies === 1 ? '新卡' : '已收录 ' + copies + ' 张'}`;
   }
 
@@ -492,28 +513,32 @@ function start(catalog) {
     } finally { busy = false; }
   }
 
-  function reset() { receipt = null; phase = 'idle'; index = 0; packTurned = false; }
+  function reset() { receipt = null; phase = 'idle'; index = 0; packTurned = false; packAngle = 0; }
 
-  function act(action, control) {
+  function act(action, control, keyboard) {
     if (['settings', 'odds', 'detail', 'market-rules'].includes(action)) { if (!busy) overlays(action, control); return; }
     switch (action) {
       case 'close': dialog.close(); break;
       case 'rotate-pack': {
         if (busy || phase !== 'idle') break;
-        packTurned = !packTurned;
-        main.querySelector('.is-idle')?.classList.toggle('pack-turned', packTurned);
-        control.setAttribute('aria-pressed', String(packTurned));
+        setPackAngle(packAngle + (packTurned ? -180 : 180));
         break;
       }
-      case 'tear': void open(1); break;
-      case 'ten': void open(10); break;
-      case 'both': void open(2); break;
-      case 'flip': void flip(); break;
+      case 'tear': void open(1, keyboard); break;
+      case 'ten': void open(10, keyboard); break;
+      case 'both': void open(2, keyboard); break;
+      case 'flip': void flip(keyboard); break;
       case 'next':
         if (busy) break;
         sound('next');
         if (index + 1 === receipt.results.length) { phase = 'summary'; render(); focus('.result-controls button'); }
-        else { index++; phase = 'sealed-card'; render(); focus('.card-back'); }
+        else {
+          index++;
+          phase = 'sealed-card';
+          render();
+          if (!reduced()) main.querySelector('.reveal-card')?.classList.add('next-card');
+          if (keyboard) focus('.card-back');
+        }
         break;
       case 'skip': if (!busy) { sound('flip'); phase = 'summary'; render(); focus('.result-controls button'); } break;
       case 'reset': if (!busy) { reset(); render(); focus('.packet'); } break;
@@ -541,11 +566,14 @@ function start(catalog) {
 
   document.addEventListener('click', event => {
     const control = event.target.closest('[data-action]');
-    if (control?.matches('.packet') && event.detail && suppressPacketClick) {
-      suppressPacketClick = false;
-      return;
+    if (control?.matches('.packet') && event.detail) {
+      if (suppressPacketClick) { suppressPacketClick = false; return; }
+      if (!atSeal(control, event.clientY)) {
+        if (!busy) setPackAngle(packAngle + (packTurned ? -180 : 180));
+        return;
+      }
     }
-    if (control) act(control.dataset.action, control);
+    if (control) act(control.dataset.action, control, event.detail === 0);
   });
   document.addEventListener('change', async event => {
     const changed = event.target;
@@ -604,13 +632,10 @@ function start(catalog) {
     const packet = event.target.closest('button.packet');
     if (!packet || event.button !== 0 || !event.isPrimary || busy || drag) return;
     suppressPacketClick = false;
-    packTurned = false;
-    packet.closest('.stage').classList.remove('pack-turned');
-    main.querySelector('.rotate-pack')?.setAttribute('aria-pressed', 'false');
-    packet.closest('.stage').classList.add('is-gripped');
     cancelAnimationFrame(tearFrame);
     tearFrame = 0;
-    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, base: tearProgress, travel: packet.offsetWidth * .60, packet };
+    const mode = atSeal(packet, event.clientY) ? 'tear' : 'rotate';
+    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, base: tearProgress, travel: packet.offsetWidth * .60, packet, mode };
     packet.setPointerCapture(event.pointerId);
   });
   main.addEventListener('pointermove', event => {
@@ -618,7 +643,7 @@ function start(catalog) {
       if (event.pointerType !== 'mouse' || reduced()) return;
       const packet = event.target.closest('.is-idle .packet');
       if (packet) {
-        const rect = packet.getBoundingClientRect();
+        const rect = packet.closest('.stage-pack').getBoundingClientRect();
         packet.style.setProperty('--tilt-y', `${Math.max(-1, Math.min(1, (event.clientX - rect.left) / rect.width * 2 - 1)) * 14}deg`);
         packet.style.setProperty('--tilt-x', `${Math.max(-1, Math.min(1, 1 - (event.clientY - rect.top) / rect.height * 2)) * 10}deg`);
       }
@@ -626,15 +651,26 @@ function start(catalog) {
     }
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
-    if (Math.abs(dy) > 24 && Math.abs(dy) > dx) {
-      const packet = drag.packet;
+    if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) {
+      const grip = drag;
       drag = null;
-      relaxTear(packet);
+      if (grip.mode === 'rotate') settleRotation(grip.packet, 0);
+      else relaxTear(grip.packet);
       suppressPacketClick = true;
       return;
     }
     if (reduced()) return;
-    const { packet, base, travel } = drag;
+    const { packet, base, travel, mode } = drag;
+    if (mode === 'rotate') {
+      if (Math.abs(dx) < 5) return;
+      const stage = packet.closest('.stage');
+      stage.classList.add('is-rotating');
+      const offset = Math.max(-195, Math.min(195, dx / travel * 160));
+      packet.style.setProperty('--pack-drag', `${offset}deg`);
+      return;
+    }
+    if (dx < 5 && !base && !tearProgress) return;
+    packet.closest('.stage').classList.add('is-gripped');
     cancelAnimationFrame(tearFrame);
     tearFrame = requestAnimationFrame(() => { tearFrame = 0; paintTear(packet, clampProgress(base + dx / travel)); });
   });
@@ -646,23 +682,32 @@ function start(catalog) {
       return;
     }
     if (drag?.id !== event.pointerId) return;
-    const { packet, startX, startY } = drag;
+    const { packet, startX, startY, mode } = drag;
     drag = null;
     const dx = event.clientX - startX;
     const dy = event.clientY - startY;
     suppressPacketClick = Math.hypot(dx, dy) > 10;
-    if (dx > 44 && Math.abs(dy) < 48) {
+    if (mode === 'rotate') {
+      settleRotation(packet, Math.abs(dx) >= 44 && Math.abs(dy) < 48 ? Math.sign(dx) * 180 : 0);
+    } else if (dx > 44 && Math.abs(dy) < 48) {
       void open(1);
     } else {
       relaxTear(packet);
     }
   });
+  function settleRotation(packet, offset) {
+    const stage = packet.closest('.stage');
+    stage?.classList.remove('is-rotating');
+    packet.style.removeProperty('--pack-drag');
+    setPackAngle(packAngle + offset);
+  }
   function cancelGrip(event) {
     if (touchFlip?.id === event.pointerId) touchFlip = null;
     if (drag?.id === event.pointerId) {
-      const packet = drag.packet;
+      const { packet, mode } = drag;
       drag = null;
-      relaxTear(packet);
+      if (mode === 'rotate') settleRotation(packet, 0);
+      else relaxTear(packet);
     }
   }
   main.addEventListener('pointerout', event => {
