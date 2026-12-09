@@ -377,6 +377,34 @@ try {
   await screenshot(phone, '11-mobile-market');
   checks.push('390px 竖屏触控拆包、翻牌、图鉴详情和市场');
 
+  // Repeat opens must show a fresh pack and the full tear before the next card.
+  const repeatPage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
+  monitor(repeatPage);
+  await repeatPage.goto(url, { waitUntil: 'networkidle' });
+  const floating = repeatPage.locator('.is-idle .stage-pack');
+  await floating.waitFor();
+  assert.ok(await floating.evaluate(el => el.getAnimations().some(animation => animation.animationName === 'packet-float')));
+  assert.equal(await repeatPage.locator('.pack-sparkles i').count(), 4);
+  assert.equal(await repeatPage.locator('.bottom-nav').evaluate(el => getComputedStyle(el).position), 'fixed');
+  assert.equal(await repeatPage.locator('.site-footer a[href*="licenses"]').count(), 0);
+  const rotate = namedButton(repeatPage, '旋转卡包');
+  await rotate.click();
+  assert.equal(await rotate.getAttribute('aria-pressed'), 'true');
+  await repeatPage.waitForFunction(() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.is-idle .packet')).transform).m11 < -.9);
+  await rotate.click();
+  assert.equal(await rotate.getAttribute('aria-pressed'), 'false');
+  await namedButton(repeatPage, '开一包').click();
+  await repeatPage.locator('button.card-back').waitFor();
+  await repeatPage.locator('button.card-back').click();
+  await repeatPage.locator('.reveal-card > button.card-tile').waitFor();
+  await namedButton(repeatPage, '再开一包').click();
+  await repeatPage.locator('.is-arriving .stage-pack').waitFor();
+  await repeatPage.locator('.is-tearing .packet-seal').waitFor();
+  await repeatPage.locator('button.card-back').waitFor();
+  assert.equal((await state(repeatPage)).ledger.length, 2);
+  await repeatPage.close();
+  checks.push('初始悬浮与星光、卡包180度翻转、底部导航、重复开包完整入场和撕包');
+
   const adaptive = await browser.newPage({ reducedMotion: 'reduce' });
   monitor(adaptive);
   await adaptive.goto(url, { waitUntil: 'networkidle' });
