@@ -21,6 +21,7 @@ const readJson = async name => JSON.parse(await readFile(new URL(`../data/${name
 const cards = await readJson('cards');
 const teams = await readJson('teams');
 const art = await readJson('art');
+const recordTab = page => namedButton(page, '记录');
 const originPage = [];
 const packLoaded = page => page.locator('.packet-border img').first().waitFor();
 const namedButton = (page, name) => page.getByRole('button', { name, exact: true });
@@ -186,6 +187,18 @@ try {
   await nav(desktop, '图鉴').click();
   await desktop.getByRole('heading', { name: '收藏图鉴' }).waitFor();
   assert.equal(await desktop.locator('.cards-grid .card-face').count(), 20);
+  assert.deepEqual(await desktop.locator('.bottom-nav a').allTextContents(), ['市场', '开包', '图鉴']);
+  const stocks = await desktop.locator('.cards-grid .card-face').evaluateAll(faces => {
+    const swatches = new Map();
+    for (const face of faces) {
+      const surface = getComputedStyle(face).backgroundImage;
+      if (swatches.has(face.dataset.tier) && swatches.get(face.dataset.tier) !== surface) return [];
+      swatches.set(face.dataset.tier, surface);
+    }
+    return [...swatches.values()];
+  });
+  assert.equal(new Set(stocks).size, 5);
+  assert.ok(stocks.every(surface => surface.includes('linear-gradient')));
   await fit(desktop);
   await screenshot(desktop, '05-desktop-album');
   const shownPortraits = new Set();
@@ -257,22 +270,24 @@ try {
   await nav(desktop, '市场').click();
   await desktop.getByRole('heading', { name: '卡包市场' }).waitFor();
   assert.equal(await desktop.locator('.market-pack').count(), 5);
+  assert.equal(await desktop.locator('main [data-action="odds"]').count(), 0);
   await namedButton(desktop, '全部').click();
   assert.equal(await desktop.locator('.market-pack').count(), 19);
   assert.ok(await desktop.locator('.market-pack').filter({ hasText: '重庆狼队专属包' }).getByText('待扩充', { exact: true }).isVisible());
   await screenshot(desktop, '06-desktop-market');
   await namedButton(desktop, '特辑').click();
   const fmvp = desktop.locator('.market-pack').filter({ hasText: 'FMVP 卡包' });
-  await fmvp.getByRole('button', { name: 'FMVP 卡包掉率' }).click();
-  assert.deepEqual(await desktop.getByRole('dialog').locator('dd').allTextContents(), ['0%', '0%', '90%', '9%', '1%']);
-  await desktop.keyboard.press('Escape');
+  assert.equal(await fmvp.getByRole('button').count(), 1);
   const claim = fmvp.getByRole('button', { name: '领取一包' });
   await claim.click();
   await fmvp.getByText('已领 1 包', { exact: false }).waitFor();
   await claim.click();
   await fmvp.getByText('已领 2 包', { exact: false }).waitFor();
-  assert.ok(await fmvp.getByRole('button', { name: '本轮已领完' }).isDisabled());
+  assert.equal(await fmvp.getByRole('button', { name: '领取一包' }).count(), 0);
   await fmvp.getByRole('button', { name: '去开包' }).click();
+  await namedButton(desktop, '抽卡概率').click();
+  assert.deepEqual(await desktop.getByRole('dialog').locator('dd').allTextContents(), ['0%', '0%', '90%', '9%', '1%']);
+  await desktop.keyboard.press('Escape');
   await namedButton(desktop, '开两包').click();
   await desktop.locator('button.card-back').waitFor();
   await namedButton(desktop, '全部翻开').click();
@@ -283,8 +298,8 @@ try {
   await desktop.clock.setFixedTime(new Date('2026-12-08T16:00:00+08:00'));
   await nav(desktop, '市场').click();
   await fmvp.getByText('等候轮换', { exact: true }).waitFor();
-  await namedButton(desktop, '基础').click();
-  await namedButton(desktop, '去开包').click();
+  await namedButton(desktop, '上架').click();
+  await desktop.locator('.base-shelf [data-action=choose]').click();
   await namedButton(desktop, '开十包').click();
   await desktop.locator('button.card-back').waitFor();
   await desktop.locator('button.card-back').click();
@@ -299,15 +314,20 @@ try {
   await screenshot(desktop, '07-desktop-ten');
   await desktop.reload({ waitUntil: 'networkidle' });
   assert.deepEqual(await state(desktop), initial);
-  await nav(desktop, '记录').click();
+  await nav(desktop, '图鉴').click();
+  await recordTab(desktop).click();
   await desktop.locator('.history-row').first().waitFor();
   assert.equal(await desktop.locator('.history-row').count(), 3);
   assert.equal(await desktop.locator('.record-chip').count(), 13);
   const allDraws = initial.ledger.flatMap(batch => batch.cards);
-  await nav(desktop, '图鉴').click();
+  assert.ok((await desktop.locator('.record-total').textContent()).includes(`${13 - new Set(allDraws).size} 张重复`));
+  await desktop.goto(url + '#history');
+  await desktop.locator('.history-row').first().waitFor();
+  assert.equal(await nav(desktop, '图鉴').getAttribute('aria-current'), 'page');
+  await namedButton(desktop, '卡牌').click();
   await desktop.locator('select[data-filter="owned"]').selectOption('owned');
   assert.equal(await desktop.locator('.cards-grid .card-tile').count(), new Set(allDraws).size);
-  assert.ok((await desktop.locator('.section-head').textContent()).includes(`${13 - new Set(allDraws).size} 张重复`));
+  assert.ok((await desktop.locator('.archive-progress').textContent()).includes(`${new Set(allDraws).size} / 20`));
 
   await namedButton(desktop, '设置与存档').click();
   const save = await download(desktop, () => namedButton(desktop, '导出存档').click());
@@ -349,11 +369,12 @@ try {
   }));
   const claimOne = page => page.locator('button[data-action="claim"][data-id="fmvp"]').click({ timeout: 2500 });
   await claimOne(claimPages[0]);
-  await Promise.all(claimPages.map(page => page.getByText('本轮可领取 1 / 2').waitFor()));
+  const quota = (page, remaining) => page.locator(`.market-quota[aria-label$="${remaining} / 2"]`);
+  await Promise.all(claimPages.map(page => quota(page, 1).waitFor()));
   await Promise.all(claimPages.map(page => claimOne(page).catch(async error => {
-    if (!await page.getByText('本轮可领取 0 / 2').isVisible()) throw error;
+    if (!await quota(page, 0).isVisible()) throw error;
   })));
-  await Promise.all(claimPages.map(page => page.getByText('本轮可领取 0 / 2').waitFor()));
+  await Promise.all(claimPages.map(page => quota(page, 0).waitFor()));
   assert.deepEqual((await state(claimPages[0])).market.claims, ['fmvp', 'fmvp']);
   await claimContext.close();
   checks.push('两个标签页争抢最后一个主题配额，最多记录两次领取');
@@ -421,11 +442,14 @@ try {
   assert.equal((await phone.goto(url + '?visual=1#card/fly-kpl2023s1-10001')).status(), 200);
   const fullCard = phone.locator('.showcase-face');
   await fullCard.waitFor();
+  const foilPos = () => fullCard.evaluate(el => getComputedStyle(el, '::after').backgroundPosition);
+  const originalFoil = await foilPos();
   const box = await fullCard.boundingBox();
   const point = { x: Math.round(box.x + box.width * .25), y: Math.round(box.y + box.height * .4) };
   await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
   await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x + 35, y: point.y - 2 }] });
   assert.notEqual(await fullCard.evaluate(el => el.style.getPropertyValue('--card-y')), '');
+  assert.notEqual(await foilPos(), originalFoil);
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await phone.locator('.showcase-tools [data-action=capture]').press('Enter');
   await phone.locator('.capture-mode').waitFor();
@@ -436,7 +460,7 @@ try {
   assert.match(phone.url(), /#album$/);
   checks.push('390/430px 触屏拖包身观察正反面不抽卡，划封口才拆包；支持卡牌深链接、触屏偏光、纯净截图与恢复控件');
 
-  // Repeat opens must show a fresh pack and the full tear before the next card.
+  // Priming a pack must consume neither randomness nor stock until the player tears it.
   const repeatPage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
   monitor(repeatPage);
   await repeatPage.goto(url, { waitUntil: 'networkidle' });
@@ -456,12 +480,25 @@ try {
   await repeatPage.locator('button.card-back').waitFor();
   await repeatPage.locator('button.card-back').click();
   await repeatPage.locator('.reveal-card > button.card-tile').waitFor();
+  const afterFirst = await state(repeatPage);
+  const rngCalls = await repeatPage.evaluateHandle(() => {
+    const log = { count: 0 };
+    const random = Math.random;
+    Math.random = () => { log.count++; return random(); };
+    return log;
+  });
   await namedButton(repeatPage, '再开一包').click();
-  await repeatPage.locator('.is-arriving .stage-pack').waitFor();
+  await repeatPage.locator('.is-idle.is-fresh button.packet').waitFor();
+  await repeatPage.waitForTimeout(1050);
+  assert.deepEqual(await state(repeatPage), afterFirst);
+  assert.equal(await rngCalls.evaluate(log => log.count), 0);
+  assert.equal(await repeatPage.locator('.is-tearing, .reveal-card').count(), 0);
+  await repeatPage.locator('button.packet').press('Enter');
   await repeatPage.locator('.is-tearing .packet-seal').waitFor();
   await repeatPage.locator('button.card-back').waitFor();
   assert.equal((await state(repeatPage)).ledger.length, 2);
-  await repeatPage.locator('[data-action="reset"]').click();
+  await repeatPage.locator('button.card-back').click();
+  await namedButton(repeatPage, '再开一包').click();
   await namedButton(repeatPage, '开十包').click();
   await repeatPage.locator('button.card-back').waitFor();
   await repeatPage.locator('button.card-back').click();
@@ -483,13 +520,17 @@ try {
   await repeatPage.goBack();
   await repeatPage.locator('.showcase').waitFor({ state: 'hidden' });
   assert.deepEqual(await repeatPage.locator('.result-spread .card-tile').evaluateAll(nodes => nodes.map(node => node.dataset.id)), results);
+  const afterTen = await state(repeatPage);
   await namedButton(repeatPage, '再开十包').click();
-  await repeatPage.locator('.is-arriving .stage-pack').waitFor();
+  await repeatPage.locator('.is-idle .packet-amount').waitFor();
+  assert.deepEqual(await state(repeatPage), afterTen);
+  await repeatPage.locator('button.packet').press('Enter');
   await repeatPage.locator('.is-tearing .emerging-deck.stacked').waitFor();
   await repeatPage.locator('button.card-back').waitFor();
   assert.deepEqual((await state(repeatPage)).ledger.map(batch => batch.cards.length), [1, 1, 10, 10]);
+  assert.equal(await repeatPage.getByText('返回卡包', { exact: true }).count(), 0);
   await repeatPage.close();
-  checks.push('初始悬浮与星光、卡包180度翻转、底部导航、重复开包完整入场和撕包');
+  checks.push('再次准备一包和十包均回到悬浮，等待期间不生成抽卡结果、不消耗随机数或记账，手动撕封后才抽卡');
 
   const adaptive = await browser.newPage({ reducedMotion: 'reduce' });
   monitor(adaptive);
@@ -556,7 +597,8 @@ try {
   await adaptive.getByLabel('开包动画').selectOption('full');
   await adaptive.waitForFunction(() => document.documentElement.dataset.motion === 'full');
   await adaptive.keyboard.press('Escape');
-  await adaptive.locator('button[data-action="reset"]').click();
+  await adaptive.locator('button.card-back').click();
+  await namedButton(adaptive, '再开一包').click();
   await namedButton(adaptive, '开一包').click();
   await adaptive.locator('.is-tearing').waitFor();
   assert.ok(await adaptive.locator('.emerging-deck').evaluate(deck => deck.getAnimations().length > 0));
