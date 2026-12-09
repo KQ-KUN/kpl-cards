@@ -60,6 +60,7 @@ export function packArt(catalog, pack, { mini = false, interactive = false } = {
         <span class="packet-stars" aria-hidden="true">KPL CARDS</span>
       </span>
     </span>
+    ${!mini ? '<span class="packet-back" aria-hidden="true"><b>KPL<br>SEASON SERIES</b><span>✦</span><small>赛场卡册 / 01</small><i></i></span>' : ''}
     <span class="packet-mouth" aria-hidden="true"><i class="packet-crease"></i></span>
     <span class="packet-seal" aria-hidden="true"><span>⇢</span></span>
   </${tag}>`;
@@ -73,20 +74,19 @@ export function detailMarkup(card, catalog, count) {
   const team = themeFor(catalog, card);
   const art = artFor(catalog, card);
   const sources = card.source.report ? `<a href="${esc(card.source.report)}" target="_blank" rel="noopener noreferrer">赛事报道 ↗</a>` : '';
-  return `<div class="detail-layout">
+  return `<div class="detail-layout" data-detail-tier="${esc(card.rarity)}">
     ${cardFace(card, catalog)}
     <div class="detail-data">
-      <p class="detail-serial">KPL / ${number(card.serial)} <span>${count ? `已收录 ×${count}` : '未收录'}</span></p>
+      <p class="detail-serial"><span class="detail-edition">SEASON COLLECTION / ${number(card.serial)}</span><span class="detail-rarity">${esc(card.rarity)}</span></p>
       <h2 id="dialog-title">${esc(card.name)}</h2>
       <p class="detail-team">${esc(team.name)} · ${esc(card.lane)}</p>
+      <div class="detail-meta"><div><small>赛季</small><b>${esc(card.season)}</b></div><div><small>出场局数</small><b>${esc(card.games)}</b></div><div><small>收藏</small><b>${count ? `×${count}` : '未收录'}</b></div></div>
+      ${card.honors.length ? `<div class="honor-tags">${card.honors.map(honor => `<span>✦ ${esc(honor)}</span>`).join('')}</div>` : ''}
+      ${card.story ? `<p class="story">${esc(card.story)} ${sources}</p>` : ''}
       <dl>
-        <div><dt>赛季</dt><dd>${esc(card.season)}</dd></div>
         ${art.source ? `<div><dt>${esc(art.context)}取材</dt><dd><a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${esc(art.name)} ↗</a></dd></div>` : ''}
-        <div><dt>出场局数</dt><dd>${esc(card.games)}</dd></div>
-        ${card.honors.length ? `<div><dt>赛季荣誉</dt><dd>${card.honors.map(esc).join('、')}</dd></div>` : ''}
         ${card.heroes.length ? `<div><dt>赛季使用英雄</dt><dd>${card.heroes.map(esc).join('、')}</dd></div>` : ''}
       </dl>
-      ${card.story ? `<p class="story">${esc(card.story)} ${sources}</p>` : ''}
       <button class="primary" data-action="share" data-id="${esc(card.id)}" type="button">保存分享图 <span aria-hidden="true">↓</span></button>
       <p id="share-status" class="feedback" role="status"></p>
     </div>
