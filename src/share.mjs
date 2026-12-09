@@ -76,15 +76,15 @@ export async function makeShare(card, catalog) {
   }
   line(team.border, artX, artY, artWidth, artHeight);
   ctx.drawImage(club, 607, 177, 51, 51);
-  const titleY = art.sprite ? 625 : 765;
+  const titleY = art.sprite ? 598 : 765;
   text(card.name, 87, titleY, 72, team.text, { serif: true, weight: 700, width: 400 });
   text(stars[card.rarity], 515, titleY - 16, 26, premium ? foil : team.primary, { width: 165 });
   text(team.name, 89, titleY + 54, 33, team.text, { weight: 650, width: 590 });
   text(`${card.season} · ${card.lane}`, 89, titleY + 101, 27, team.text, { width: 590 });
   if (premium && art.sprite && card.honors.length) {
-    rect(team.background, 87, 745, 594, 57);
-    rect(foil, 87, 745, 3, 57);
-    text(card.honors.join(' · '), 105, 782, 25, team.text, { weight: 650, width: 555 });
+    rect(team.background, 87, 738, 594, 57);
+    rect(foil, 87, 738, 3, 57);
+    text(card.honors.join(' · '), 105, 775, 25, team.text, { weight: 650, width: 555 });
   }
   if (art.name) {
     rect(team.border, 89, 814, 590, 1);
