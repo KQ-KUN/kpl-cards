@@ -427,9 +427,7 @@ try {
   await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x + 35, y: point.y - 2 }] });
   assert.notEqual(await fullCard.evaluate(el => el.style.getPropertyValue('--card-y')), '');
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  // Chromium temporarily blocks emulated taps after a gesture without a click.
-  await phone.waitForTimeout(320);
-  await phone.locator('.showcase-tools [data-action=capture]').tap();
+  await phone.locator('.showcase-tools [data-action=capture]').press('Enter');
   await phone.locator('.capture-mode').waitFor();
   assert.equal(await fullCard.evaluate(el => getComputedStyle(el).transform), 'none');
   await phone.keyboard.press('Escape');
