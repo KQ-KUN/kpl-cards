@@ -684,5 +684,6 @@ body:has(dialog.showcase[open]) .bottom-nav { visibility: hidden; }
 .capture-mode .showcase-tools { visibility: hidden; }
 .capture-mode :is(.showcase-more, .showcase-status) { display: none; }
 .capture-exit { position: fixed; inset: 0; z-index: 3; padding: 0; border: 0; background: transparent; font-size: 0; outline: none; }
-.capture-mode .showcase-face { animation: none; transform: none; }
+.capture-mode .showcase-face { animation: none; transition: none; transform: none; }
+.capture-mode .showcase-face::after { --foil-x: 44%; }
 :root[data-motion="reduced"] :is(.is-idle .packet, .showcase-face) { --tilt-x: 0deg; --tilt-y: 0deg; --card-x: 0deg; --card-y: 0deg; }

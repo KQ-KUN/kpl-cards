@@ -52,6 +52,7 @@ function assertSameCard(before, after) {
 }
 
 function monitor(page) {
+  page.setDefaultTimeout(10_000);
   page.on('request', request => { if (!request.url().startsWith(appOrigin + '/')) issues.push('运行时外部请求 ' + request.url()); });
   page.on('pageerror', error => issues.push(error.message));
   page.on('console', message => { if (message.type() === 'error') issues.push(message.text()); });
@@ -430,8 +431,8 @@ try {
   assert.equal(await fullCard.evaluate(el => getComputedStyle(el).transform), 'none');
   await phone.keyboard.press('Escape');
   assert.ok(await phone.locator('.showcase-tools').isVisible());
-  await touchTap(phone.locator('.showcase [data-action=close]'));
-  await phone.waitForURL(/#album$/);
+  await phone.locator('.showcase [data-action=close]').tap();
+  assert.match(phone.url(), /#album$/);
   checks.push('390/430px 触屏拖包身观察正反面不抽卡，划封口才拆包；支持卡牌深链接、触屏偏光、纯净截图与恢复控件');
 
   // Repeat opens must show a fresh pack and the full tear before the next card.
