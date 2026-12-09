@@ -30,6 +30,10 @@ const download = async (page, action) => {
   await action();
   return here;
 };
+const exportCard = async (page, label) => {
+  await page.locator('.showcase-export summary').click();
+  return download(page, () => namedButton(page, label).click());
+};
 
 async function measureOpeningHandoff(deck) {
   return deck.evaluate(el => {
@@ -166,7 +170,8 @@ try {
     animation.currentTime = duration * .64;
     return { duration, angles };
   });
-  assert.ok(flip.duration <= 400 && flip.angles.every((angle, index) => angle < 0 && (!index || angle < flip.angles[index - 1])));
+  assert.equal(flip.duration, 710);
+  assert.ok(flip.angles.every((angle, index) => angle < 0 && (!index || angle < flip.angles[index - 1])));
   await screenshot(desktop, '13-desktop-mid-flip');
   await turning.evaluate(card => card.getAnimations()[0].play());
   await desktop.locator('.reveal-card > button.card-tile').waitFor();
@@ -211,21 +216,33 @@ try {
     await control.click();
     const detail = desktop.getByRole('dialog');
     assert.equal(await detail.getByRole('heading', { name: card.name, exact: true }).count(), 1);
-    assert.equal(await detail.locator('.detail-data dl').count(), 0);
-    if (scene?.source) assert.equal(await detail.locator('.detail-source').getAttribute('href'), scene.source);
+    assert.equal(await detail.locator('.showcase-face').count(), 1);
+    assert.equal(await detail.locator('.showcase-games b').textContent(), card.games + ' 局');
+    assert.deepEqual(await detail.locator('.showcase-facts section li').allTextContents(), card.heroes);
+    assert.deepEqual(await detail.locator('.detail-awards li').allTextContents(), card.honors);
+    assert.equal(await detail.locator('a[href^="http"]').count(), 0);
     if (card.serial === 2) await screenshot(desktop, '04-desktop-detail');
-    const output = await download(desktop, () => desktop.getByRole('button', { name: '保存分享图' }).click());
+    const output = await exportCard(desktop, '3∶4 单卡');
     const path = resolve(artifacts, output.suggestedFilename());
     await output.saveAs(path);
     const png = await readFile(path);
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.equal(png.readUInt32BE(16), 768);
     assert.equal(png.readUInt32BE(20), 1024);
+    if (card.serial === 2 || card.serial === 17) {
+      const poster = await exportCard(desktop, '9∶16 海报');
+      const posterPath = resolve(artifacts, poster.suggestedFilename());
+      await poster.saveAs(posterPath);
+      const rendered = await readFile(posterPath);
+      assert.equal(rendered.readUInt32BE(16), 1080);
+      assert.equal(rendered.readUInt32BE(20), 1920);
+    }
     await desktop.keyboard.press('Escape');
+    await detail.waitFor({ state: 'hidden' });
   }
   assert.equal(shownPortraits.size, 20);
   assert.equal(shownScenes.size, Object.keys(art.scenes).length);
-  checks.push('拖动松手回位、连续撕口、出卡零跳变、单方向翻面、键盘操作、20 张本地头像与战队主题、横幅场馆与 28% 人物比例、场馆链接、20 张 768×1024 PNG 实际下载');
+  checks.push('拖动松手回位、连续撕口、出卡接续、单方向翻面、键盘操作、20 张本地头像与战队主题、横幅场馆与 28% 人物比例、20 张 768×1024 PNG 和两张 1080×1920 海报实际下载');
 
   await namedButton(desktop, '冠军阵容').click();
   assert.equal(await desktop.locator('.collection-group').count(), 9);
@@ -388,12 +405,34 @@ try {
   await touchTap(phone.locator('.cards-grid .card-tile').first());
   await phone.getByRole('dialog').waitFor();
   await screenshot(phone, '10-mobile-detail');
-  await touchTap(phone.getByRole('button', { name: '关闭', exact: true }));
+  assert.equal(await phone.locator('.bottom-nav').isVisible(), false);
+  await touchTap(phone.locator('[data-action=capture]').first());
+  assert.equal(await phone.locator('.showcase-tools').isVisible(), false);
+  assert.ok(await phone.locator('.showcase-brand').isVisible());
+  await screenshot(phone, '14-mobile-clean-card');
+  await touchTap(phone.locator('.capture-exit'));
+  await touchTap(phone.locator('.showcase [data-action=close]'));
   await phone.getByRole('dialog').waitFor({ state: 'hidden' });
   await touchTap(nav(phone, '市场'));
   await phone.getByRole('heading', { name: '卡包市场' }).waitFor();
   await screenshot(phone, '11-mobile-market');
-  checks.push('390px 触屏拖包身观察正反面不抽卡，划封口才拆包，翻牌与图鉴详情可用');
+  await phone.setViewportSize({ width: 430, height: 932 });
+  assert.equal((await phone.goto(url + '?visual=1#card/fly-kpl2023s1-10001')).status(), 200);
+  const fullCard = phone.locator('.showcase-face');
+  await fullCard.waitFor();
+  const box = await fullCard.boundingBox();
+  const point = { x: Math.round(box.x + box.width * .25), y: Math.round(box.y + box.height * .4) };
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x + 35, y: point.y - 2 }] });
+  assert.notEqual(await fullCard.evaluate(el => el.style.getPropertyValue('--card-y')), '');
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touchTap(phone.locator('[data-action=capture]').first());
+  assert.equal(await fullCard.evaluate(el => getComputedStyle(el).transform), 'none');
+  await phone.keyboard.press('Escape');
+  assert.ok(await phone.locator('.showcase-tools').isVisible());
+  await touchTap(phone.locator('.showcase [data-action=close]'));
+  await phone.waitForURL(/#album$/);
+  checks.push('390/430px 触屏拖包身观察正反面不抽卡，划封口才拆包；支持卡牌深链接、触屏偏光、纯净截图与恢复控件');
 
   // Repeat opens must show a fresh pack and the full tear before the next card.
   const repeatPage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
@@ -423,7 +462,25 @@ try {
   await repeatPage.locator('[data-action="reset"]').click();
   await namedButton(repeatPage, '开十包').click();
   await repeatPage.locator('button.card-back').waitFor();
+  await repeatPage.locator('button.card-back').click();
+  const firstCard = repeatPage.locator('.reveal-card > button.card-tile');
+  await firstCard.waitFor();
+  const firstId = await firstCard.getAttribute('data-id');
+  const beforeDetails = await state(repeatPage);
+  await firstCard.click();
+  await repeatPage.locator('.showcase [data-action=close]').click();
+  await firstCard.waitFor();
+  assert.equal(await firstCard.getAttribute('data-id'), firstId);
+  assert.equal(await repeatPage.locator('.pack-progress').textContent(), '1 / 10');
+  assert.deepEqual(await state(repeatPage), beforeDetails);
+  await namedButton(repeatPage, '下一张').click();
+  await repeatPage.locator('button.card-back').waitFor();
   await namedButton(repeatPage, '全部翻开').click();
+  const results = await repeatPage.locator('.result-spread .card-tile').evaluateAll(nodes => nodes.map(node => node.dataset.id));
+  await repeatPage.locator('.result-spread .card-tile').first().click();
+  await repeatPage.goBack();
+  await repeatPage.locator('.showcase').waitFor({ state: 'hidden' });
+  assert.deepEqual(await repeatPage.locator('.result-spread .card-tile').evaluateAll(nodes => nodes.map(node => node.dataset.id)), results);
   await namedButton(repeatPage, '再开十包').click();
   await repeatPage.locator('.is-arriving .stage-pack').waitFor();
   await repeatPage.locator('.is-tearing .emerging-deck.stacked').waitFor();
@@ -460,21 +517,40 @@ try {
         await testCard.click();
         const detail = adaptive.getByRole('dialog');
         await detail.getByRole('heading', { name: '钎城', exact: true }).waitFor();
-        await detail.locator('.detail-layout').evaluate(layout => { layout.scrollTop = layout.scrollHeight; });
-        const close = detail.getByRole('button', { name: '关闭', exact: true });
+        assert.ok(await detail.locator('.showcase-face').evaluate(card => {
+          const tags = card.querySelector('.showcase-facts section ul');
+          tags.firstElementChild.textContent = '赛季使用英雄长标签：不知火舞与上官婉儿';
+          const box = card.getBoundingClientRect();
+          return [...tags.children].every(tag => tag.scrollWidth <= tag.clientWidth && tag.getBoundingClientRect().bottom < box.bottom);
+        }), `long showcase tags fit at ${width}px`);
+        await detail.evaluate(layout => { layout.scrollTop = layout.scrollHeight; });
+        const close = detail.locator('[data-action=close]');
         assert.ok(await close.evaluate(button => document.elementFromPoint(button.getBoundingClientRect().x + 20, button.getBoundingClientRect().y + 20) === button));
         await close.click();
         await detail.waitFor({ state: 'hidden' });
       }
     }
   }
+  await nav(adaptive, '图鉴').click();
+  await adaptive.setViewportSize({ width: 390, height: 844 });
+  await adaptive.locator('[data-filter="rarity"]').selectOption('R');
+  const filtered = adaptive.locator('.cards-grid .card-tile').last();
+  await filtered.scrollIntoViewIfNeeded();
+  const scroll = await adaptive.evaluate(() => scrollY);
+  await filtered.click();
+  await adaptive.locator('.showcase [data-action=close]').click();
+  await adaptive.locator('.showcase').waitFor({ state: 'hidden' });
+  assert.equal(await adaptive.locator('[data-filter="rarity"]').inputValue(), 'R');
+  assert.ok(Math.abs((await adaptive.evaluate(() => scrollY)) - scroll) < 3);
+  checks.push('翻牌进度、十连结果、存档、图鉴筛选和滚动位置在全屏卡牌展示返回后保留');
   await nav(adaptive, '开包').click();
   await namedButton(adaptive, '开一包').click();
   await adaptive.locator('button.card-back').waitFor();
   assert.equal(await adaptive.locator('.stage').evaluate(stage => stage.getAnimations({ subtree: true }).length), 0);
   await namedButton(adaptive, '设置与存档').click();
   await adaptive.getByText('关于游戏', { exact: true }).click();
-  assert.ok(await adaptive.getByRole('link', { name: '开源许可' }).isVisible());
+  assert.ok(await adaptive.getByText('KPL 非官方粉丝游戏', { exact: true }).isVisible());
+  assert.equal(await adaptive.locator('.site-footer').count(), 0);
   await adaptive.getByLabel('开包动画').selectOption('full');
   await adaptive.waitForFunction(() => document.documentElement.dataset.motion === 'full');
   await adaptive.keyboard.press('Escape');

@@ -13,6 +13,7 @@ const toast = document.querySelector('#toast');
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const paths = ['open', 'album', 'market', 'history'];
 const getPage = () => paths.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'open';
+const showcaseId = () => location.hash.match(/^#card\/([a-z0-9-]+)$/)?.[1];
 const json = async file => {
   const response = await fetch(new URL('../data/' + file + '.json', import.meta.url));
   if (!response.ok) throw new Error('卡册资料读取失败');
@@ -51,7 +52,7 @@ function start(catalog) {
   let storageProblem = false;
   try { save = repository.read(); } catch { storageProblem = true; }
   let stats = tally(save, catalog);
-  let page = getPage();
+  let page = catalog.cards.has(showcaseId()) ? 'album' : getPage();
   let phase = 'idle';
   let busy = false;
   let externalChange = false;
@@ -59,6 +60,7 @@ function start(catalog) {
   let index = 0;
   let toastTimer;
   let detailReturn = null;
+  let showcaseScroll = 0;
   let historyLimit = 12;
   let marketSection = '上架';
   let marketTimer;
@@ -129,10 +131,6 @@ function start(catalog) {
     </div>`;
   }
 
-  function heroTitle() {
-    return `<div class="hero-head"><div><h1>赛场卡册</h1><p>V0.2 测试版 · KPL 选手赛季卡</p></div>${lvBadge()}</div>`;
-  }
-
   function home() {
     const pack = phase === 'arriving' ? selected() : openingPack();
     const theme = packTheme(catalog, pack);
@@ -143,15 +141,15 @@ function start(catalog) {
       const tearing = phase === 'tearing';
       const arriving = phase === 'arriving';
       const openingRare = tearing && receipt.results.some(({ card }) => ['SSR', 'UR'].includes(card.rarity));
-      return `${heroTitle()}
-        <section class="opening-layout" aria-label="${esc(pack.name)}">
+      return `<section class="opening-layout pack-home" aria-label="${esc(pack.name)}">
+          <h1 class="sr-only">赛场卡册</h1>
           <div class="stage ${tearing ? 'is-tearing' : arriving ? 'is-arriving' : 'is-idle'} ${packTurned && !tearing && !arriving ? 'pack-turned' : ''} ${openingRare ? 'opening-rare' : ''}" ${common}>
             ${!tearing ? '<div class="pack-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>' : ''}
             ${tearing ? `<div class="emerging-deck${receipt.results.length > 1 ? ' stacked' : ''}" aria-hidden="true"><div class="emerging-card card-back">${back}</div></div>` : ''}
             <div class="stage-pack">${packArt(catalog, pack, { interactive: !tearing && !arriving && !storageProblem })}
               ${tearing ? '<span class="rip-trace" aria-hidden="true"></span><span class="foil-flecks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''}
             </div>
-            <p class="stage-hint">${tearing ? '正在开包' : arriving ? '新的卡包' : '向右划开封口 · 拖动包身旋转'}</p>
+            ${!tearing && !arriving ? '<p class="stage-hint">向右划开封口 · 拖动包身旋转</p>' : ''}
           </div>
           <div class="opening-panel ${tearing || arriving ? 'during-tear' : ''}">
             <div class="opening-actions">
@@ -174,10 +172,9 @@ function start(catalog) {
     const card = phase === 'revealing'
       ? `<div class="turn-back card-back" inert>${back}</div><div class="turn-front" inert>${front}</div>`
       : revealed ? front : `<button class="card-back" type="button" data-action="flip" aria-label="翻开第 ${index + 1} 张卡">${back}</button>`;
-    return `${heroTitle()}
-      <section class="opening-layout">
+    return `<section class="opening-layout" aria-label="开包结果">
         <div class="stage reveal-stage ${phase === 'revealing' ? 'is-revealing' : ''} ${rare ? 'rare-reveal' : ''}" data-reveal-tier="${esc(result.card.rarity)}" ${common}>
-          ${rare && phase === 'revealing' ? '<div class="rarity-effect" aria-hidden="true"><i></i><i></i></div>' : ''}
+          ${rare && phase === 'revealing' ? '<div class="rarity-effect" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' : ''}
           <div class="reveal-card">${card}</div>
           ${revealed ? '' : '<p class="stage-hint">点击卡片翻面</p>'}
         </div>
@@ -234,8 +231,7 @@ function start(catalog) {
     if (albumSection === '冠军阵容') return `<div class="collection-list">${roster.map(event => `<section class="collection-group">
       <h2>${esc(event.name)} <small>${esc(event.team)}</small></h2>
       <p>${event.owned} / ${event.available} 已收录 · 本期开放 ${event.available} / 5 位</p>
-      <ul>${event.players.map(player => `<li>${player.card ? owned(player.card, player.name) : `<span class="collection-entry"><b>${esc(player.name)}</b><span>待发行</span></span>`}</li>`).join('')}</ul>
-      <a href="${esc(event.source)}" target="_blank" rel="noopener noreferrer">总决赛战报 ↗</a></section>`).join('')}</div>`;
+      <ul>${event.players.map(player => `<li>${player.card ? owned(player.card, player.name) : `<span class="collection-entry"><b>${esc(player.name)}</b><span>待发行</span></span>`}</li>`).join('')}</ul></section>`).join('')}</div>`;
     if (albumSection === '选手生涯') return `<div class="collection-list">${careers.map(career => `<section class="collection-group">
       <h2>${esc(career.name)}</h2><p>${career.owned} / ${career.cards.length} 已收录</p>
       <ul>${career.cards.map(card => `<li>${owned(card.id, `${card.season} · ${themeFor(catalog, card).name}`)}</li>`).join('')}</ul></section>`).join('')}</div>`;
@@ -294,6 +290,8 @@ function start(catalog) {
       render();
     }, Math.max(250, Math.min(2_147_000_000, market.next - Date.now() + 100)));
     document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full';
+    document.body.dataset.page = page;
+    document.querySelector('#player-level').innerHTML = lvBadge();
     for (const link of document.querySelectorAll('[data-route]')) {
       if (link.dataset.route === page) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -307,15 +305,46 @@ function start(catalog) {
 
   function present(markup, opener) {
     detailReturn = opener;
-    dialog.classList.toggle('card-dialog', opener.dataset.action === 'detail');
+    dialog.className = '';
     dialog.innerHTML = `<button class="close" type="button" data-action="close" aria-label="关闭" autofocus>×</button>${markup}`;
     dialog.showModal();
+  }
+
+  function showCard(card, opener) {
+    if (opener) {
+      history.pushState({ cardsShowcase: true }, '', '#card/' + card.id);
+    }
+    detailReturn = opener;
+    showcaseScroll = window.scrollY;
+    dialog.className = 'showcase';
+    dialog.innerHTML = detailMarkup(card, catalog, stats.counts.get(card.id));
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+
+  function closeCard() {
+    if (history.state?.cardsShowcase) history.back();
+    else {
+      history.replaceState(null, '', '#' + page);
+      dialog.close();
+    }
+  }
+
+  function captureMode(active) {
+    dialog.classList.toggle('capture-mode', active);
+    const exit = dialog.querySelector('.capture-exit');
+    exit.hidden = !active;
+    if (active) {
+      dialog.scrollTop = 0;
+      dialog.querySelector('.showcase-export').open = false;
+      exit.focus({ preventScroll: true });
+    } else dialog.querySelector('[data-action=capture]').focus({ preventScroll: true });
   }
 
   function overlays(action, opener) {
     if (action === 'detail') {
       const card = catalog.cards.get(opener.dataset.id);
-      present(detailMarkup(card, catalog, stats.counts.get(card.id)), opener);
+      showCard(card, opener);
     } else if (action === 'odds') {
       const pack = catalog.packs.get(opener.dataset.id) ?? selected();
       const odds = probabilities(catalog, pack, level());
@@ -340,7 +369,7 @@ function start(catalog) {
         <input id="import-file" type="file" accept=".json,application/json" aria-label="选择存档文件" hidden>
         <p id="import-feedback" class="feedback" role="status"></p>
         <button type="button" id="replace" class="primary" hidden>覆盖当前存档</button>
-        <details class="about-game"><summary>关于游戏</summary><p class="feedback">KPL 非官方粉丝游戏 · <a href="./licenses/eric-thy-MIT.txt" target="_blank" rel="noopener noreferrer">开源许可</a></p></details>
+        <details class="about-game"><summary>关于游戏</summary><p class="feedback">KPL 非官方粉丝游戏</p></details>
       </div>`, opener);
     }
   }
@@ -468,7 +497,7 @@ function start(catalog) {
     busy = true;
     const { card, copies } = receipt.results[index];
     if (receipt.results[index + 1]) prepareCard(receipt.results[index + 1].card);
-    sound(['SSR', 'UR'].includes(card.rarity) ? 'rare' : 'flip');
+    sound(card.rarity === 'UR' ? 'ultra' : card.rarity === 'SSR' ? 'rare' : 'flip');
     phase = 'revealing';
     render();
     await waitAnimation('.is-revealing .reveal-card', 385);
@@ -518,7 +547,8 @@ function start(catalog) {
   function act(action, control, keyboard) {
     if (['settings', 'odds', 'detail', 'market-rules'].includes(action)) { if (!busy) overlays(action, control); return; }
     switch (action) {
-      case 'close': dialog.close(); break;
+      case 'close': if (dialog.matches('.showcase')) closeCard(); else dialog.close(); break;
+      case 'capture': captureMode(!dialog.matches('.capture-mode')); break;
       case 'rotate-pack': {
         if (busy || phase !== 'idle') break;
         setPackAngle(packAngle + (packTurned ? -180 : 180));
@@ -554,9 +584,11 @@ function start(catalog) {
       case 'share': {
         const card = catalog.cards.get(control.dataset.id);
         const status = dialog.querySelector('#share-status');
+        const format = control.dataset.format;
         control.disabled = true;
-        makeShare(card, catalog).then(blob => {
-          downloadBlob(blob, `kpl-card-${String(card.serial).padStart(3, '0')}.png`);
+        makeShare(card, catalog, format).then(blob => {
+          downloadBlob(blob, `kpl-card-${String(card.serial).padStart(3, '0')}${format === 'poster' ? '-poster' : ''}.png`);
+          control.closest('details').open = false;
           status.textContent = '分享图已生成';
         }).catch(() => { status.textContent = '分享图生成失败，请重试'; }).finally(() => { control.disabled = false; });
         break;
@@ -717,24 +749,49 @@ function start(catalog) {
       packet.style.removeProperty('--tilt-y');
     }
   });
-  dialog.addEventListener('pointermove', event => {
-    const card = event.target.closest('.detail-layout > .card-face');
-    if (!card || event.pointerType !== 'mouse' || reduced()) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--card-y', `${(event.clientX - rect.left - rect.width / 2) / rect.width * 14}deg`);
-    card.style.setProperty('--card-x', `${(rect.height / 2 - event.clientY + rect.top) / rect.height * 12}deg`);
-  });
-  dialog.addEventListener('pointerout', event => {
-    const card = event.target.closest('.detail-layout > .card-face');
+  function tiltCard(event) {
+    const card = event.target.closest('.showcase-face');
+    if (!card || reduced() || dialog.matches('.capture-mode')) return;
+    const rect = card.parentElement.getBoundingClientRect();
+    const x = clampProgress((event.clientX - rect.left) / rect.width);
+    const y = clampProgress((event.clientY - rect.top) / rect.height);
+    card.style.setProperty('--card-y', `${(x - .5) * 20}deg`);
+    card.style.setProperty('--card-x', `${(.5 - y) * 16}deg`);
+    card.style.setProperty('--foil-x', `${x * 100}%`);
+  }
+  function releaseCard(event) {
+    const card = event.target.closest('.showcase-face');
     if (card && !card.contains(event.relatedTarget)) {
       card.style.removeProperty('--card-x');
       card.style.removeProperty('--card-y');
+      card.style.removeProperty('--foil-x');
     }
-  });
+  }
+  dialog.addEventListener('pointerdown', tiltCard);
+  dialog.addEventListener('pointermove', tiltCard);
+  dialog.addEventListener('pointerout', releaseCard);
+  dialog.addEventListener('pointercancel', releaseCard);
+  dialog.addEventListener('pointerup', event => { if (event.pointerType !== 'mouse') releaseCard(event); });
   main.addEventListener('pointercancel', cancelGrip);
   main.addEventListener('lostpointercapture', cancelGrip);
-  dialog.addEventListener('close', () => { if (detailReturn?.isConnected) detailReturn.focus(); });
+  dialog.addEventListener('cancel', event => {
+    if (!dialog.matches('.showcase')) return;
+    event.preventDefault();
+    if (dialog.matches('.capture-mode')) captureMode(false);
+    else closeCard();
+  });
+  dialog.addEventListener('close', () => {
+    if (detailReturn?.isConnected) detailReturn.focus({ preventScroll: true });
+    if (dialog.matches('.showcase')) window.scrollTo(0, showcaseScroll);
+    dialog.className = '';
+  });
   window.addEventListener('hashchange', () => {
+    const card = catalog.cards.get(showcaseId());
+    if (card) { showCard(card); return; }
+    if (dialog.matches('.showcase') && dialog.open) {
+      dialog.close();
+      if (page === getPage()) return;
+    }
     page = getPage();
     render();
     main.focus();
@@ -742,10 +799,11 @@ function start(catalog) {
   });
   window.addEventListener('storage', event => {
     if (event.key !== STORE) return;
-    if (busy) { externalChange = true; return; }
+    if (busy || dialog.matches('.showcase[open]')) { externalChange = true; return; }
     synchronize();
     render();
   });
   systemMotion.addEventListener('change', () => { document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full'; });
   render();
+  if (catalog.cards.has(showcaseId())) showCard(catalog.cards.get(showcaseId()));
 }
