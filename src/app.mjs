@@ -70,6 +70,7 @@ function start(catalog) {
   let tearProgress = 0;
   let suppressPacketClick = false;
   let touchFlip = null;
+  let packTurned = false;
   const stock = id => id === 'base' ? Infinity : market.stock.get(id) ?? 0;
   const selected = () => catalog.packs.get(stock(save.pack) > 0 ? save.pack : 'base');
   const openingPack = () => receipt ? catalog.packs.get(receipt.batch.pack) : selected();
@@ -118,31 +119,33 @@ function start(catalog) {
   }
 
   function home() {
-    const pack = openingPack();
+    const pack = phase === 'arriving' ? selected() : openingPack();
     const theme = packTheme(catalog, pack);
     const common = `style="--stage:${esc(theme.theme)};--stage-ink:${esc(theme.color)}"`;
     if (phase === 'summary') return resultsPage(pack, common);
     const back = '<span aria-hidden="true">✦</span><b>赛场卡册</b><small>KPL SEASON SERIES</small>';
-    if (phase === 'tearing' || phase === 'idle') {
+    if (['tearing', 'idle', 'arriving'].includes(phase)) {
       const tearing = phase === 'tearing';
+      const arriving = phase === 'arriving';
       const openingRare = tearing && receipt.results.some(({ card }) => ['SSR', 'UR'].includes(card.rarity));
       return `${heroTitle()}
         <section class="opening-layout" aria-label="${esc(pack.name)}">
-          <div class="stage ${tearing ? 'is-tearing' : ''} ${openingRare ? 'opening-rare' : ''}" ${common}>
+          <div class="stage ${tearing ? 'is-tearing' : arriving ? 'is-arriving' : 'is-idle'} ${packTurned && !tearing && !arriving ? 'pack-turned' : ''} ${openingRare ? 'opening-rare' : ''}" ${common}>
+            ${!tearing ? '<div class="pack-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>' : ''}
             ${tearing ? `<div class="emerging-deck${receipt.results.length > 1 ? ' stacked' : ''}" aria-hidden="true"><div class="emerging-card card-back">${back}</div></div>` : ''}
-            <div class="stage-pack">${packArt(catalog, pack, { interactive: !tearing && !storageProblem })}
+            <div class="stage-pack">${packArt(catalog, pack, { interactive: !tearing && !arriving && !storageProblem })}
               ${tearing ? '<span class="rip-trace" aria-hidden="true"></span><span class="foil-flecks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''}
             </div>
-            <p class="stage-hint">${tearing ? '正在开包' : '向右划开封口'}</p>
+            <p class="stage-hint">${tearing ? '正在开包' : arriving ? '新的卡包' : '点击卡包或向右划开'}</p>
           </div>
-          <div class="opening-panel ${tearing ? 'during-tear' : ''}">
+          <div class="opening-panel ${tearing || arriving ? 'during-tear' : ''}">
             <div class="opening-actions">
               ${storageProblem ? '<p role="alert" class="error">原存档无法读取。可从设置导入备份。</p>' : ''}
-              <button type="button" class="primary" data-action="tear" ${tearing || storageProblem ? 'disabled' : ''}>开一包</button>
-              ${pack.id === 'base' ? `<button type="button" class="secondary" data-action="ten" ${tearing || storageProblem ? 'disabled' : ''}>开十包</button>` :
-                stock(pack.id) >= 2 ? `<button type="button" class="secondary" data-action="both" ${tearing || storageProblem ? 'disabled' : ''}>开两包</button>` : ''}
+              <button type="button" class="primary" data-action="tear" ${tearing || arriving || storageProblem ? 'disabled' : ''}>开一包</button>
+              ${pack.id === 'base' ? `<button type="button" class="secondary" data-action="ten" ${tearing || arriving || storageProblem ? 'disabled' : ''}>开十包</button>` :
+                stock(pack.id) >= 2 ? `<button type="button" class="secondary" data-action="both" ${tearing || arriving || storageProblem ? 'disabled' : ''}>开两包</button>` : ''}
             </div>
-            <div class="pack-links"><a href="#market">更换卡包</a><button type="button" class="text-button" data-action="odds">抽卡概率</button>${!tearing && pack.id !== 'base' ? `<span>余 ${stock(pack.id)} 包</span>` : ''}</div>
+            <div class="pack-links"><button type="button" class="text-button rotate-pack" data-action="rotate-pack" aria-pressed="${packTurned}" ${tearing || arriving ? 'disabled' : ''}>旋转卡包</button><a href="#market">更换卡包</a><button type="button" class="text-button" data-action="odds">抽卡概率</button>${!tearing && pack.id !== 'base' ? `<span>余 ${stock(pack.id)} 包</span>` : ''}</div>
           </div>
         </section>`;
     }
@@ -320,15 +323,20 @@ function start(catalog) {
         <input id="import-file" type="file" accept=".json,application/json" aria-label="选择存档文件" hidden>
         <p id="import-feedback" class="feedback" role="status"></p>
         <button type="button" id="replace" class="primary" hidden>覆盖当前存档</button>
+        <details class="about-game"><summary>关于游戏</summary><p class="feedback">KPL 非官方粉丝游戏 · <a href="./licenses/eric-thy-MIT.txt" target="_blank" rel="noopener noreferrer">开源许可</a></p></details>
       </div>`, opener);
     }
   }
 
-  async function waitAnimation(selector) {
+  async function waitAnimation(selector, fallbackMs = 0) {
     if (reduced()) return;
     const element = main.querySelector(selector);
-    const animations = element?.getAnimations?.() ?? [];
-    await Promise.allSettled(animations.map(animation => animation.finished));
+    if (!element) return;
+    // Force style resolution after replacing the DOM, including on repeat opens.
+    element.getBoundingClientRect();
+    const animations = element.getAnimations?.() ?? [];
+    if (animations.length) await Promise.allSettled(animations.map(animation => animation.finished));
+    else if (fallbackMs) await new Promise(resolve => setTimeout(resolve, fallbackMs));
   }
 
   function paintTear(packet, progress) {
@@ -337,6 +345,7 @@ function start(catalog) {
     const seal = packet.querySelector('.packet-seal');
     const mouth = packet.querySelector('.packet-mouth');
     if (progress === 0) {
+      if (!drag) packet.closest('.stage')?.classList.remove('is-gripped');
       seal.style.removeProperty('clip-path');
       seal.style.removeProperty('transform');
       mouth.style.removeProperty('clip-path');
@@ -395,8 +404,16 @@ function start(catalog) {
     busy = true;
     const packId = selected().id;
     const beforeLevel = level();
-    sound('tear');
+    const previousPhase = phase;
+    const repeat = phase !== 'idle';
+    packTurned = false;
     try {
+      if (repeat) {
+        phase = 'arriving';
+        render();
+        await waitAnimation('.is-arriving .stage-pack', 360);
+      }
+      sound('tear');
       let completed;
       const next = await repository.update(fresh => {
         completed = draw(fresh, catalog, { packId, count });
@@ -409,13 +426,14 @@ function start(catalog) {
       phase = 'tearing';
       render();
       startOpening(from);
-      await waitAnimation('.is-tearing .emerging-deck');
+      await waitAnimation('.is-tearing .emerging-deck', 980);
       phase = 'sealed-card';
       if (externalChange) synchronize();
       render();
       focus('.card-back');
       announcer.textContent = `已开启 ${count} 包。${level() > beforeLevel ? '升至 ' + level() + ' 级。' : ''}`;
     } catch (error) {
+      if (phase === 'arriving') { phase = previousPhase; render(); }
       const packet = main.querySelector('button.packet.under-tension');
       if (packet) relaxTear(packet);
       if (externalChange) { synchronize(); render(); }
@@ -431,7 +449,7 @@ function start(catalog) {
     sound(['SSR', 'UR'].includes(card.rarity) ? 'rare' : 'flip');
     phase = 'revealing';
     render();
-    await waitAnimation('.is-revealing .reveal-card');
+    await waitAnimation('.is-revealing .reveal-card', 385);
     phase = 'revealed';
     busy = false;
     if (externalChange) synchronize();
@@ -473,12 +491,19 @@ function start(catalog) {
     } finally { busy = false; }
   }
 
-  function reset() { receipt = null; phase = 'idle'; index = 0; }
+  function reset() { receipt = null; phase = 'idle'; index = 0; packTurned = false; }
 
   function act(action, control) {
     if (['settings', 'odds', 'detail', 'market-rules'].includes(action)) { if (!busy) overlays(action, control); return; }
     switch (action) {
       case 'close': dialog.close(); break;
+      case 'rotate-pack': {
+        if (busy || phase !== 'idle') break;
+        packTurned = !packTurned;
+        main.querySelector('.is-idle')?.classList.toggle('pack-turned', packTurned);
+        control.setAttribute('aria-pressed', String(packTurned));
+        break;
+      }
       case 'tear': void open(1); break;
       case 'ten': void open(10); break;
       case 'both': void open(2); break;
@@ -578,13 +603,26 @@ function start(catalog) {
     const packet = event.target.closest('button.packet');
     if (!packet || event.button !== 0 || !event.isPrimary || busy || drag) return;
     suppressPacketClick = false;
+    packTurned = false;
+    packet.closest('.stage').classList.remove('pack-turned');
+    main.querySelector('.rotate-pack')?.setAttribute('aria-pressed', 'false');
+    packet.closest('.stage').classList.add('is-gripped');
     cancelAnimationFrame(tearFrame);
     tearFrame = 0;
     drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, base: tearProgress, travel: packet.offsetWidth * .60, packet };
     packet.setPointerCapture(event.pointerId);
   });
   main.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId) return;
+    if (drag?.id !== event.pointerId) {
+      if (event.pointerType !== 'mouse' || reduced()) return;
+      const packet = event.target.closest('.is-idle .packet');
+      if (packet) {
+        const rect = packet.getBoundingClientRect();
+        packet.style.setProperty('--tilt-y', `${Math.max(-1, Math.min(1, (event.clientX - rect.left) / rect.width * 2 - 1)) * 14}deg`);
+        packet.style.setProperty('--tilt-x', `${Math.max(-1, Math.min(1, 1 - (event.clientY - rect.top) / rect.height * 2)) * 10}deg`);
+      }
+      return;
+    }
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
     if (Math.abs(dy) > 24 && Math.abs(dy) > dx) {
@@ -621,6 +659,27 @@ function start(catalog) {
     if (touchFlip?.id === event.pointerId) touchFlip = null;
     if (drag?.id === event.pointerId) { relaxTear(drag.packet); drag = null; }
   }
+  main.addEventListener('pointerout', event => {
+    const packet = event.target.closest('.is-idle .packet');
+    if (packet && !packet.contains(event.relatedTarget)) {
+      packet.style.removeProperty('--tilt-x');
+      packet.style.removeProperty('--tilt-y');
+    }
+  });
+  dialog.addEventListener('pointermove', event => {
+    const card = event.target.closest('.detail-layout > .card-face');
+    if (!card || event.pointerType !== 'mouse' || reduced()) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--card-y', `${(event.clientX - rect.left - rect.width / 2) / rect.width * 14}deg`);
+    card.style.setProperty('--card-x', `${(rect.height / 2 - event.clientY + rect.top) / rect.height * 12}deg`);
+  });
+  dialog.addEventListener('pointerout', event => {
+    const card = event.target.closest('.detail-layout > .card-face');
+    if (card && !card.contains(event.relatedTarget)) {
+      card.style.removeProperty('--card-x');
+      card.style.removeProperty('--card-y');
+    }
+  });
   main.addEventListener('pointercancel', cancelGrip);
   main.addEventListener('lostpointercapture', cancelGrip);
   dialog.addEventListener('close', () => { if (detailReturn?.isConnected) detailReturn.focus(); });
