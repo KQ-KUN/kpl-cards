@@ -427,7 +427,13 @@ try {
   await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x + 35, y: point.y - 2 }] });
   assert.notEqual(await fullCard.evaluate(el => el.style.getPropertyValue('--card-y')), '');
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await touchTap(phone.locator('[data-action=capture]').first());
+  await phone.waitForFunction(() => {
+    const card = document.querySelector('.showcase-face');
+    const pose = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+    return Math.abs(pose.m13) < .0001 && Math.abs(pose.m23) < .0001;
+  });
+  await phone.locator('.showcase-tools [data-action=capture]').tap();
+  await phone.locator('.capture-mode').waitFor();
   assert.equal(await fullCard.evaluate(el => getComputedStyle(el).transform), 'none');
   await phone.keyboard.press('Escape');
   assert.ok(await phone.locator('.showcase-tools').isVisible());
