@@ -1,4 +1,4 @@
-export const sceneLayout = { ratio: 1.9, x: .52, y: .78, sprite: .28 };
+export const sceneLayout = { ratio: 1.48, x: .50, y: .92, sprite: .64 };
 
 export function artFor(catalog, card) {
   const custom = catalog.art?.cards[card.id];
