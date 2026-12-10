@@ -269,6 +269,11 @@ try {
   await namedButton(desktop, '卡牌').click();
   await nav(desktop, '市场').click();
   await desktop.getByRole('heading', { name: '卡包市场' }).waitFor();
+  await desktop.locator('.skip').press('Enter');
+  assert.match(desktop.url(), /#market$/);
+  assert.ok(await main(desktop).evaluate(content => content === document.activeElement && getComputedStyle(content).outlineStyle === 'none'));
+  await desktop.keyboard.press('Tab');
+  assert.ok(await desktop.evaluate(() => document.activeElement.matches('main button:focus-visible')));
   assert.equal(await desktop.locator('.market-pack').count(), 5);
   assert.equal(await desktop.locator('main [data-action="odds"]').count(), 0);
   await namedButton(desktop, '全部').click();
@@ -344,6 +349,7 @@ try {
   assert.deepEqual(await state(desktop), modified);
   assert.equal(await desktop.locator('html').getAttribute('data-motion'), 'reduced');
   checks.push('9 套冠军阵容、选手生涯、6 项成就、19 个市场条目、固定掉率、限领与过期、FMVP 卡池、基础十连、历史与存档迁移流程');
+  checks.push('键盘跳到主要内容保留当前页面，后续控件仍显示焦点提示');
 
   // Two pages share an origin and contend for the Web Lock.
   await nav(desktop, '开包').click();

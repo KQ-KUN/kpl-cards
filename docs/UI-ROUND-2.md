@@ -25,3 +25,4 @@
 - [独立试玩](https://kq-kun.github.io/kpl-cards-preview/) · [页面截图及录屏](https://kq-kun.github.io/kpl-cards-preview/qa/) · [五档并排图](https://kq-kun.github.io/kpl-cards-preview/qa/rarity-lineup.png)
 - 录屏在手机触控视口中先旋转卡包，再连续三次手动撕包。两次「再开一包」都等待超过一秒，等待前后的存档文本完全一致。固定随机序列仅用于录屏重现 N、SSR 和 UR。
 - [浏览器测试结果](https://kq-kun.github.io/kpl-cards-preview/qa/browser-results.json)覆盖 320、390、430、768、1440px，包含三项底栏、图鉴记录、主题包领取、重复开包、五档材质、图片导出及角色画幅。手机操作采用 Chromium 触控模拟。
+- 直接打开市场或图鉴时，内容区保持原有排版。键盘使用「跳到主要内容」会留在当前页面，继续按 Tab 可看到下一控件的焦点提示。
