@@ -1,0 +1,27 @@
+{
+  "historicalTeamNames": {
+    "KCC2020W/10007": ["南京Hero久竞", "https://www.douyu.com/cms/detail/17579.shtml"],
+    "KCC2022S1/10006": ["武汉eStarPro", "https://www.xinhuanet.com/2022-10/06/c_1129053330.htm"],
+    "L20190003/10002": ["EDG.M", "https://www.youtube.com/watch?v=6ybm6RpuPSo"],
+    "L20200003/10003": ["TS", "https://www.thecover.cn/news/5110929"],
+    "L20200003/10008": ["DYG", "https://www.ttplus.cn/publish/app/data/2020/08/17/332020/os_news.html"],
+    "KCC2023/10001": ["重庆狼队", "https://www.thepaper.cn/newsDetail_forward_25195920"]
+  },
+  "fmvpReports": {
+    "KPL2020S2": ["小义", "https://sichuan.scol.com.cn/ggxw/202012/57991287.html"],
+    "KCC2020W": ["清融", "https://www.thepaper.cn/newsDetail_forward_10917636"],
+    "KCC2022C": ["子阳", "https://news.sina.cn/2022-10-09/detail-imqqsmrp1956103.d.html"],
+    "KPL2023S2": ["不然", "https://www.thepaper.cn/newsDetail_forward_24563017"],
+    "KCC2023": ["小胖", "https://www.thepaper.cn/newsDetail_forward_25195920"],
+    "KPL2024S2": ["钟意", "https://www.ithome.com/0/796/264.htm"]
+  },
+  "batches": {
+    "b01": [["钟意","KPL2024S2"],["长生","KPL2024S2"],["轩染","KPL2024S2"],["不然","KPL2023S2"],["风箫","KPL2023S2"]],
+    "b02": [["星痕","KPL2021S1"],["久酷","KPL2021S1"],["子阳","KPL2021S1"],["神人","L20200001"],["千世","L20200001"],["诗酒","L20200001"]],
+    "b03": [["坦然","KPL2022S1"],["易峥","KPL2022S1"],["妖刀","KPL2022S1"],["向鱼","KPL2022S2"],["帆帆","KPL2022S2"],["一笙","KPL2023S2"]],
+    "b04": [["紫幻","KPL2023S2"],["小雪","KPL2026S2"],["涵","KPL2026S2"],["小落","KPL2025S2"],["佩恩","KPL2024S2"]],
+    "b05": [["初晨","L20190001"],["北诗","KPL2020S2"],["小义","KPL2020S2"],["秀豆","KPL2021S2"],["小久","KPL2023S1"]],
+    "r01": [["轩染","KPL2024S2"],["星痕","KPL2021S1"],["久酷","KPL2021S1"],["子阳","KPL2021S1"],["诗酒","L20200001"]],
+    "r02": [["坦然","KPL2022S1"],["易峥","KPL2022S1"],["妖刀","KPL2022S1"],["一笙","KPL2023S2"],["紫幻","KPL2023S2"],["小雪","KPL2026S2"]]
+  }
+}

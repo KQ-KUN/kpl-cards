@@ -1,0 +1,180 @@
+"""Index KPL avatar requirements by player, season and franchise IDs."""
+
+import argparse
+from collections import Counter, defaultdict
+import csv
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+
+from normalize_avatar_sheets import ROOT, export_reference_boards, load_json
+
+LIBRARY = ROOT / "avatar-library"
+ALIASES = {
+    "L20190001": "KPL2019S1", "L20190004": "KPL2019S2", "L20200001": "KPL2020S1",
+    "KPL2016S2": "KPL2016QJS", "KPL2017S1": "KPL2017CJS", "KPL2017S2": "KPL2017QJS",
+    "KPL2018S1": "KPL2018CJS", "KPL2018S2": "KPL2018QJS",
+    "L20190003": "KCC2019", "L20190006": "KCC2019W", "L20200003": "KCC2020",
+    "KCC2021S": "KCC2021", "KCC2021S2": "KCC2021C", "KCC2022S1": "KCC2022C",
+    "KPL2024S3": "KPL2024F", "KPL2025S3": "KPL2025F",
+}
+
+
+def write_csv(name, rows):
+    with (LIBRARY / name).open("w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def build(kpl2k, boards):
+    config = load_json(ROOT / "tools/v10-avatar-batches.json")
+    input_hashes = {}
+
+    def source(name):
+        path = kpl2k / "data" / (name + ".json")
+        input_hashes[name] = sha256(path.read_bytes()).hexdigest()
+        return load_json(path)
+
+    people = {row["player_id"]: row for row in source("processed/players")["players"]}
+    icons = source("processed/player_icon_cache")["icons"]
+    seasons = {row["season_id"]: row for row in source("processed/seasons")["seasons"]}
+    seasons.update({row["season_id"]: row for row in source("processed/historical_archive")["seasons"]})
+    clubs = {row["franchise_id"]: row for row in source("processed/franchises")["franchises"]}
+    stats = source("processed/player_season_stats")["records"]
+    archive = source("curated/historical_appearances")["players"]
+    honors = source("curated/championships")["events"]
+    finals = {row["eventId"]: row for row in source("curated/finals_verification")["events"]}
+    roster = source("curated/official_rosters_2026_annual")
+    period_photos = defaultdict(set)
+    for player in source("curated/official_player_profiles")["profiles"]:
+        for row in player["appearances"]:
+            if row.get("player_logo"):
+                period_photos[player["playerId"], row["seasonId"], row["franchiseId"]].add(row["player_logo"])
+    art = load_json(ROOT / "data/art.json")["cards"]
+    cards = load_json(ROOT / "data/cards.json")
+    approved = {(r["playerId"], r["seasonId"], r["team"]): art[r["id"]]["portrait"] for r in cards}
+    generated = {r["key"]: r for r in load_json(LIBRARY / "sprites.json")}
+    with (ROOT / "docs/V10-CANDIDATES.csv").open(encoding="utf-8-sig", newline="") as file:
+        candidates = list(csv.DictReader(file))
+    by_key = {(r["id"], r["seasonId"], r["teamId"]): r for r in candidates}
+    if len(by_key) != len(candidates):
+        raise ValueError("Duplicate candidate version key")
+    registered = {}
+    for club in roster["teams"]:
+        for player in club["players"]:
+            pid = player["playerId"]
+            registered[pid] = club["franchiseId"]
+            people.setdefault(pid, {"name": player["name"], "player_icon": ""})
+    cached = {pid: path for pid, path in icons.items() if (kpl2k / "app" / path).is_file()}
+
+    def version(key, evidence="", role="", games=""):
+        pid, season, team = key
+        stable = "-".join(key)
+        entry = generated.get(stable, {})
+        candidate = by_key.get(key, {})
+        season_row = seasons.get(season, {})
+        names = clubs.get(team, {}).get("names_by_season", {})
+        historical, name_source = config["historicalTeamNames"].get(f"{season}/{team}", ("", ""))
+        if not historical:
+            historical = names.get(season) or names.get(ALIASES.get(season)) or ""
+            name_source = "KPL2K data/processed/franchises.json" if historical else ""
+        period = sorted(period_photos.get(key, ()))
+        photo = people.get(pid, {}).get("player_icon", "")
+        available = cached.get(pid, "")
+        existing = approved.get(key, "")
+        return {
+            "key": stable, "playerId": pid, "player": people.get(pid, {}).get("name", candidate.get("name", "")),
+            "seasonId": season, "season": season_row.get("name", candidate.get("season", "")),
+            "teamId": team, "historicalTeam": historical, "teamEvidence": name_source,
+            "candidateTeamRaw": candidate.get("team", ""), "role": role, "games": games, "evidence": evidence,
+            "candidate": "yes" if candidate else "", "registeredTeamId": registered.get(pid, ""),
+            "candidateChampionEvent": candidate.get("champion", ""), "candidateFmvp": candidate.get("fmvp", ""),
+            "candidateRarity": candidate.get("rarity", ""),
+            "photoSource": photo, "photoLocal": available, "seasonPhotoSource": period[0] if len(period) == 1 else "",
+            "photoStatus": "cached_identity_reference" if available else "source_only" if photo or period else "missing",
+            "permission": entry.get("permission", "existing_approved_asset" if existing else "unreviewed"),
+            "asset": entry.get("asset", existing),
+            "review": entry.get("review", "approved_existing" if existing else "needs_team_evidence" if not historical
+                                   else "missing_photo" if not (available or photo or period) else "queued"),
+        }
+
+    versions = {}
+    stats_count = Counter((r["player_id"], r["season_id"], r["team_franchise"]) for r in stats)
+    for row in stats:
+        key = (row["player_id"], row["season_id"], row["team_franchise"])
+        unique = stats_count[key] == 1
+        versions[key] = version(key, "season_stats" if unique else "ambiguous_season_stats",
+                                row.get("position", "") if unique else "", row.get("games", "") if unique else "")
+    represented = {(pid, ALIASES.get(season, season), team) for pid, season, team in set(versions) | set(by_key) | set(approved)}
+    for pid, player in archive.items():
+        for event in player["events"]:
+            season = ALIASES.get(event["eventId"], event["eventId"])
+            for team in event.get("teamMatchIds", {}):
+                key = (pid, season, team)
+                if key not in represented:
+                    versions[key] = version(key, "historical_appearance")
+                    represented.add(key)
+    for pid, team in registered.items():
+        key = (pid, roster["seasonId"], team)
+        versions.setdefault(key, version(key, "official_registration"))
+    for key, row in by_key.items():
+        versions.setdefault(key, version(key, "candidate_only", row["lane"], row["games"]))
+    for key in approved:
+        versions.setdefault(key, version(key, "approved_existing"))
+    launch = [versions[key] for key in by_key]
+
+    player_rows = [{"playerId": pid, "player": person["name"], "registrationTeamId": registered.get(pid, ""),
+                    "photoSource": person.get("player_icon", ""), "photoLocal": cached.get(pid, "")}
+                   for pid, person in sorted(people.items())]
+    champions = []
+    award_reports = {r["source"]["championEvent"]: [r["name"], r["source"]["report"]]
+                     for r in cards if "fmvp" in r["tags"] and r["source"].get("report")}
+    award_reports.update(config["fmvpReports"])
+    for event in honors:
+        checked = finals.get(event["id"], {})
+        fmvp, award_source = award_reports.get(event["id"], (event.get("fmvp", ""), event.get("officialSource", "")))
+        for name in dict.fromkeys([*event.get("starters", ()), fmvp]):
+            if not name:
+                continue
+            matches = [r["key"] for r in launch if r["player"] == name and
+                       (r["candidateChampionEvent"] == event["id"] or ALIASES.get(r["seasonId"], r["seasonId"]) == event["id"])]
+            champions.append({"eventId": event["id"], "event": event["name"], "name": name,
+                              "role": "FMVP" if name == fmvp else "starter", "fmvpSource": award_source if name == fmvp else "",
+                              "rosterEvidence": checked.get("status", ""), "source": event.get("officialSource", "") or
+                              next(iter(checked.get("sources", ())), ""), "candidateVersion": matches[0] if len(matches) == 1 else ""})
+
+    planned = {}
+    for batch, slots in config["batches"].items():
+        rows = []
+        for name, season in slots:
+            matching = [r for r in launch if r["player"] == name and r["seasonId"] == season]
+            if len(matching) != 1 or not matching[0]["historicalTeam"]:
+                raise ValueError(f"{batch}: unresolved {name} / {season}")
+            rows.append(matching[0])
+        planned[batch] = [{"key": r["key"], "name": r["player"], "team": r["historicalTeam"]} for r in rows]
+        if boards and all(r["photoLocal"] for r in rows):
+            export_reference_boards(boards / batch, kpl2k / "app",
+                                    {r["key"] + ".png": {"source": r["photoLocal"]} for r in rows},
+                                    [[r["key"] for r in rows]])
+
+    write_csv("candidates.csv", launch)
+    write_csv("versions.csv", [versions[key] for key in sorted(versions)])
+    write_csv("players.csv", player_rows)
+    write_csv("champions.csv", champions)
+    summary = {"kpl2kRef": subprocess.check_output(["git", "-C", str(kpl2k), "rev-parse", "HEAD"], text=True).strip(),
+               "inputs": input_hashes, "candidateCards": len(launch), "candidatePlayers": len({r["playerId"] for r in launch}),
+               "players": len(people), "versions": len(versions), "registeredPlayers": len(registered),
+               "cachedPhotos": sum(pid in cached for pid in people), "approvedSprites": len(approved),
+               "candidateReviews": dict(Counter(r["review"] for r in launch)), "batches": planned}
+    (LIBRARY / "inventory.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in summary.items() if k not in ("inputs", "batches")}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("kpl2k", type=Path)
+    parser.add_argument("--boards", type=Path)
+    args = parser.parse_args()
+    build(args.kpl2k.resolve(), args.boards)

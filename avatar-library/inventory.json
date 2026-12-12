@@ -1,0 +1,235 @@
+{
+  "kpl2kRef": "e6d65d36a03823b1be7cfd0abc206c1c676e764c",
+  "inputs": {
+    "processed/players": "c104a8104513fd916c89b2763bdea5652c4eff16f8fd7decf31b2870ac4f5d79",
+    "processed/player_icon_cache": "6fc054ee2f394cc292ad40885ddad7ee2c817b3b72f6123d01f7de8fe695d09e",
+    "processed/seasons": "c6645f98bf1345d121dcfd1e4c24ff3a9da3526fe429d14561ced5ad258f8dfa",
+    "processed/historical_archive": "2b49ea788066689123ba46a65382a18e6270c2f4d09c7f752f54754b3576e384",
+    "processed/franchises": "3bb3bea7aa2385d8c9ecc9130c6134ba9ac73d9cbe2f3246deb761dc58d1e763",
+    "processed/player_season_stats": "e2d76857aadd8b346ec4aceec85b17e02181512af833c1b8c5e95d3ec77fe98a",
+    "curated/historical_appearances": "33985affa5ae7670c372e23ce9abcd80b29a53eaf46cef031e097ee4e3325abf",
+    "curated/championships": "cab77ba1e36dd8308dee47bd7d995bf1a47b11efe9b45bdb4f775a9b6338168f",
+    "curated/finals_verification": "aaa6159ffa31c07e5d01cbd882285efdbffbf4f3b0eefe88a817da868219fdab",
+    "curated/official_rosters_2026_annual": "5dc12cc561b93e32d2f64cd67652282811596dfad3f0ec8207b47ac1c9f60365",
+    "curated/official_player_profiles": "77399c2fcc8d86aa145b326912072ee23bf25a97a6508e8e8b43bf9cd6c5d42b"
+  },
+  "candidateCards": 100,
+  "candidatePlayers": 42,
+  "players": 750,
+  "versions": 3479,
+  "registeredPlayers": 84,
+  "cachedPhotos": 732,
+  "approvedSprites": 20,
+  "candidateReviews": {
+    "queued": 74,
+    "approved_existing": 20,
+    "needs_team_evidence": 1,
+    "pending_visual_review": 5
+  },
+  "batches": {
+    "b01": [
+      {
+        "key": "B474B7B36B32E5F99E09D3ADC732F844-KPL2024S2-10027",
+        "name": "钟意",
+        "team": "成都AG超玩会"
+      },
+      {
+        "key": "6818B8E83EBAF33F8468BF4347669EA5-KPL2024S2-10027",
+        "name": "长生",
+        "team": "成都AG超玩会"
+      },
+      {
+        "key": "8975B3F32EF8B562D51F79CCF10B9237-KPL2024S2-10027",
+        "name": "轩染",
+        "team": "成都AG超玩会"
+      },
+      {
+        "key": "C0BDDF50FB07FCE424537BFE33078807-KPL2023S2-10017",
+        "name": "不然",
+        "team": "广州TTG"
+      },
+      {
+        "key": "A9A6C2449683B006DBF49334AE23E939-KPL2023S2-10017",
+        "name": "风箫",
+        "team": "广州TTG"
+      }
+    ],
+    "b02": [
+      {
+        "key": "9F13A5F29B96662F5C16147FB67AB955-KPL2021S1-10007",
+        "name": "星痕",
+        "team": "南京Hero久竞"
+      },
+      {
+        "key": "173D32D798D7CA169EB60BE1B0D4E4FB-KPL2021S1-10007",
+        "name": "久酷",
+        "team": "南京Hero久竞"
+      },
+      {
+        "key": "6A3F17E8187CCCAB514B6BE9A8F7C209-KPL2021S1-10007",
+        "name": "子阳",
+        "team": "南京Hero久竞"
+      },
+      {
+        "key": "217E45134E48B0E55522590E23FFE479-L20200001-10003",
+        "name": "神人",
+        "team": "TS"
+      },
+      {
+        "key": "F1B2BA5A27FE61518DCC510C73288D9C-L20200001-10003",
+        "name": "千世",
+        "team": "TS"
+      },
+      {
+        "key": "5D73362D8689CDE756564426B11DF410-L20200001-10003",
+        "name": "诗酒",
+        "team": "TS"
+      }
+    ],
+    "b03": [
+      {
+        "key": "98562D49FEF03808BFF786C0123E84AC-KPL2022S1-10006",
+        "name": "坦然",
+        "team": "武汉eStarPro"
+      },
+      {
+        "key": "E2DA8DAFB90822DA6DA39C6FC40C4172-KPL2022S1-10006",
+        "name": "易峥",
+        "team": "武汉eStarPro"
+      },
+      {
+        "key": "C9D941685D82271FE93B9D835B50BDBE-KPL2022S1-10001",
+        "name": "妖刀",
+        "team": "重庆狼队"
+      },
+      {
+        "key": "9D9BA884970D4843EBCBA67AE45DFB47-KPL2022S2-10001",
+        "name": "向鱼",
+        "team": "重庆狼队"
+      },
+      {
+        "key": "29F240524C1D1CD365DEF6C5FB3163D0-KPL2022S2-10001",
+        "name": "帆帆",
+        "team": "重庆狼队"
+      },
+      {
+        "key": "A3CC4165FF162CA5177FF2B2A38C27C0-KPL2023S2-10001",
+        "name": "一笙",
+        "team": "重庆狼队"
+      }
+    ],
+    "b04": [
+      {
+        "key": "DA45D588FCE4E4AD2F8E817EA4629B32-KPL2023S2-10017",
+        "name": "紫幻",
+        "team": "广州TTG"
+      },
+      {
+        "key": "B7CDD1A0F47574A6F7C827F9B7458C0D-KPL2026S2-10017",
+        "name": "小雪",
+        "team": "广州TTG"
+      },
+      {
+        "key": "A7CA749AE227E70003392FAEC1543F9B-KPL2026S2-10017",
+        "name": "涵",
+        "team": "广州TTG"
+      },
+      {
+        "key": "2F9E170200A748CDDD6A8F5162908BCF-KPL2025S2-10031",
+        "name": "小落",
+        "team": "杭州LGD.NBW"
+      },
+      {
+        "key": "E90749297F982867C6C4ABFE0692745C-KPL2024S2-10010",
+        "name": "佩恩",
+        "team": "西安WE"
+      }
+    ],
+    "b05": [
+      {
+        "key": "65907C634614595853DF76D9708F0E04-L20190001-10002",
+        "name": "初晨",
+        "team": "EDG.M"
+      },
+      {
+        "key": "3DB7CBEEB6F80096A052005A0F1762F2-KPL2020S2-10010",
+        "name": "北诗",
+        "team": "西安WE"
+      },
+      {
+        "key": "7D1D29C1629432D8FA2E1CE299D1DF0C-KPL2020S2-10008",
+        "name": "小义",
+        "team": "DYG"
+      },
+      {
+        "key": "DDD0D18080016E5DD9E39DD738BC661C-KPL2021S2-10036",
+        "name": "秀豆",
+        "team": "XYG"
+      },
+      {
+        "key": "DB381E8080F8CAE73858ACDFB587AA0E-KPL2023S1-10032",
+        "name": "小久",
+        "team": "MTG"
+      }
+    ],
+    "r01": [
+      {
+        "key": "8975B3F32EF8B562D51F79CCF10B9237-KPL2024S2-10027",
+        "name": "轩染",
+        "team": "成都AG超玩会"
+      },
+      {
+        "key": "9F13A5F29B96662F5C16147FB67AB955-KPL2021S1-10007",
+        "name": "星痕",
+        "team": "南京Hero久竞"
+      },
+      {
+        "key": "173D32D798D7CA169EB60BE1B0D4E4FB-KPL2021S1-10007",
+        "name": "久酷",
+        "team": "南京Hero久竞"
+      },
+      {
+        "key": "6A3F17E8187CCCAB514B6BE9A8F7C209-KPL2021S1-10007",
+        "name": "子阳",
+        "team": "南京Hero久竞"
+      },
+      {
+        "key": "5D73362D8689CDE756564426B11DF410-L20200001-10003",
+        "name": "诗酒",
+        "team": "TS"
+      }
+    ],
+    "r02": [
+      {
+        "key": "98562D49FEF03808BFF786C0123E84AC-KPL2022S1-10006",
+        "name": "坦然",
+        "team": "武汉eStarPro"
+      },
+      {
+        "key": "E2DA8DAFB90822DA6DA39C6FC40C4172-KPL2022S1-10006",
+        "name": "易峥",
+        "team": "武汉eStarPro"
+      },
+      {
+        "key": "C9D941685D82271FE93B9D835B50BDBE-KPL2022S1-10001",
+        "name": "妖刀",
+        "team": "重庆狼队"
+      },
+      {
+        "key": "A3CC4165FF162CA5177FF2B2A38C27C0-KPL2023S2-10001",
+        "name": "一笙",
+        "team": "重庆狼队"
+      },
+      {
+        "key": "DA45D588FCE4E4AD2F8E817EA4629B32-KPL2023S2-10017",
+        "name": "紫幻",
+        "team": "广州TTG"
+      },
+      {
+        "key": "B7CDD1A0F47574A6F7C827F9B7458C0D-KPL2026S2-10017",
+        "name": "小雪",
+        "team": "广州TTG"
+      }
+    ]
+  }
+}
