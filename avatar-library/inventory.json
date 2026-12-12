@@ -171,65 +171,6 @@
         "name": "小久",
         "team": "MTG"
       }
-    ],
-    "r01": [
-      {
-        "key": "8975B3F32EF8B562D51F79CCF10B9237-KPL2024S2-10027",
-        "name": "轩染",
-        "team": "成都AG超玩会"
-      },
-      {
-        "key": "9F13A5F29B96662F5C16147FB67AB955-KPL2021S1-10007",
-        "name": "星痕",
-        "team": "南京Hero久竞"
-      },
-      {
-        "key": "173D32D798D7CA169EB60BE1B0D4E4FB-KPL2021S1-10007",
-        "name": "久酷",
-        "team": "南京Hero久竞"
-      },
-      {
-        "key": "6A3F17E8187CCCAB514B6BE9A8F7C209-KPL2021S1-10007",
-        "name": "子阳",
-        "team": "南京Hero久竞"
-      },
-      {
-        "key": "5D73362D8689CDE756564426B11DF410-L20200001-10003",
-        "name": "诗酒",
-        "team": "TS"
-      }
-    ],
-    "r02": [
-      {
-        "key": "98562D49FEF03808BFF786C0123E84AC-KPL2022S1-10006",
-        "name": "坦然",
-        "team": "武汉eStarPro"
-      },
-      {
-        "key": "E2DA8DAFB90822DA6DA39C6FC40C4172-KPL2022S1-10006",
-        "name": "易峥",
-        "team": "武汉eStarPro"
-      },
-      {
-        "key": "C9D941685D82271FE93B9D835B50BDBE-KPL2022S1-10001",
-        "name": "妖刀",
-        "team": "重庆狼队"
-      },
-      {
-        "key": "A3CC4165FF162CA5177FF2B2A38C27C0-KPL2023S2-10001",
-        "name": "一笙",
-        "team": "重庆狼队"
-      },
-      {
-        "key": "DA45D588FCE4E4AD2F8E817EA4629B32-KPL2023S2-10017",
-        "name": "紫幻",
-        "team": "广州TTG"
-      },
-      {
-        "key": "B7CDD1A0F47574A6F7C827F9B7458C0D-KPL2026S2-10017",
-        "name": "小雪",
-        "team": "广州TTG"
-      }
     ]
   }
 }
