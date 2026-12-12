@@ -52,6 +52,23 @@ def normalize(image):
     return canvas
 
 
+def sheet_cells(sheet, count):
+    if "A" in sheet.getbands():
+        mask = sheet.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
+        occupied = [x for x in range(sheet.width) if mask.crop((x, 0, x + 1, sheet.height)).getbbox()]
+        groups = []
+        for x in occupied:
+            if not groups or groups[-1][1] != x:
+                groups.append([x, x + 1])
+            else:
+                groups[-1][1] += 1
+        if len(groups) == count and groups[0][0] > 0 and groups[-1][1] < sheet.width:
+            cuts = [0, *((left[1] + right[0]) // 2 for left, right in zip(groups, groups[1:])), sheet.width]
+            return list(zip(cuts, cuts[1:]))
+    cuts = [sheet.width * slot // count for slot in range(count + 1)]
+    return list(zip(cuts, cuts[1:]))
+
+
 def export_sprites(directory, orders):
     art_path = ROOT / "data/art.json"
     art = load_json(art_path)
@@ -110,45 +127,66 @@ def check_sprite(image):
     return [*image.size, *bounds]
 
 
-def review_board(directory, sprites):
+def review_board(path, sprites, columns=6):
     default_font = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts/msyh.ttc"
     font_path = Path(os.environ.get("CARDS_REVIEW_FONT", default_font))
     if not font_path.is_file():
         raise ValueError("Set CARDS_REVIEW_FONT to a font with Chinese glyphs")
     name_font = ImageFont.truetype(str(font_path), 24)
     team_font = ImageFont.truetype(str(font_path), 14)
-    board = Image.new("RGB", (176 * len(sprites), 224), "#f8f1e5")
+    columns = min(columns, len(sprites))
+    rows = (len(sprites) + columns - 1) // columns
+    board = Image.new("RGB", (176 * columns, 224 * rows), "#f8f1e5")
     draw = ImageDraw.Draw(board)
     for slot, (row, image) in enumerate(sprites):
-        x = slot * 176
+        x, y = (slot % columns) * 176, (slot // columns) * 224
         thumb = image.resize((144, 144), Image.Resampling.NEAREST)
-        board.paste(thumb, (x + 16, 8), thumb)
-        draw.text((x + 88, 154), row["player"], fill="#31251e", font=name_font, anchor="mt")
-        draw.text((x + 88, 185), row["historicalTeam"], fill="#654e38", font=team_font, anchor="mt")
-        draw.text((x + 88, 207), row["seasonId"], fill="#654e38", font=team_font, anchor="mt")
-    board.save(directory / "overview.png", optimize=True)
+        board.paste(thumb, (x + 16, y + 8), thumb)
+        draw.text((x + 88, y + 154), row["player"], fill="#31251e", font=name_font, anchor="mt")
+        draw.text((x + 88, y + 185), row["historicalTeam"], fill="#654e38", font=team_font, anchor="mt")
+        draw.text((x + 88, y + 207), row["seasonId"], fill="#654e38", font=team_font, anchor="mt")
+    board.save(path, optimize=True)
+
+
+def export_library_overview(path):
+    index = load_json(ROOT / "avatar-library/sprites.json")
+    sprites = []
+    for item in index:
+        file = ROOT / item["asset"]
+        with Image.open(file) as image:
+            if check_sprite(image) != item["box"] or sha256(file.read_bytes()).hexdigest() != item["sha256"]:
+                raise ValueError(f"File differs from its production index: {item['key']}")
+            sprites.append(({"player": item["name"], "historicalTeam": item["team"],
+                             "seasonId": item["seasonId"]}, image.copy()))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    review_board(path, sprites)
 
 
 def stage_v10(directory, sheet_path, batch, permission, skip, revision):
     directory = directory.resolve()
     library = ROOT / "avatar-library"
+    config = load_json(ROOT / "tools/v10-avatar-batches.json")
+    held = config.get("reviewHolds", {}).get(batch, {})
     index_path = library / "sprites.json"
     index = {row["key"]: row for row in load_json(index_path)}
-    with (library / "candidates.csv").open(encoding="utf-8-sig", newline="") as file:
+    with (library / "versions.csv").open(encoding="utf-8-sig", newline="") as file:
         candidates = {row["key"]: row for row in csv.DictReader(file)}
     slots = load_json(library / "inventory.json")["batches"][batch]
     sprites, issues, staged, sample = [], [], [], []
     output = library / "sprites" if permission else directory / "sprites"
     output.mkdir(parents=True, exist_ok=True)
     with Image.open(sheet_path) as sheet:
-        for column, slot in enumerate(slots):
+        for slot, (left, right) in zip(slots, sheet_cells(sheet, len(slots)), strict=True):
             key = slot["key"]
             row = candidates[key]
             if row["player"] in skip:
                 continue
+            hold_message = held.get(row["player"])
+            if permission and hold_message:
+                issues.append({"key": key, "reason": hold_message})
+                continue
             try:
-                cell = sheet.crop((sheet.width * column // len(slots), 0,
-                                   sheet.width * (column + 1) // len(slots), sheet.height))
+                cell = sheet.crop((left, 0, right, sheet.height))
                 image = normalize(cell)
                 bounds = check_sprite(image)
                 payload = BytesIO()
@@ -173,9 +211,12 @@ def stage_v10(directory, sheet_path, batch, permission, skip, revision):
                               "photoLocal": row["photoLocal"], "permission": permission or "local_review",
                               "photoLicense": "not_documented", "batch": batch, "season": row["season"],
                               "lane": row["role"], "games": row["games"], "rarity": row.get("candidateRarity", ""),
+                              "uniformEvidence": config.get("uniformEvidence", {}).get(f"{row['seasonId']}/{row['teamId']}", ""),
                               "asset": path.relative_to(ROOT).as_posix(),
                               "sha256": sha256(content).hexdigest(), "box": bounds, "review": "pending_visual_review"}
             sample.append(metadata)
+            if hold_message:
+                issues.append({"key": key, "reason": hold_message})
             if permission:
                 index[key] = metadata if revision else {**metadata, **previous}
     for path, content in staged:
@@ -189,7 +230,7 @@ def stage_v10(directory, sheet_path, batch, permission, skip, revision):
             replacement.write_text(candidate_index, encoding="utf-8")
             replacement.replace(index_path)
     if sprites:
-        review_board(directory, sprites)
+        review_board(directory / "overview.png", sprites)
     report = {"batch": batch, "acceptedGeometry": len(sprites), "excluded": skip, "rework": issues, "sprites": sample,
               "visualReview": "Compare face, jersey and style before marking approved"}
     (directory / "qa.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -207,9 +248,12 @@ if __name__ == "__main__":
                         help="Record drafts under the batch confirmation or V1.0 project publishing request")
     parser.add_argument("--skip", action="append", default=[], help="Exclude a named player from this run")
     parser.add_argument("--revision", action="store_true", help="Register a new file for a pending draft without overwriting it")
+    parser.add_argument("--overview", type=Path, help="Validate the indexed library and render a combined overview PNG")
     args = parser.parse_args()
     orders = load_json(ROOT / "tools/avatar-sheet-order.json")
-    if args.v10_batch:
+    if args.overview:
+        export_library_overview(args.overview)
+    elif args.v10_batch:
         if not args.sheet:
             parser.error("--v10-batch requires --sheet")
         permission = {"confirmed": "user_confirmed_derivative_publication", "requested": "project_requested_derivative_publication"}

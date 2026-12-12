@@ -48,10 +48,13 @@ def build(kpl2k, boards):
     finals = {row["eventId"]: row for row in source("curated/finals_verification")["events"]}
     roster = source("curated/official_rosters_2026_annual")
     period_photos = defaultdict(set)
+    period_names = defaultdict(set)
     for player in source("curated/official_player_profiles")["profiles"]:
         for row in player["appearances"]:
             if row.get("player_logo"):
                 period_photos[player["playerId"], row["seasonId"], row["franchiseId"]].add(row["player_logo"])
+            if row.get("team_name"):
+                period_names[row["seasonId"], row["franchiseId"]].add(row["team_name"])
     art = load_json(ROOT / "data/art.json")["cards"]
     cards = load_json(ROOT / "data/cards.json")
     approved = {(r["playerId"], r["seasonId"], r["team"]): art[r["id"]]["portrait"] for r in cards}
@@ -62,6 +65,7 @@ def build(kpl2k, boards):
     if len(by_key) != len(candidates):
         raise ValueError("Duplicate candidate version key")
     registered = {}
+    roster_teams = {row["franchiseId"]: row["name"] for row in roster["teams"]}
     for club in roster["teams"]:
         for player in club["players"]:
             pid = player["playerId"]
@@ -77,9 +81,14 @@ def build(kpl2k, boards):
         season_row = seasons.get(season, {})
         names = clubs.get(team, {}).get("names_by_season", {})
         historical, name_source = config["historicalTeamNames"].get(f"{season}/{team}", ("", ""))
+        if not historical and season == roster["seasonId"] and team in roster_teams:
+            historical, name_source = roster_teams[team], roster["sourceUrl"]
         if not historical:
             historical = names.get(season) or names.get(ALIASES.get(season)) or ""
             name_source = "KPL2K data/processed/franchises.json" if historical else ""
+        when = period_names.get((season, team), set())
+        if not historical and len(when) == 1:
+            historical, name_source = next(iter(when)), "KPL2K data/curated/official_player_profiles.json"
         period = sorted(period_photos.get(key, ()))
         photo = people.get(pid, {}).get("player_icon", "")
         available = cached.get(pid, "")
@@ -125,9 +134,6 @@ def build(kpl2k, boards):
         versions.setdefault(key, version(key, "approved_existing"))
     launch = [versions[key] for key in by_key]
 
-    player_rows = [{"playerId": pid, "player": person["name"], "registrationTeamId": registered.get(pid, ""),
-                    "photoSource": person.get("player_icon", ""), "photoLocal": cached.get(pid, "")}
-                   for pid, person in sorted(people.items())]
     champions = []
     award_reports = {r["source"]["championEvent"]: [r["name"], r["source"]["report"]]
                      for r in cards if "fmvp" in r["tags"] and r["source"].get("report")}
@@ -148,8 +154,9 @@ def build(kpl2k, boards):
     planned = {}
     for batch, slots in config["batches"].items():
         rows = []
-        for name, season in slots:
-            matching = [r for r in launch if r["player"] == name and r["seasonId"] == season]
+        for name, season, *team in slots:
+            matching = [r for r in versions.values() if r["player"] == name and r["seasonId"] == season
+                        and (not team or r["teamId"] == team[0])]
             if len(matching) != 1 or not matching[0]["historicalTeam"]:
                 raise ValueError(f"{batch}: unresolved {name} / {season}")
             rows.append(matching[0])
@@ -159,15 +166,68 @@ def build(kpl2k, boards):
                                     {r["key"] + ".png": {"source": r["photoLocal"]} for r in rows},
                                     [[r["key"] for r in rows]])
 
+    grouped = defaultdict(list)
+    for row in versions.values():
+        grouped[row["playerId"]].append(row)
+    names = Counter(person["name"] for person in people.values())
+    champion_names = {r["name"] for r in champions if names[r["name"]] == 1}
+    fmvp_names = {r["name"] for r in champions if r["fmvpSource"] and names[r["name"]] == 1}
+    batch_by_key = {slot["key"]: batch for batch, slots in planned.items() for slot in slots}
+    batched_holds = {slot["key"]: reason for batch, slots in planned.items() for slot in slots
+                     if (reason := config.get("reviewHolds", {}).get(batch, {}).get(slot["name"]))}
+    roster_season = roster["seasonId"]
+
+    def priority(row):
+        season = seasons.get(row["seasonId"], {})
+        return (bool(row["asset"]), row["key"] in batch_by_key, bool(row["historicalTeam"]),
+                bool(row["photoLocal"]), row["candidate"] == "yes", bool(row["candidateChampionEvent"]),
+                row["seasonId"] == roster_season and row["teamId"] == row["registeredTeamId"],
+                bool(row["seasonPhotoSource"] and row["seasonPhotoSource"] == row["photoSource"]),
+                season.get("start_time", "") or season.get("startTime", "") or row["seasonId"],
+                int(row["games"] or 0), row["key"])
+
+    player_rows, queue = [], []
+    for pid, person in sorted(people.items()):
+        rows = sorted(grouped[pid], key=priority, reverse=True)
+        target = rows[0] if rows else {}
+        assets = [row["asset"] for row in rows if row["asset"]]
+        name = person["name"]
+        player_rows.append({"playerId": pid, "player": name, "registrationTeamId": registered.get(pid, ""),
+                            "photoSource": person.get("player_icon", ""), "photoLocal": cached.get(pid, "")})
+        category = ("V1.0候选" if any(row["candidate"] for row in rows) else "登记阵容" if pid in registered else
+                    "FMVP" if name in fmvp_names else "冠军阵容" if name in champion_names else "历史选手")
+        if assets:
+            status = "has_sprite"
+        elif not target:
+            status = "needs_season_team"
+        elif not cached.get(pid):
+            status = "needs_local_photo" if person.get("player_icon") or target["seasonPhotoSource"] else "needs_photo_source"
+        elif not target["historicalTeam"]:
+            status = "needs_season_team"
+        elif target["key"] in batched_holds:
+            status = "needs_art_review"
+        elif target["key"] in batch_by_key:
+            status = "in_batch"
+        else:
+            status = "needs_uniform_evidence"
+        queue.append({"playerId": pid, "player": name, "category": category, "status": status,
+                      "versions": len(rows), "assetVersions": len(assets), "targetKey": target.get("key", ""),
+                      "seasonId": target.get("seasonId", ""), "teamId": target.get("teamId", ""),
+                      "historicalTeam": target.get("historicalTeam", ""), "photoSource": target.get("photoSource", ""),
+                      "seasonPhotoSource": target.get("seasonPhotoSource", ""),
+                      "batch": batch_by_key.get(target.get("key"), ""), "reviewNotes": batched_holds.get(target.get("key"), "")})
+
     write_csv("candidates.csv", launch)
     write_csv("versions.csv", [versions[key] for key in sorted(versions)])
     write_csv("players.csv", player_rows)
     write_csv("champions.csv", champions)
+    write_csv("production-queue.csv", queue)
     summary = {"kpl2kRef": subprocess.check_output(["git", "-C", str(kpl2k), "rev-parse", "HEAD"], text=True).strip(),
                "inputs": input_hashes, "candidateCards": len(launch), "candidatePlayers": len({r["playerId"] for r in launch}),
                "players": len(people), "versions": len(versions), "registeredPlayers": len(registered),
                "cachedPhotos": sum(pid in cached for pid in people), "approvedSprites": len(approved),
-               "candidateReviews": dict(Counter(r["review"] for r in launch)), "batches": planned}
+               "candidateReviews": dict(Counter(r["review"] for r in launch)),
+               "playerProduction": dict(Counter(r["status"] for r in queue)), "batches": planned}
     (LIBRARY / "inventory.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k not in ("inputs", "batches")}, ensure_ascii=False))
 
