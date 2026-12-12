@@ -22,17 +22,17 @@
   "approvedSprites": 20,
   "candidateReviews": {
     "queued": 58,
-    "approved_existing": 20,
-    "pending_visual_review": 21,
-    "needs_team_evidence": 1
+    "pending_visual_review": 22,
+    "approved_existing": 20
   },
   "playerProduction": {
-    "needs_season_team": 247,
-    "needs_uniform_evidence": 403,
-    "in_batch": 13,
-    "has_sprite": 62,
+    "needs_season_team": 171,
+    "needs_uniform_evidence": 425,
+    "has_sprite": 97,
+    "in_batch": 21,
+    "ready_for_board": 12,
     "needs_photo_source": 3,
-    "needs_art_review": 8,
+    "needs_art_review": 7,
     "needs_local_photo": 14
   },
   "batches": {
@@ -422,6 +422,293 @@
         "key": "DBB1AA4588256E9DF8DEA01D8286A0CE-KPL2018QJS-10007",
         "name": "尘夏",
         "team": "Hero久竞"
+      }
+    ],
+    "b15": [
+      {
+        "key": "6501A9FF1AB610B0D5751EC67D0728F6-KPL2026S2-10010",
+        "name": "小度",
+        "team": "西安WE"
+      },
+      {
+        "key": "4CA96690FFD2B8AD9A1595297A8B6184-KPL2026S2-10010",
+        "name": "景云",
+        "team": "西安WE"
+      },
+      {
+        "key": "259B8AFFB1C927FBDDE47EC9E641CD21-KPL2026S2-10010",
+        "name": "明崽",
+        "team": "西安WE"
+      },
+      {
+        "key": "25A5FF77BB55049116D0BB64A7C98B4A-KPL2026S2-10010",
+        "name": "绝意",
+        "team": "西安WE"
+      },
+      {
+        "key": "17EA4F21252A5B73950D6306793C7EF0-KPL2026S2-10010",
+        "name": "九幽",
+        "team": "西安WE"
+      }
+    ],
+    "b16": [
+      {
+        "key": "12B669D132BD252770B7D0860B882102-KPL2026S2-10020",
+        "name": "光明",
+        "team": "北京JDG"
+      },
+      {
+        "key": "F32069DF0A1644C09B6A3027868EC88F-KPL2026S2-10020",
+        "name": "无双",
+        "team": "北京JDG"
+      },
+      {
+        "key": "CB456FB5787C7057E063DFE0037D295B-KPL2026S2-10020",
+        "name": "昊昊",
+        "team": "北京JDG"
+      },
+      {
+        "key": "B9134A31BCF50E4600D1DEDFB79A2735-KPL2026S2-10020",
+        "name": "清融",
+        "team": "北京JDG"
+      },
+      {
+        "key": "6677ABCD70AC1CC2D69832F12798F166-KPL2026S2-10020",
+        "name": "小寒",
+        "team": "北京JDG"
+      },
+      {
+        "key": "F95EE73A43207678BF73129A2717E243-KPL2026S2-10020",
+        "name": "无畏",
+        "team": "北京JDG"
+      }
+    ],
+    "b17": [
+      {
+        "key": "A19CF9FA3907681E92FA3E685122A32A-KPL2026S2-10018",
+        "name": "归期",
+        "team": "济南RW侠"
+      },
+      {
+        "key": "4A0A09289775D2E149FAC04A94E8E706-KPL2026S2-10018",
+        "name": "今屿",
+        "team": "济南RW侠"
+      },
+      {
+        "key": "B85BDF927A00380413ECCB092084958C-KPL2026S2-10018",
+        "name": "挽墨",
+        "team": "济南RW侠"
+      },
+      {
+        "key": "B6389D984B9957CDA0C840F35A14A3B2-KPL2026S2-10018",
+        "name": "小俞",
+        "team": "济南RW侠"
+      },
+      {
+        "key": "A3EEEB33392C25EF8AF8A8B9A11D7E61-KPL2026S2-10018",
+        "name": "梦溪",
+        "team": "济南RW侠"
+      }
+    ],
+    "b18": [
+      {
+        "key": "266AEF44E79032783D720F7709D50BEB-KPL2020S2-10008",
+        "name": "萧玦",
+        "team": "DYG"
+      },
+      {
+        "key": "8B242820C3F35C0DEFB9F257D4020BC4-KPL2020S2-10008",
+        "name": "星宇",
+        "team": "DYG"
+      },
+      {
+        "key": "A3E0E22D1318A29370AF1C850A5BD45B-KPL2020S2-10008",
+        "name": "Giao",
+        "team": "DYG"
+      },
+      {
+        "key": "B3B7CBE7C8EC25DB986BB1D7AA674F72-KPL2020S2-10008",
+        "name": "澜澜",
+        "team": "DYG"
+      },
+      {
+        "key": "C49BCF9F5A17F680042924470DDA58C6-KPL2020S2-10008",
+        "name": "风停",
+        "team": "DYG"
+      }
+    ],
+    "b19": [
+      {
+        "key": "CFD5FB9589587760CD3C44425C336E21-L20190001-10006",
+        "name": "诺言",
+        "team": "eStarPro"
+      },
+      {
+        "key": "6317ACA4810A9CE2501FA24B0050C02F-L20190001-10006",
+        "name": "花海",
+        "team": "eStarPro"
+      },
+      {
+        "key": "A25A35A18EE5DC93117789871D929E83-L20190001-10006",
+        "name": "Cat",
+        "team": "eStarPro"
+      },
+      {
+        "key": "E5D1C89DE8A875B1187141E8BF55764B-L20190001-10006",
+        "name": "Alan",
+        "team": "eStarPro"
+      },
+      {
+        "key": "BB176EBA5A040011260420E47F5D8D6C-L20190001-10006",
+        "name": "无铭",
+        "team": "eStarPro"
+      }
+    ],
+    "b20": [
+      {
+        "key": "5137013CB8AEC446E559551BF945371D-KPL2026S2-10910",
+        "name": "沉欢",
+        "team": "WST"
+      },
+      {
+        "key": "F15B75401D3045CF1AB81B47BF68D43A-KPL2026S2-10006",
+        "name": "小A",
+        "team": "武汉eStarPro"
+      },
+      {
+        "key": "F32069DF0A1644C09B6A3027868EC88F-KPL2026S2-10020",
+        "name": "无双",
+        "team": "北京JDG"
+      },
+      {
+        "key": "6677ABCD70AC1CC2D69832F12798F166-KPL2026S2-10020",
+        "name": "小寒",
+        "team": "北京JDG"
+      },
+      {
+        "key": "DBB1AA4588256E9DF8DEA01D8286A0CE-KPL2018QJS-10007",
+        "name": "尘夏",
+        "team": "Hero久竞"
+      }
+    ],
+    "b21": [
+      {
+        "key": "2F9E170200A748CDDD6A8F5162908BCF-KPL2026S2-10031",
+        "name": "小落",
+        "team": "杭州LGD.NBW"
+      },
+      {
+        "key": "DB381E8080F8CAE73858ACDFB587AA0E-KPL2026S2-10031",
+        "name": "小久",
+        "team": "杭州LGD.NBW"
+      },
+      {
+        "key": "90AF1D9D7E35353381E5AF211FDC25C6-KPL2026S2-10031",
+        "name": "米苏",
+        "team": "杭州LGD.NBW"
+      },
+      {
+        "key": "1DEAF34F0FB2090CE0FEF45200F2DFCC-KPL2026S2-10031",
+        "name": "花花",
+        "team": "杭州LGD.NBW"
+      },
+      {
+        "key": "B9E7045B1D667DD896F3A19BB8126880-KPL2026S2-10031",
+        "name": "小崽",
+        "team": "杭州LGD.NBW"
+      },
+      {
+        "key": "E8DD02C39F017E2AF855E5619C5CBDAB-KPL2026S2-10031",
+        "name": "断雨",
+        "team": "杭州LGD.NBW"
+      }
+    ],
+    "b22": [
+      {
+        "key": "0E70D8D0121FD787A52B1A3529A8DBC5-KPL2026S2-10002",
+        "name": "小碎",
+        "team": "上海EDG.M"
+      },
+      {
+        "key": "61BD4DE0EB432006D0E15CCEA600B816-KPL2026S2-10002",
+        "name": "流星",
+        "team": "上海EDG.M"
+      },
+      {
+        "key": "72E2A6C9A3D10B063D0AC5FE559213DA-KPL2026S2-10002",
+        "name": "花卷",
+        "team": "上海EDG.M"
+      },
+      {
+        "key": "C37BFB9CC203E561972ACD32EB1861F9-KPL2026S2-10002",
+        "name": "夏凌",
+        "team": "上海EDG.M"
+      }
+    ],
+    "b23": [
+      {
+        "key": "E97FED96D9471D5F04911D7E577832E0-KPL2026S2-10008",
+        "name": "小乐",
+        "team": "深圳DYG"
+      },
+      {
+        "key": "2717190792464AB65B080157669ACBA3-KPL2026S2-10008",
+        "name": "方羽",
+        "team": "深圳DYG"
+      },
+      {
+        "key": "56D6DEC37236FC7C6369C11DCD2F05E1-KPL2026S2-10008",
+        "name": "小轩",
+        "team": "深圳DYG"
+      },
+      {
+        "key": "0545719204BF5130730D046E273C1914-KPL2026S2-10008",
+        "name": "落空",
+        "team": "深圳DYG"
+      }
+    ],
+    "b24": [
+      {
+        "key": "0E58F6328CCA5BDD11F3856F08756EFA-KPL2026S2-10028",
+        "name": "七",
+        "team": "长沙TES.A"
+      },
+      {
+        "key": "837B9C21D9A2EFC33420EFFBDF0029AD-KPL2026S2-10028",
+        "name": "无幻",
+        "team": "长沙TES.A"
+      },
+      {
+        "key": "BD71A0CAF5CB3816B579CEB82AD0B10F-KPL2026S2-10028",
+        "name": "书源",
+        "team": "长沙TES.A"
+      },
+      {
+        "key": "F0F65882793C8CB1D58C085BCD522A77-KPL2026S2-10028",
+        "name": "蓝桉",
+        "team": "长沙TES.A"
+      }
+    ],
+    "b25": [
+      {
+        "key": "466473A27DE854EF44C723D7D8CE7A74-KPL2026S2-10007",
+        "name": "紫渊",
+        "team": "南通Hero久竞"
+      },
+      {
+        "key": "65DBF3AEB90248F962B59DDD4BE04D34-KPL2026S2-10007",
+        "name": "玖熙",
+        "team": "南通Hero久竞"
+      },
+      {
+        "key": "DED63B703172A040EE93D55A4185EAC1-KPL2026S2-10007",
+        "name": "白清",
+        "team": "南通Hero久竞"
+      },
+      {
+        "key": "DFAB64C09C455F679AADDD25CEE0F455-KPL2026S2-10007",
+        "name": "落尘",
+        "team": "南通Hero久竞"
       }
     ]
   }

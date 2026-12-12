@@ -81,6 +81,9 @@ def build(kpl2k, boards):
         season_row = seasons.get(season, {})
         names = clubs.get(team, {}).get("names_by_season", {})
         historical, name_source = config["historicalTeamNames"].get(f"{season}/{team}", ("", ""))
+        tournament = config.get("tournamentTeamNames", {}).get(season, {})
+        if not historical and team in tournament.get("teams", {}):
+            historical, name_source = tournament["teams"][team], tournament["source"]
         if not historical and season == roster["seasonId"] and team in roster_teams:
             historical, name_source = roster_teams[team], roster["sourceUrl"]
         if not historical:
@@ -182,6 +185,7 @@ def build(kpl2k, boards):
         return (bool(row["asset"]), row["key"] in batch_by_key, bool(row["historicalTeam"]),
                 bool(row["photoLocal"]), row["candidate"] == "yes", bool(row["candidateChampionEvent"]),
                 row["seasonId"] == roster_season and row["teamId"] == row["registeredTeamId"],
+                f"{row['seasonId']}/{row['teamId']}" in config.get("uniformEvidence", {}),
                 bool(row["seasonPhotoSource"] and row["seasonPhotoSource"] == row["photoSource"]),
                 season.get("start_time", "") or season.get("startTime", "") or row["seasonId"],
                 int(row["games"] or 0), row["key"])
@@ -208,6 +212,8 @@ def build(kpl2k, boards):
             status = "needs_art_review"
         elif target["key"] in batch_by_key:
             status = "in_batch"
+        elif f"{target['seasonId']}/{target['teamId']}" in config.get("uniformEvidence", {}):
+            status = "ready_for_board"
         else:
             status = "needs_uniform_evidence"
         queue.append({"playerId": pid, "player": name, "category": category, "status": status,
@@ -215,7 +221,8 @@ def build(kpl2k, boards):
                       "seasonId": target.get("seasonId", ""), "teamId": target.get("teamId", ""),
                       "historicalTeam": target.get("historicalTeam", ""), "photoSource": target.get("photoSource", ""),
                       "seasonPhotoSource": target.get("seasonPhotoSource", ""),
-                      "batch": batch_by_key.get(target.get("key"), ""), "reviewNotes": batched_holds.get(target.get("key"), "")})
+                      "batch": batch_by_key.get(target.get("key"), ""), "reviewNotes": batched_holds.get(target.get("key"), ""),
+                      "uniformEvidence": config.get("uniformEvidence", {}).get(f"{target.get('seasonId')}/{target.get('teamId')}", "")})
 
     write_csv("candidates.csv", launch)
     write_csv("versions.csv", [versions[key] for key in sorted(versions)])

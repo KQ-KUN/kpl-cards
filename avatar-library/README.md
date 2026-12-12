@@ -9,7 +9,7 @@
 - [首发候选](candidates.csv)及[冠军与 FMVP 名单](champions.csv)用于排产。冠军首发和 FMVP 分别查看 `rosterEvidence` 与 `fmvpSource`。
 - [生产统计](inventory.json)包含 KPL2K 数据版本、输入文件校验值、覆盖人数、各阶段计数及已排批次。登记名单口径为 KPL2K 保存的 2026 年度总决赛快照。
 
-`has_sprite` 表示库里可查到该选手至少一个赛季的头像，具体版本和 `review` 才表示能否定稿。`in_batch` 为正在制作，`needs_art_review` 涉及可具体复核的外形问题，其他待补项以清单说明为准。照片缓存用于辨认身份，赛季队服根据 [当期资料](../tools/v10-avatar-batches.json)校对。原照片和编号参考板存放于本地忽略目录 `local-portraits/`。
+`has_sprite` 表示库里可查到该选手至少一个赛季的头像，具体版本和 `review` 才表示能否定稿。`ready_for_board` 已匹配照片和当季队服来源，`in_batch` 为正在制作，`needs_art_review` 涉及可具体复核的外形问题。照片缓存用于辨认身份，赛季队服根据 [当期资料](../tools/v10-avatar-batches.json)校对。原照片和编号参考板存放于本地忽略目录 `local-portraits/`。
 
 ## 批次制作
 
