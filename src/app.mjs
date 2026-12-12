@@ -11,8 +11,9 @@ const dialog = document.querySelector('dialog');
 const announcer = document.querySelector('#announce');
 const toast = document.querySelector('#toast');
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const paths = ['open', 'album', 'market', 'history'];
-const getPage = () => paths.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'open';
+const paths = ['open', 'album', 'market'];
+const getPage = () => location.hash === '#history' ? 'album' : paths.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'open';
+const showcaseId = () => location.hash.match(/^#card\/([a-z0-9-]+)$/)?.[1];
 const json = async file => {
   const response = await fetch(new URL('../data/' + file + '.json', import.meta.url));
   if (!response.ok) throw new Error('卡册资料读取失败');
@@ -51,31 +52,50 @@ function start(catalog) {
   let storageProblem = false;
   try { save = repository.read(); } catch { storageProblem = true; }
   let stats = tally(save, catalog);
-  let page = getPage();
+  let page = catalog.cards.has(showcaseId()) ? 'album' : getPage();
   let phase = 'idle';
+  let launchKind = 'packet';
+  let preparedCount = 1;
+  let freshPack = false;
   let busy = false;
   let externalChange = false;
   let receipt = null;
   let index = 0;
   let toastTimer;
   let detailReturn = null;
+  let showcaseScroll = 0;
   let historyLimit = 12;
   let marketSection = '上架';
   let marketTimer;
   let market;
-  let albumSection = '卡牌';
+  let albumSection = location.hash === '#history' ? '抽卡记录' : '卡牌';
   let album = { owned: 'all', rarity: 'all', team: 'all' };
   let drag = null;
   let tearFrame = 0;
   let tearProgress = 0;
   let suppressPacketClick = false;
-  let touchFlip = null;
+  let packTurned = false;
+  let packAngle = 0;
   const stock = id => id === 'base' ? Infinity : market.stock.get(id) ?? 0;
   const selected = () => catalog.packs.get(stock(save.pack) > 0 ? save.pack : 'base');
   const openingPack = () => receipt ? catalog.packs.get(receipt.batch.pack) : selected();
   const level = () => levelFor(stats.xp, catalog.rules);
   const reduced = () => save.settings.motion === 'reduced' || (save.settings.motion === 'system' && systemMotion.matches);
   const sound = key => playCue(key, save.settings.sound);
+
+  function setPackAngle(angle) {
+    packAngle = angle;
+    packTurned = Math.abs(Math.round(angle / 180)) % 2 === 1;
+    const stage = main.querySelector('.is-idle');
+    stage?.style.setProperty('--pack-turn', `${angle}deg`);
+    stage?.classList.toggle('pack-turned', packTurned);
+    main.querySelector('.rotate-pack')?.setAttribute('aria-pressed', String(packTurned));
+  }
+
+  function atSeal(packet, y) {
+    const box = packet.getBoundingClientRect();
+    return !packTurned && y < box.top + Math.min(56, box.height * .2);
+  }
 
   function reload(next) {
     save = next;
@@ -113,64 +133,56 @@ function start(catalog) {
     </div>`;
   }
 
-  function heroTitle() {
-    return `<div class="hero-head"><div><h1>赛场卡册</h1><p>V0.2 测试版 · KPL 选手赛季卡</p></div>${lvBadge()}</div>`;
-  }
-
   function home() {
     const pack = openingPack();
     const theme = packTheme(catalog, pack);
-    const common = `style="--stage:${esc(theme.theme)};--stage-ink:${esc(theme.color)}"`;
+    const common = `style="--stage:${esc(theme.theme)};--stage-ink:${esc(theme.color)};--pack-turn:${packAngle}deg"`;
     if (phase === 'summary') return resultsPage(pack, common);
-    const back = '<span aria-hidden="true">✦</span><b>赛场卡册</b><small>KPL SEASON SERIES</small>';
-    if (phase === 'tearing' || phase === 'idle') {
-      const tearing = phase === 'tearing';
-      const openingRare = tearing && receipt.results.some(({ card }) => ['SSR', 'UR'].includes(card.rarity));
-      return `${heroTitle()}
-        <section class="opening-layout" aria-label="${esc(pack.name)}">
-          <div class="stage ${tearing ? 'is-tearing' : ''} ${openingRare ? 'opening-rare' : ''}" ${common}>
-            ${tearing ? `<div class="emerging-deck${receipt.results.length > 1 ? ' stacked' : ''}" aria-hidden="true"><div class="emerging-card card-back">${back}</div></div>` : ''}
-            <div class="stage-pack">${packArt(catalog, pack, { interactive: !tearing && !storageProblem })}
-              ${tearing ? '<span class="rip-trace" aria-hidden="true"></span><span class="foil-flecks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''}
-            </div>
-            <p class="stage-hint">${tearing ? '正在开包' : '向右划开封口'}</p>
+    if (phase === 'idle') {
+      const batchReady = preparedCount === 10 && pack.id === 'base';
+      return `<section class="opening-layout pack-home" aria-label="${esc(pack.name)}">
+          <h1 class="sr-only">赛场卡册</h1>
+          <div class="stage is-idle${freshPack ? ' is-fresh' : ''}${packTurned ? ' pack-turned' : ''}" ${common}>
+            <div class="pack-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>
+            <div class="stage-pack">${packArt(catalog, pack, { interactive: !storageProblem, amount: batchReady ? 10 : 1 })}</div>
+            <p class="stage-hint">向右划开封口 · 拖动包身旋转</p>
           </div>
-          <div class="opening-panel ${tearing ? 'during-tear' : ''}">
+          <div class="opening-panel">
             <div class="opening-actions">
               ${storageProblem ? '<p role="alert" class="error">原存档无法读取。可从设置导入备份。</p>' : ''}
-              <button type="button" class="primary" data-action="tear" ${tearing || storageProblem ? 'disabled' : ''}>开一包</button>
-              ${pack.id === 'base' ? `<button type="button" class="secondary" data-action="ten" ${tearing || storageProblem ? 'disabled' : ''}>开十包</button>` :
-                stock(pack.id) >= 2 ? `<button type="button" class="secondary" data-action="both" ${tearing || storageProblem ? 'disabled' : ''}>开两包</button>` : ''}
+              ${batchReady ? `<button type="button" class="primary" data-action="ten" ${storageProblem ? 'disabled' : ''}>撕开十包</button>
+                <button type="button" class="secondary" data-action="single" ${storageProblem ? 'disabled' : ''}>开一包</button>` : `
+                <button type="button" class="primary" data-action="single" ${storageProblem ? 'disabled' : ''}>开一包</button>
+                ${pack.id === 'base' ? `<button type="button" class="secondary" data-action="ten" ${storageProblem ? 'disabled' : ''}>开十包</button>` :
+                  stock(pack.id) >= 2 ? `<button type="button" class="secondary" data-action="both" ${storageProblem ? 'disabled' : ''}>开两包</button>` : ''}`}
             </div>
-            <div class="pack-links"><a href="#market">更换卡包</a><button type="button" class="text-button" data-action="odds">抽卡概率</button>${!tearing && pack.id !== 'base' ? `<span>余 ${stock(pack.id)} 包</span>` : ''}</div>
+            <div class="pack-links"><button type="button" class="text-button rotate-pack" data-action="rotate-pack" aria-pressed="${packTurned}">旋转卡包</button><button type="button" class="text-button" data-action="odds">抽卡概率</button>${pack.id !== 'base' ? `<span>余 ${stock(pack.id)} 包</span>` : ''}</div>
           </div>
         </section>`;
     }
     const result = receipt.results[index];
-    const revealed = phase === 'revealed' || phase === 'revealing';
-    const frozen = phase === 'revealing' ? ' disabled' : '';
+    const launching = phase === 'launching';
     const multiple = receipt.results.length > 1;
-    const rare = ['SSR', 'UR'].includes(result.card.rarity) && revealed;
+    const rare = ['SSR', 'UR'].includes(result.card.rarity);
     const status = result.copies === 1 ? '新卡' : `已收录 ×${result.copies}`;
-    const front = cardTile(result.card, catalog, status);
-    const card = phase === 'revealing'
-      ? `<div class="turn-back card-back" inert>${back}</div><div class="turn-front" inert>${front}</div>`
-      : revealed ? front : `<button class="card-back" type="button" data-action="flip" aria-label="翻开第 ${index + 1} 张卡">${back}</button>`;
-    return `${heroTitle()}
-      <section class="opening-layout">
-        <div class="stage reveal-stage ${phase === 'revealing' ? 'is-revealing' : ''} ${rare ? 'rare-reveal' : ''}" ${common}>
-          <div class="reveal-card">${card}</div>
-          ${revealed ? '' : '<p class="stage-hint">点击卡片翻面</p>'}
+    return `<section class="opening-layout" aria-label="开包结果">
+        <div class="stage reveal-stage${launching ? ' is-launching' : ''}" data-reveal-tier="${esc(result.card.rarity)}"${launching ? ` data-launch="${launchKind}" aria-busy="true"` : ''} ${common}>
+          ${launching ? `<div class="stage-pack" aria-hidden="true">${packArt(catalog, pack, { amount: index === 0 ? receipt.results.length : 1 })}
+            ${launchKind === 'packet' ? '<span class="rip-trace"></span><span class="foil-flecks"><i></i><i></i><i></i><i></i><i></i></span>' : ''}
+          </div>` : ''}
+          ${rare && launching ? '<div class="rarity-effect" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' : ''}
+          <div class="launch-window"><div class="reveal-card"><div class="card-turn">
+            <div class="turn-back card-back" aria-hidden="true"><span>✦</span><b>赛场卡册</b><small>KPL SEASON SERIES</small></div>
+            <div class="turn-front"${launching ? ' inert' : ''}>${cardTile(result.card, catalog, status)}</div>
+          </div></div></div>
         </div>
-        <div class="opening-panel">
+        <div class="opening-panel"${launching ? ' inert' : ''}>
           ${multiple ? `<p class="pack-progress">${index + 1} / ${receipt.results.length}</p>` : ''}
           <div class="opening-actions">
-            ${!revealed ? '<button type="button" class="primary" data-action="flip">翻开卡片 <span aria-hidden="true">↗</span></button>' :
-              multiple ? `<button type="button" class="primary" data-action="next"${frozen}>${index + 1 < receipt.results.length ? '下一张' : '查看本次结果'} <span aria-hidden="true">→</span></button>` :
-                `<button type="button" class="primary" data-action="tear"${frozen}>${selected().id === pack.id ? '再开一包' : '开基础包'} <span aria-hidden="true">↗</span></button><a class="secondary button-link" href="#album">查看图鉴</a>`}
-            ${multiple ? `<button type="button" class="secondary" data-action="skip"${frozen}>全部翻开</button>` : ''}
+            ${multiple ? `<button type="button" class="primary" data-action="next">${index + 1 < receipt.results.length ? '下一张' : '查看本次结果'} <span aria-hidden="true">→</span></button>` :
+                '<button type="button" class="primary" data-action="prepare-one">再开一包 <span aria-hidden="true">↗</span></button>'}
+            ${multiple ? '<button type="button" class="secondary" data-action="skip">全部揭晓</button>' : ''}
           </div>
-          <button type="button" class="text-button" data-action="reset"${frozen}>返回卡包</button>
         </div>
       </section>`;
   }
@@ -181,8 +193,7 @@ function start(catalog) {
     return `${heading(pack.id === 'base' ? '十连结果' : '本次开包', `<span>${esc(pack.name)} · ${newCount} 张新卡</span>`)}
       <div class="result-controls" ${common}>
         <p>${counts.flatMap((count, i) => count ? [`<span>${catalog.rules.tiers[i]} ×${count}</span>`] : []).join('')}</p>
-        <div><button type="button" class="secondary" data-action="reset">返回卡包</button>
-        ${pack.id === 'base' ? '<button type="button" class="primary" data-action="ten">再开十包</button>' : '<a href="#market" class="primary">查看市场</a>'}</div>
+        <div><button type="button" class="primary" data-action="${pack.id === 'base' ? 'prepare-ten' : 'prepare-one'}">${pack.id === 'base' ? '再开十包' : '再开一包'}</button></div>
       </div>
       <div class="cards-grid result-spread">${order.map(({ card, index }) => cardTile(card, catalog, receipt.results[index].copies === 1 ? '新卡' : '重复')).join('')}</div>`;
   }
@@ -192,10 +203,11 @@ function start(catalog) {
   }
 
   function albumPage() {
-    const pages = ['卡牌', '冠军阵容', '选手生涯', '成就'];
-    const tabs = `<div class="filters collection-tabs" aria-label="图鉴分类">${pages.map(section =>
-      `<button type="button" class="secondary" data-action="album-section" data-id="${section}" aria-pressed="${section === albumSection}">${section}</button>`).join('')}</div>`;
-    const title = heading('收藏图鉴', `<span>${stats.counts.size} / ${catalog.cards.size} 已收录 · ${stats.duplicates} 张重复</span>`);
+    const pages = ['卡牌', '冠军阵容', '选手生涯', '成就', '抽卡记录'];
+    const tabs = `<div class="collection-tabs" aria-label="图鉴分类">${pages.map(section =>
+      `<button type="button" data-action="album-section" data-id="${section}" aria-pressed="${section === albumSection}">${section === '抽卡记录' ? '记录' : section}</button>`).join('')}</div>`;
+    const title = `<div class="section-head archive-head"><h1>收藏图鉴</h1><div class="archive-progress"><span><b>${stats.counts.size} / ${catalog.cards.size}</b> 已收录</span><progress aria-label="卡牌收录进度" max="${catalog.cards.size}" value="${stats.counts.size}"></progress></div></div>`;
+    if (albumSection === '抽卡记录') return `${title}${tabs}${historyPage()}`;
     if (albumSection !== '卡牌') return `${title}${tabs}${collectionPage()}`;
     const output = [...catalog.cards.values()].filter(card => (album.rarity === 'all' || card.rarity === album.rarity)
       && (album.team === 'all' || card.team === album.team) && (album.owned === 'all' || stats.counts.has(card.id)));
@@ -215,8 +227,7 @@ function start(catalog) {
     if (albumSection === '冠军阵容') return `<div class="collection-list">${roster.map(event => `<section class="collection-group">
       <h2>${esc(event.name)} <small>${esc(event.team)}</small></h2>
       <p>${event.owned} / ${event.available} 已收录 · 本期开放 ${event.available} / 5 位</p>
-      <ul>${event.players.map(player => `<li>${player.card ? owned(player.card, player.name) : `<span class="collection-entry"><b>${esc(player.name)}</b><span>待发行</span></span>`}</li>`).join('')}</ul>
-      <a href="${esc(event.source)}" target="_blank" rel="noopener noreferrer">总决赛战报 ↗</a></section>`).join('')}</div>`;
+      <ul>${event.players.map(player => `<li>${player.card ? owned(player.card, player.name) : `<span class="collection-entry"><b>${esc(player.name)}</b><span>待发行</span></span>`}</li>`).join('')}</ul></section>`).join('')}</div>`;
     if (albumSection === '选手生涯') return `<div class="collection-list">${careers.map(career => `<section class="collection-group">
       <h2>${esc(career.name)}</h2><p>${career.owned} / ${career.cards.length} 已收录</p>
       <ul>${career.cards.map(card => `<li>${owned(card.id, `${card.season} · ${themeFor(catalog, card).name}`)}</li>`).join('')}</ul></section>`).join('')}</div>`;
@@ -226,26 +237,43 @@ function start(catalog) {
 
   function marketPage() {
     const all = [...catalog.packs.values()];
-    const sections = ['基础', '特辑', '战队', '分路'];
-    const shelves = marketSection === '全部' ? sections : [marketSection];
-    const forShelf = section => all.filter(pack => section === '上架' ? (pack.id === 'base' || market.offered.has(pack.id)) : pack.section === section);
+    const sections = ['上架', '全部', '特辑', '战队', '分路'];
+    const hasBase = marketSection === '上架' || marketSection === '全部';
+    const themes = all.filter(pack => pack.id !== 'base' && (
+      marketSection === '全部' || (marketSection === '上架' ? market.offered.has(pack.id) : pack.section === marketSection)
+    ));
     const count = catalog.rules.market.claims;
-    return `${heading('卡包市场', `<span>本轮可领取 ${market.remaining} / ${count}</span>`)}
-      <div class="market-refresh"><span>${market.frozen ? '设备时间早于上次领取时段' : `北京时间 ${refreshTime.format(market.next)} 换班`}</span><button type="button" class="text-button" data-action="market-rules">领取规则</button></div>
-      <div class="filters market-filters" aria-label="卡包分类">${['上架', '全部', ...sections].map(section =>
-        `<button type="button" class="secondary" data-action="market-filter" data-id="${section}" aria-pressed="${section === marketSection}">${section}</button>`).join('')}</div>
-      ${shelves.map(section => `<section class="shelf">
-        <h2>${section === '上架' ? '本轮卡包' : section}</h2><div class="packs-grid">${forShelf(section).map(pack => `
-          <article class="market-pack">
-            <div class="mini-stage" style="--mini:${esc(packTheme(catalog, pack).theme)}">${packArt(catalog, pack, { mini: true })}</div>
-            <div class="market-caption"><h3>${esc(pack.name)}</h3><p>${pack.eligible.length} 款赛季卡${pack.id === 'base' ? ' · 不限量' : stock(pack.id) ? ` · 已领 ${stock(pack.id)} 包` : ''}</p></div>
-            <div class="market-actions">
-              ${stock(pack.id) > 0 ? `<button type="button" class="secondary" data-action="choose" data-id="${esc(pack.id)}" ${storageProblem ? 'disabled' : ''}>去开包</button>` : ''}
-              ${pack.id === 'base' ? '' : pack.closed ? `<span class="pack-unavailable">${esc(pack.closed)}</span>` : market.offered.has(pack.id) ?
-                `<button type="button" class="secondary" data-action="claim" data-id="${esc(pack.id)}" ${!market.remaining || storageProblem ? 'disabled' : ''}>${market.remaining ? '领取一包' : '本轮已领完'}</button>` : '<span class="pack-unavailable">等候轮换</span>'}
-              ${!pack.closed ? `<button type="button" class="text-button" data-action="odds" data-id="${esc(pack.id)}" aria-label="${esc(pack.name)}掉率">掉率</button>` : ''}
-            </div>
-          </article>`).join('')}</div></section>`).join('')}`;
+    return `<div class="section-head market-head">
+      <h1>卡包市场</h1><button type="button" class="market-quota" data-action="market-rules" aria-label="领取规则，本轮可领取 ${market.remaining} / ${count}"><span>可领 <b>${market.remaining}/${count}</b></span><i aria-hidden="true">i</i></button>
+      </div>
+      <div class="market-filters" aria-label="卡包分类">${sections.map(section =>
+        `<button type="button" data-action="market-filter" data-id="${section}" aria-pressed="${section === marketSection}">${section}</button>`).join('')}</div>
+      ${hasBase ? marketPack(catalog.packs.get('base'), true) : ''}
+      <section class="shelf">
+        <div class="shelf-heading"><h2>${hasBase ? '主题卡包' : marketSection}</h2><span>${market.frozen ? '校准设备时间后可领' : `${refreshTime.format(market.next)} 轮换`}</span></div>
+        <div class="packs-grid">${themes.map(pack => marketPack(pack)).join('')}</div>
+      </section>`;
+  }
+
+  function marketPack(pack, base = false) {
+    const theme = packTheme(catalog, pack);
+    const quantity = stock(pack.id);
+    const offered = market.offered.has(pack.id);
+    const claimable = offered && market.remaining > 0 && !pack.closed;
+    const available = base || quantity > 0;
+    const name = esc(pack.name);
+    const id = esc(pack.id);
+    const disabled = storageProblem ? ' disabled' : '';
+    const status = base ? '不限量' : quantity ? `已领 ${quantity} 包` : pack.closed || (offered ? claimable ? '本轮上架' : '本轮领完' : '等候轮换');
+    const claim = `<button type="button" data-action="claim" data-id="${id}"${disabled}${available ? ' aria-label="领取一包"' : ''}>${available ? '<span aria-hidden="true">+</span>' : '领取一包'}</button>`;
+    return `<article class="market-pack${base ? ' base-shelf' : ''}" data-market-state="${available ? 'owned' : claimable ? 'available' : 'unavailable'}" style="--mini:${esc(theme.theme)};--shelf-ink:${esc(theme.color)}">
+      <div class="mini-stage">${packArt(catalog, pack, { mini: true })}</div>
+      <div class="market-caption"><h3>${name}</h3><span>${esc(status)}</span></div>
+      <div class="market-actions">
+        ${available ? `<button type="button" data-action="choose" data-id="${id}"${disabled}>去开包 <span aria-hidden="true">›</span></button>` : ''}
+        ${claimable && !base ? claim : ''}
+      </div>
+    </article>`;
   }
 
   function historyPage() {
@@ -257,7 +285,7 @@ function start(catalog) {
         return `<button type="button" class="record-chip" data-action="detail" data-id="${esc(id)}"><b>${esc(card.name)}</b><span>${card.rarity}</span></button>`;
       }).join('')}</div>
     </li>`).join('');
-    return `${heading('抽卡记录', `<span>共 ${stats.total} 张 · ${save.ledger.length} 次开包</span>`)}
+    return `<p class="record-total">${stats.total} 张 · ${stats.duplicates} 张重复 · ${save.ledger.length} 次开包</p>
       ${rows.length ? `<ol class="history-list">${batches}</ol>` : '<p class="empty">还没有抽卡记录。<a href="#open">开第一包</a></p>'}
       ${save.ledger.length > historyLimit ? '<button type="button" class="secondary" data-action="more">加载更早记录</button>' : ''}`;
   }
@@ -267,7 +295,6 @@ function start(catalog) {
     tearFrame = 0;
     tearProgress = 0;
     drag = null;
-    touchFlip = null;
     market = marketStatus(save, catalog);
     clearTimeout(marketTimer);
     marketTimer = setTimeout(() => {
@@ -275,11 +302,13 @@ function start(catalog) {
       render();
     }, Math.max(250, Math.min(2_147_000_000, market.next - Date.now() + 100)));
     document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full';
+    document.body.dataset.page = page;
+    document.querySelector('#player-level').innerHTML = lvBadge();
     for (const link of document.querySelectorAll('[data-route]')) {
       if (link.dataset.route === page) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    main.innerHTML = { open: home, album: albumPage, market: marketPage, history: historyPage }[page]();
+    main.innerHTML = { open: home, album: albumPage, market: marketPage }[page]();
   }
 
   function scheduleRefresh() {
@@ -288,14 +317,46 @@ function start(catalog) {
 
   function present(markup, opener) {
     detailReturn = opener;
+    dialog.className = '';
     dialog.innerHTML = `<button class="close" type="button" data-action="close" aria-label="关闭" autofocus>×</button>${markup}`;
     dialog.showModal();
+  }
+
+  function showCard(card, opener) {
+    if (opener) {
+      history.pushState({ cardsShowcase: true }, '', '#card/' + card.id);
+    }
+    detailReturn = opener;
+    showcaseScroll = window.scrollY;
+    dialog.className = 'showcase';
+    dialog.innerHTML = detailMarkup(card, catalog, stats.counts.get(card.id));
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+
+  function closeCard() {
+    if (history.state?.cardsShowcase) history.back();
+    else {
+      history.replaceState(null, '', '#' + page);
+      dialog.close();
+    }
+  }
+
+  function captureMode(active) {
+    dialog.classList.toggle('capture-mode', active);
+    const exit = dialog.querySelector('.capture-exit');
+    exit.hidden = !active;
+    if (active) {
+      dialog.scrollTop = 0;
+      dialog.querySelector('.showcase-export').open = false;
+      exit.focus({ preventScroll: true });
+    } else dialog.querySelector('[data-action=capture]').focus({ preventScroll: true });
   }
 
   function overlays(action, opener) {
     if (action === 'detail') {
       const card = catalog.cards.get(opener.dataset.id);
-      present(detailMarkup(card, catalog, stats.counts.get(card.id)), opener);
+      showCard(card, opener);
     } else if (action === 'odds') {
       const pack = catalog.packs.get(opener.dataset.id) ?? selected();
       const odds = probabilities(catalog, pack, level());
@@ -320,15 +381,20 @@ function start(catalog) {
         <input id="import-file" type="file" accept=".json,application/json" aria-label="选择存档文件" hidden>
         <p id="import-feedback" class="feedback" role="status"></p>
         <button type="button" id="replace" class="primary" hidden>覆盖当前存档</button>
+        <details class="about-game"><summary>关于游戏</summary><p class="feedback">KPL 非官方粉丝游戏</p></details>
       </div>`, opener);
     }
   }
 
-  async function waitAnimation(selector) {
+  async function waitAnimation(selector, fallbackMs = 0) {
     if (reduced()) return;
     const element = main.querySelector(selector);
-    const animations = element?.getAnimations?.() ?? [];
-    await Promise.allSettled(animations.map(animation => animation.finished));
+    if (!element) return;
+    // Force style resolution after replacing the DOM, including on repeat opens.
+    element.getBoundingClientRect();
+    const animations = element.getAnimations?.() ?? [];
+    if (animations.length) await Promise.allSettled(animations.map(animation => animation.finished));
+    else if (fallbackMs) await new Promise(resolve => setTimeout(resolve, fallbackMs));
   }
 
   function paintTear(packet, progress) {
@@ -337,6 +403,7 @@ function start(catalog) {
     const seal = packet.querySelector('.packet-seal');
     const mouth = packet.querySelector('.packet-mouth');
     if (progress === 0) {
+      if (!drag) packet.closest('.stage')?.classList.remove('is-gripped');
       seal.style.removeProperty('clip-path');
       seal.style.removeProperty('transform');
       mouth.style.removeProperty('clip-path');
@@ -365,18 +432,27 @@ function start(catalog) {
     tearFrame = requestAnimationFrame(settle);
   }
 
-  function startOpening(from) {
-    const stage = main.querySelector('.is-tearing');
-    if (!stage || reduced()) return;
+  function startOpening(stage, from) {
     const first = tearPose(from);
     const last = tearPose(1);
-    stage.style.setProperty('--tear-from', from);
     stage.style.setProperty('--tear-angle', first.angle);
     stage.style.setProperty('--seal-pose', first.lift);
     stage.style.setProperty('--seal-start', first.seal);
     stage.style.setProperty('--seal-end', last.seal);
     stage.style.setProperty('--mouth-start', first.mouth);
     stage.style.setProperty('--mouth-end', last.mouth);
+    const mouth = stage.querySelector('.packet-mouth').getBoundingClientRect();
+    const bounds = stage.getBoundingClientRect();
+    const card = stage.querySelector('.reveal-card');
+    const openingX = mouth.left + mouth.width / 2 - bounds.left;
+    const openingY = mouth.top + mouth.height * .52 - bounds.top;
+    const scale = Math.max(.37, Math.min(.53, (openingY - 2) / card.offsetHeight));
+    stage.style.setProperty('--mouth-x', `${openingX}px`);
+    stage.style.setProperty('--mouth-y', `${openingY}px`);
+    card.style.setProperty('--launch-x', `${openingX - card.offsetLeft}px`);
+    card.style.setProperty('--launch-y', `${openingY - card.offsetTop}px`);
+    card.style.setProperty('--extract-scale', scale);
+    stage.classList.add('play-launch');
   }
 
   function prepareCard(card) {
@@ -388,15 +464,21 @@ function start(catalog) {
     }
   }
 
-  async function open(count) {
-    if (busy || storageProblem || !['idle', 'revealed', 'summary'].includes(phase)) return;
+  async function open(count, keyboard = false) {
+    if (busy || storageProblem || phase !== 'idle') return;
     const from = tearProgress;
     cancelAnimationFrame(tearFrame);
     busy = true;
     const packId = selected().id;
     const beforeLevel = level();
-    sound('tear');
     try {
+      if (packTurned) {
+        setPackAngle(packAngle - 180);
+        await waitAnimation('.is-idle .packet');
+      }
+      packTurned = false;
+      packAngle = 0;
+      sound('tear');
       let completed;
       const next = await repository.update(fresh => {
         completed = draw(fresh, catalog, { packId, count });
@@ -405,39 +487,61 @@ function start(catalog) {
       reload(next);
       receipt = completed;
       index = 0;
-      prepareCard(receipt.results[0].card);
-      phase = 'tearing';
-      render();
-      startOpening(from);
-      await waitAnimation('.is-tearing .emerging-deck');
-      phase = 'sealed-card';
-      if (externalChange) synchronize();
-      render();
-      focus('.card-back');
-      announcer.textContent = `已开启 ${count} 包。${level() > beforeLevel ? '升至 ' + level() + ' 级。' : ''}`;
+      await launchCard('packet', keyboard, from, count, beforeLevel);
     } catch (error) {
       const packet = main.querySelector('button.packet.under-tension');
       if (packet) relaxTear(packet);
+      else main.querySelector('.is-gripped')?.classList.remove('is-gripped');
       if (externalChange) { synchronize(); render(); }
       say(error.message || '写入存档失败，请重试');
     } finally { busy = false; }
   }
 
-  async function flip() {
-    if (busy || phase !== 'sealed-card') return;
-    busy = true;
+  async function launchCard(kind, keyboard, from = 1, opened = 0, beforeLevel = level()) {
     const { card, copies } = receipt.results[index];
+    prepareCard(card);
     if (receipt.results[index + 1]) prepareCard(receipt.results[index + 1].card);
-    sound(['SSR', 'UR'].includes(card.rarity) ? 'rare' : 'flip');
-    phase = 'revealing';
+    const cue = card.rarity === 'UR' ? 'ultra' : card.rarity === 'SSR' ? 'rare' : 'flip';
+    launchKind = kind;
+    phase = reduced() || page !== 'open' ? 'revealed' : 'launching';
     render();
-    await waitAnimation('.is-revealing .reveal-card');
+    const stage = main.querySelector('.is-launching');
+    if (stage) {
+      startOpening(stage, from);
+      const cueTimer = setTimeout(() => { if (stage.isConnected) sound(cue); }, 390);
+      await waitAnimation('.play-launch .reveal-card');
+      clearTimeout(cueTimer);
+    } else if (page === 'open') sound(cue);
     phase = 'revealed';
-    busy = false;
-    if (externalChange) synchronize();
-    render();
-    focus('.reveal-card .card-tile');
-    announcer.textContent = `${card.name}，${card.rarity}，${copies === 1 ? '新卡' : '已收录 ' + copies + ' 张'}`;
+    if (externalChange) { synchronize(); render(); }
+    else if (page === 'open') {
+      // The front that lands is the same element that left the wrapper.
+      const current = main.querySelector('.is-launching');
+      current?.classList.remove('is-launching', 'play-launch');
+      current?.removeAttribute('aria-busy');
+      current?.removeAttribute('data-launch');
+      current?.querySelector('.stage-pack')?.remove();
+      current?.querySelector('.rarity-effect')?.remove();
+      current?.querySelector('.turn-front')?.removeAttribute('inert');
+      main.querySelector('.opening-panel')?.removeAttribute('inert');
+    }
+    if (keyboard && page === 'open') focus('.reveal-card .card-tile');
+    const gained = opened ? `已开启 ${opened} 包。${level() > beforeLevel ? '升至 ' + level() + ' 级。' : ''}` : '';
+    announcer.textContent = `${gained}${card.name}，${card.rarity}，${copies === 1 ? '新卡' : '已收录 ' + copies + ' 张'}`;
+  }
+
+  async function nextCard(keyboard) {
+    if (busy || phase !== 'revealed') return;
+    if (index + 1 === receipt.results.length) {
+      phase = 'summary';
+      render();
+      if (keyboard) focus('.result-controls button');
+      return;
+    }
+    busy = true;
+    index++;
+    try { await launchCard('opened', keyboard); }
+    finally { busy = false; }
   }
 
   async function choosePack(id) {
@@ -473,24 +577,43 @@ function start(catalog) {
     } finally { busy = false; }
   }
 
-  function reset() { receipt = null; phase = 'idle'; index = 0; }
+  function reset() {
+    receipt = null;
+    phase = 'idle';
+    index = 0;
+    packTurned = false;
+    packAngle = 0;
+    preparedCount = 1;
+    freshPack = false;
+  }
 
-  function act(action, control) {
+  function prepareNext(count, keyboard) {
+    if (busy) return;
+    reset();
+    preparedCount = count;
+    freshPack = true;
+    render();
+    if (keyboard) focus('.packet');
+  }
+
+  function act(action, control, keyboard) {
     if (['settings', 'odds', 'detail', 'market-rules'].includes(action)) { if (!busy) overlays(action, control); return; }
     switch (action) {
-      case 'close': dialog.close(); break;
-      case 'tear': void open(1); break;
-      case 'ten': void open(10); break;
-      case 'both': void open(2); break;
-      case 'flip': void flip(); break;
-      case 'next':
-        if (busy) break;
-        sound('next');
-        if (index + 1 === receipt.results.length) { phase = 'summary'; render(); focus('.result-controls button'); }
-        else { index++; phase = 'sealed-card'; render(); focus('.card-back'); }
+      case 'close': if (dialog.matches('.showcase')) closeCard(); else dialog.close(); break;
+      case 'capture': captureMode(!dialog.matches('.capture-mode')); break;
+      case 'rotate-pack': {
+        if (busy || phase !== 'idle') break;
+        setPackAngle(packAngle + (packTurned ? -180 : 180));
         break;
+      }
+      case 'tear': void open(selected().id === 'base' ? preparedCount : 1, keyboard); break;
+      case 'single': void open(1, keyboard); break;
+      case 'prepare-one': prepareNext(1, keyboard); break;
+      case 'prepare-ten': prepareNext(10, keyboard); break;
+      case 'ten': void open(10, keyboard); break;
+      case 'both': void open(2, keyboard); break;
+      case 'next': void nextCard(keyboard); break;
       case 'skip': if (!busy) { sound('flip'); phase = 'summary'; render(); focus('.result-controls button'); } break;
-      case 'reset': if (!busy) { reset(); render(); focus('.packet'); } break;
       case 'choose': void choosePack(control.dataset.id); break;
       case 'claim': void claim(control.dataset.id); break;
       case 'market-filter': marketSection = control.dataset.id; render(); focus('[aria-pressed="true"]'); break;
@@ -503,9 +626,11 @@ function start(catalog) {
       case 'share': {
         const card = catalog.cards.get(control.dataset.id);
         const status = dialog.querySelector('#share-status');
+        const format = control.dataset.format;
         control.disabled = true;
-        makeShare(card, catalog).then(blob => {
-          downloadBlob(blob, `kpl-card-${String(card.serial).padStart(3, '0')}.png`);
+        makeShare(card, catalog, format).then(blob => {
+          downloadBlob(blob, `kpl-card-${String(card.serial).padStart(3, '0')}${format === 'poster' ? '-poster' : ''}.png`);
+          control.closest('details').open = false;
           status.textContent = '分享图已生成';
         }).catch(() => { status.textContent = '分享图生成失败，请重试'; }).finally(() => { control.disabled = false; });
         break;
@@ -514,12 +639,23 @@ function start(catalog) {
   }
 
   document.addEventListener('click', event => {
-    const control = event.target.closest('[data-action]');
-    if (control?.matches('.packet') && event.detail && suppressPacketClick) {
+    if (event.target.closest('.skip')) {
+      event.preventDefault();
+      main.focus();
+      return;
+    }
+    if (suppressPacketClick && event.detail && event.target.closest('.packet, .reveal-card')) {
       suppressPacketClick = false;
       return;
     }
-    if (control) act(control.dataset.action, control);
+    const control = event.target.closest('[data-action]');
+    if (control?.matches('.packet') && event.detail) {
+      if (!atSeal(control, event.clientY)) {
+        if (!busy) setPackAngle(packAngle + (packTurned ? -180 : 180));
+        return;
+      }
+    }
+    if (control) act(control.dataset.action, control, event.detail === 0);
   });
   document.addEventListener('change', async event => {
     const changed = event.target;
@@ -570,61 +706,136 @@ function start(catalog) {
     }
   });
   main.addEventListener('pointerdown', event => {
-    const back = event.target.closest('button.card-back');
-    if (back && event.pointerType === 'touch' && event.isPrimary) {
-      touchFlip = { id: event.pointerId, x: event.clientX, y: event.clientY, button: back };
-      return;
-    }
+    suppressPacketClick = false;
     const packet = event.target.closest('button.packet');
     if (!packet || event.button !== 0 || !event.isPrimary || busy || drag) return;
-    suppressPacketClick = false;
     cancelAnimationFrame(tearFrame);
     tearFrame = 0;
-    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, base: tearProgress, travel: packet.offsetWidth * .60, packet };
+    const mode = atSeal(packet, event.clientY) ? 'tear' : 'rotate';
+    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, base: tearProgress, travel: packet.offsetWidth * .60, packet, mode };
     packet.setPointerCapture(event.pointerId);
   });
   main.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId) return;
+    if (drag?.id !== event.pointerId) {
+      if (event.pointerType !== 'mouse' || reduced()) return;
+      const packet = event.target.closest('.is-idle .packet');
+      if (packet) {
+        const rect = packet.closest('.stage-pack').getBoundingClientRect();
+        packet.style.setProperty('--tilt-y', `${Math.max(-1, Math.min(1, (event.clientX - rect.left) / rect.width * 2 - 1)) * 14}deg`);
+        packet.style.setProperty('--tilt-x', `${Math.max(-1, Math.min(1, 1 - (event.clientY - rect.top) / rect.height * 2)) * 10}deg`);
+      }
+      return;
+    }
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
-    if (Math.abs(dy) > 24 && Math.abs(dy) > dx) {
-      relaxTear(drag.packet);
-      suppressPacketClick = true;
+    if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) {
+      const grip = drag;
       drag = null;
+      if (grip.mode === 'rotate') settleRotation(grip.packet, 0);
+      else relaxTear(grip.packet);
+      suppressPacketClick = true;
       return;
     }
     if (reduced()) return;
-    const { packet, base, travel } = drag;
+    const { packet, base, travel, mode } = drag;
+    if (mode === 'rotate') {
+      if (Math.abs(dx) < 5) return;
+      const stage = packet.closest('.stage');
+      stage.classList.add('is-rotating');
+      const offset = Math.max(-195, Math.min(195, dx / travel * 160));
+      packet.style.setProperty('--pack-drag', `${offset}deg`);
+      return;
+    }
+    if (dx < 5 && !base && !tearProgress) return;
+    packet.closest('.stage').classList.add('is-gripped');
     cancelAnimationFrame(tearFrame);
     tearFrame = requestAnimationFrame(() => { tearFrame = 0; paintTear(packet, clampProgress(base + dx / travel)); });
   });
   main.addEventListener('pointerup', event => {
-    if (touchFlip?.id === event.pointerId) {
-      const { x, y, button } = touchFlip;
-      touchFlip = null;
-      if (button.contains(event.target) && Math.hypot(event.clientX - x, event.clientY - y) < 12) void flip();
-      return;
-    }
     if (drag?.id !== event.pointerId) return;
-    const { packet, startX, startY } = drag;
+    const { packet, startX, startY, mode } = drag;
     drag = null;
     const dx = event.clientX - startX;
     const dy = event.clientY - startY;
     suppressPacketClick = Math.hypot(dx, dy) > 10;
-    if (dx > 44 && Math.abs(dy) < 48) {
-      void open(1);
+    if (mode === 'rotate') {
+      settleRotation(packet, Math.abs(dx) >= 44 && Math.abs(dy) < 48 ? Math.sign(dx) * 180 : 0);
+    } else if (dx > 44 && Math.abs(dy) < 48) {
+      void open(selected().id === 'base' ? preparedCount : 1);
     } else {
       relaxTear(packet);
     }
   });
-  function cancelGrip(event) {
-    if (touchFlip?.id === event.pointerId) touchFlip = null;
-    if (drag?.id === event.pointerId) { relaxTear(drag.packet); drag = null; }
+  function settleRotation(packet, offset) {
+    const stage = packet.closest('.stage');
+    stage?.classList.remove('is-rotating');
+    packet.style.removeProperty('--pack-drag');
+    setPackAngle(packAngle + offset);
   }
+  function cancelGrip(event) {
+    if (drag?.id === event.pointerId) {
+      const { packet, mode } = drag;
+      drag = null;
+      if (mode === 'rotate') settleRotation(packet, 0);
+      else relaxTear(packet);
+    }
+  }
+  main.addEventListener('pointerout', event => {
+    const packet = event.target.closest('.is-idle .packet');
+    if (packet && !packet.contains(event.relatedTarget)) {
+      packet.style.removeProperty('--tilt-x');
+      packet.style.removeProperty('--tilt-y');
+    }
+  });
+  function tiltCard(event) {
+    const card = event.target.closest('.showcase-face');
+    if (!card || reduced() || dialog.matches('.capture-mode')) return;
+    const rect = card.parentElement.getBoundingClientRect();
+    const x = clampProgress((event.clientX - rect.left) / rect.width);
+    const y = clampProgress((event.clientY - rect.top) / rect.height);
+    card.style.setProperty('--card-y', `${(x - .5) * 20}deg`);
+    card.style.setProperty('--card-x', `${(.5 - y) * 16}deg`);
+    card.style.setProperty('--foil-x', `${x * 100}%`);
+    card.style.setProperty('--foil-y', `${y * 100}%`);
+    card.style.setProperty('--foil-angle', `${111 + x * 61 - y * 18}deg`);
+  }
+  function releaseCard(event) {
+    const card = event.target.closest('.showcase-face');
+    if (card && !card.contains(event.relatedTarget)) {
+      card.style.removeProperty('--card-x');
+      card.style.removeProperty('--card-y');
+      card.style.removeProperty('--foil-x');
+      card.style.removeProperty('--foil-y');
+      card.style.removeProperty('--foil-angle');
+    }
+  }
+  dialog.addEventListener('pointerdown', tiltCard);
+  dialog.addEventListener('pointermove', tiltCard);
+  dialog.addEventListener('pointerout', releaseCard);
+  dialog.addEventListener('pointercancel', releaseCard);
+  dialog.addEventListener('pointerup', event => { if (event.pointerType !== 'mouse') releaseCard(event); });
   main.addEventListener('pointercancel', cancelGrip);
   main.addEventListener('lostpointercapture', cancelGrip);
-  dialog.addEventListener('close', () => { if (detailReturn?.isConnected) detailReturn.focus(); });
+  dialog.addEventListener('cancel', event => {
+    if (!dialog.matches('.showcase')) return;
+    event.preventDefault();
+    if (dialog.matches('.capture-mode')) captureMode(false);
+    else closeCard();
+  });
+  dialog.addEventListener('close', () => {
+    if (detailReturn?.isConnected) detailReturn.focus({ preventScroll: true });
+    if (dialog.matches('.showcase')) window.scrollTo(0, showcaseScroll);
+    dialog.className = '';
+  });
   window.addEventListener('hashchange', () => {
+    const card = catalog.cards.get(showcaseId());
+    if (card) { showCard(card); return; }
+    if (dialog.matches('.showcase') && dialog.open) {
+      dialog.close();
+      if (page === getPage()) return;
+    }
+    if (location.hash === '#history') albumSection = '抽卡记录';
+    toast.hidden = true;
     page = getPage();
     render();
     main.focus();
@@ -632,10 +843,11 @@ function start(catalog) {
   });
   window.addEventListener('storage', event => {
     if (event.key !== STORE) return;
-    if (busy) { externalChange = true; return; }
+    if (busy || dialog.matches('.showcase[open]')) { externalChange = true; return; }
     synchronize();
     render();
   });
   systemMotion.addEventListener('change', () => { document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full'; });
   render();
+  if (catalog.cards.has(showcaseId())) showCard(catalog.cards.get(showcaseId()));
 }
