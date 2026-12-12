@@ -36,14 +36,28 @@ const exportCard = async (page, label) => {
   return download(page, () => namedButton(page, label).click());
 };
 
-async function measureOpeningHandoff(deck) {
-  return deck.evaluate(el => {
-    const animation = el.getAnimations()[0];
-    const { duration } = animation.effect.getTiming();
-    animation.currentTime = duration - 1;
-    const { x, y, width, height } = el.getBoundingClientRect();
-    return { x, y, width, height };
-  });
+const landedCard = page => page.locator('.reveal-stage:not(.is-launching) .turn-front .card-tile');
+
+async function sampleLaunch(stage, progress) {
+  return stage.evaluate((element, fraction) => {
+    for (const animation of element.getAnimations({ subtree: true })) {
+      animation.currentTime = animation.effect.getTiming().duration * fraction;
+    }
+    const traveler = element.querySelector('.reveal-card');
+    const turn = traveler.querySelector('.card-turn');
+    const rotation = new DOMMatrixReadOnly(getComputedStyle(turn).transform);
+    const bounds = element.getBoundingClientRect();
+    return {
+      geometry: traveler.getBoundingClientRect().toJSON(),
+      mouth: [bounds.x + parseFloat(element.style.getPropertyValue('--mouth-x')), bounds.y + parseFloat(element.style.getPropertyValue('--mouth-y'))],
+      card: traveler.querySelector('.card-tile').dataset.id,
+      facing: rotation.m11,
+      rotation: rotation.m13,
+      visible: getComputedStyle(traveler).visibility === 'visible',
+      clipping: getComputedStyle(element.querySelector('.launch-window')).clipPath,
+      light: Number(getComputedStyle(element.querySelector('.rarity-effect')).opacity),
+    };
+  }, progress);
 }
 
 function assertSameCard(before, after) {
@@ -85,7 +99,7 @@ try {
   // Observe the moving seal mid-animation using the browser's animation timeline.
   await desktop.evaluate(() => {
     window.tearCapture = new MutationObserver(() => {
-      const seal = document.querySelector('.is-tearing .packet-seal');
+      const seal = document.querySelector('.play-launch .packet-seal');
       if (!seal) return;
       window.tearCapture.disconnect();
       for (const animation of seal.closest('.stage').getAnimations({ subtree: true })) {
@@ -93,9 +107,11 @@ try {
         animation.currentTime = 0;
       }
     });
-    window.tearCapture.observe(document.querySelector('main'), { childList: true });
+    window.tearCapture.observe(document.querySelector('main'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   });
   const packet = desktop.locator('button.packet');
+  assert.equal(await desktop.locator('.reveal-card').count(), 0);
+  assert.equal(await state(desktop), null);
   const packetBounds = await packet.boundingBox();
   await desktop.mouse.move(packetBounds.x + 80, packetBounds.y + 30);
   await desktop.mouse.down();
@@ -125,62 +141,45 @@ try {
     return [style.clipPath, style.transform];
   });
   await desktop.mouse.up();
-  await desktop.locator('.is-tearing .packet-seal').waitFor();
-  assert.deepEqual(await desktop.locator('.is-tearing .packet-seal').evaluate(seal => {
+  const launch = desktop.locator('.play-launch');
+  await launch.waitFor();
+  const originalCard = await launch.locator('.card-tile').elementHandle();
+  assert.deepEqual(await launch.locator('.packet-seal').evaluate(seal => {
     const style = getComputedStyle(seal);
     return [style.clipPath, style.transform];
   }), releasedPose, 'the committed tear must begin from the displayed grip');
-  assert.equal((await state(desktop)).ledger.length, 1);
-  assert.ok(await desktop.locator('.is-tearing .rip-trace').count());
-  await desktop.locator('.is-tearing').evaluate(node => node.getAnimations({ subtree: true }).forEach(animation => {
-    animation.currentTime = animation.effect.getTiming().duration * .57;
-  }));
-  const deckProgress = await desktop.locator('.is-tearing .emerging-deck').evaluate(deck => ({
-    opacity: Number(getComputedStyle(deck).opacity),
-    duration: deck.getAnimations()[0].effect.getTiming().duration,
-  }));
-  assert.ok(deckProgress.opacity > .75 && deckProgress.duration >= 870 && deckProgress.duration <= 980);
-  await screenshot(desktop, '02-desktop-tear');
-  assert.ok(await desktop.locator('.is-tearing .emerging-card').isVisible());
-  const landed = await measureOpeningHandoff(desktop.locator('.emerging-deck'));
-  await desktop.locator('.is-tearing').evaluate(node => node.getAnimations({ subtree: true }).forEach(animation => animation.play()));
-  await desktop.locator('button.card-back').waitFor();
-  const standing = await desktop.locator('button.card-back').boundingBox();
-  assertSameCard(landed, standing);
-  await screenshot(desktop, '03-desktop-card-back');
-  await desktop.evaluate(() => {
-    const observer = new MutationObserver(() => {
-      const card = document.querySelector('.is-revealing .reveal-card');
-      if (!card) return;
-      observer.disconnect();
-      const animation = card.getAnimations()[0];
-      animation.pause();
-      animation.currentTime = 0;
-    });
-    observer.observe(document.querySelector('main'), { childList: true });
-  });
-  await desktop.locator('button.card-back').press('Enter');
-  const turning = desktop.locator('.is-revealing .reveal-card');
-  const flip = await turning.evaluate(card => {
-    const animation = card.getAnimations()[0];
-    const duration = animation.effect.getTiming().duration;
-    const angles = [.06, .18, .38, .60, .82, .98].map(fraction => {
-      animation.currentTime = fraction * duration;
-      const matrix = new DOMMatrixReadOnly(getComputedStyle(card).transform);
-      return Math.atan2(-matrix.m13, matrix.m11) * 180 / Math.PI;
-    });
-    animation.currentTime = duration * .64;
-    return { duration, angles };
-  });
-  assert.equal(flip.duration, 710);
-  assert.ok(flip.angles.every((angle, index) => angle < 0 && (!index || angle < flip.angles[index - 1])));
-  await screenshot(desktop, '13-desktop-mid-flip');
-  await turning.evaluate(card => card.getAnimations()[0].play());
-  await desktop.locator('.reveal-card > button.card-tile').waitFor();
-  assert.ok(await desktop.locator('.reveal-card > button.card-tile').evaluate(button => button === document.activeElement));
-  assertSameCard(standing, await desktop.locator('.reveal-card > button.card-tile').boundingBox());
-  assert.equal(await desktop.locator('.rare-reveal .card-face').getAttribute('data-tier'), 'UR');
+  const initialDraw = await state(desktop);
+  assert.equal(initialDraw.ledger.length, 1);
+  assert.equal(await launch.locator('.turn-front[inert]').count(), 1);
+  const beforeLaunch = await sampleLaunch(launch, .15);
+  const start = await sampleLaunch(launch, .171);
+  const rising = await sampleLaunch(launch, .315);
+  const turning = await sampleLaunch(launch, .445);
+  const facing = await sampleLaunch(launch, .64);
+  assert.equal(start.card, initialDraw.ledger[0].cards[0]);
+  assert.ok(!beforeLaunch.visible);
+  assert.ok(start.visible && start.facing > .99);
+  assert.ok(Math.abs(start.geometry.y - start.mouth[1]) <= 1);
+  assert.ok(Math.abs(start.geometry.x + start.geometry.width / 2 - start.mouth[0]) <= 1);
+  assert.ok(rising.geometry.y < start.geometry.y - 60 && rising.facing > 0);
+  assert.ok(Math.abs(turning.rotation) > .6 && facing.facing < -.8);
+  assert.ok(facing.geometry.width > start.geometry.width && facing.light > .3);
+  assert.notEqual(start.clipping, facing.clipping);
+  assert.ok([start, rising, turning, facing].every(frame => frame.card === start.card));
+  await sampleLaunch(launch, .31);
+  await screenshot(desktop, '02-desktop-card-from-seal');
+  await sampleLaunch(launch, .445);
+  await screenshot(desktop, '13-desktop-flight-turn');
+  const nearLanding = await sampleLaunch(launch, .998);
+  await launch.evaluate(stage => stage.getAnimations({ subtree: true }).forEach(animation => animation.play()));
+  await landedCard(desktop).waitFor();
+  assert.ok(await originalCard.evaluate(el => el.isConnected));
+  assertSameCard(nearLanding.geometry, await desktop.locator('.reveal-card').boundingBox());
+  assert.equal(await desktop.locator('.reveal-card .card-face').getAttribute('data-tier'), 'UR');
   assert.equal(await desktop.locator('.reveal-card .card-status').textContent(), '新卡');
+  assert.equal(await desktop.locator('button.card-back, [data-action=flip]').count(), 0);
+  assert.deepEqual(await state(desktop), initialDraw);
+  await screenshot(desktop, '03-desktop-auto-landing');
   await desktop.locator('.reveal-card button').click();
   assert.ok(await desktop.getByRole('dialog').isVisible());
   await desktop.keyboard.press('Escape');
@@ -256,7 +255,7 @@ try {
   }
   assert.equal(shownPortraits.size, 20);
   assert.equal(shownScenes.size, Object.keys(art.scenes).length);
-  checks.push('拖动松手回位、连续撕口、出卡接续、单方向翻面、键盘操作、20 张本地头像与战队主题、横幅场馆与 28% 人物比例、20 张 768×1024 PNG 和两张 1080×1920 海报实际下载');
+  checks.push('短拖回位、接续撕封、真实卡从开口飞出并在空中 3D 翻面、同一节点落位、单次记账、20 张本地头像与战队主题、横幅场馆与 28% 人物比例、20 张 768×1024 PNG 和两张 1080×1920 海报实际下载');
 
   await namedButton(desktop, '冠军阵容').click();
   assert.equal(await desktop.locator('.collection-group').count(), 9);
@@ -294,8 +293,8 @@ try {
   assert.deepEqual(await desktop.getByRole('dialog').locator('dd').allTextContents(), ['0%', '0%', '90%', '9%', '1%']);
   await desktop.keyboard.press('Escape');
   await namedButton(desktop, '开两包').click();
-  await desktop.locator('button.card-back').waitFor();
-  await namedButton(desktop, '全部翻开').click();
+  await landedCard(desktop).waitFor();
+  await namedButton(desktop, '全部揭晓').click();
   await desktop.getByRole('heading', { name: '本次开包' }).waitFor();
   assert.equal(await desktop.locator('.cards-grid .card-tile').count(), 2);
   const qualified = new Set(cards.filter(card => card.tags.includes('fmvp')).map(card => card.id));
@@ -306,11 +305,11 @@ try {
   await namedButton(desktop, '上架').click();
   await desktop.locator('.base-shelf [data-action=choose]').click();
   await namedButton(desktop, '开十包').click();
-  await desktop.locator('button.card-back').waitFor();
-  await desktop.locator('button.card-back').click();
+  await landedCard(desktop).waitFor();
   await namedButton(desktop, '下一张').click();
-  assert.ok(await desktop.locator('button.card-back').isVisible());
-  await namedButton(desktop, '全部翻开').click();
+  await desktop.locator('.play-launch[data-launch=opened]').waitFor();
+  await landedCard(desktop).waitFor();
+  await namedButton(desktop, '全部揭晓').click();
   await desktop.getByRole('heading', { name: '十连结果' }).waitFor();
   assert.equal(await desktop.locator('.cards-grid .card-tile').count(), 10);
   const initial = await state(desktop);
@@ -358,7 +357,7 @@ try {
   await sibling.goto(url, { waitUntil: 'networkidle' });
   const one = page => namedButton(page, '开一包').click();
   await Promise.all([one(desktop), one(sibling)]);
-  await Promise.all([desktop.locator('button.card-back').waitFor(), sibling.locator('button.card-back').waitFor()]);
+  await Promise.all([landedCard(desktop).waitFor(), landedCard(sibling).waitFor()]);
   const combined = await state(sibling);
   assert.equal(combined.ledger.length, 5);
   assert.equal(combined.ledger.flatMap(batch => batch.cards).length, 15);
@@ -385,20 +384,13 @@ try {
   await claimContext.close();
   checks.push('两个标签页争抢最后一个主题配额，最多记录两次领取');
 
-  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const phone = await phoneContext.newPage();
   monitor(phone);
   await phone.goto(url, { waitUntil: 'networkidle' });
   await fit(phone);
   await screenshot(phone, '08-mobile-home');
   const touch = await phone.context().newCDPSession(phone);
-  async function touchTap(locator) {
-    await locator.scrollIntoViewIfNeeded();
-    const box = await locator.boundingBox();
-    const tapPoint = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [tapPoint] });
-    await new Promise(resolve => setTimeout(resolve, 45));
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  }
   async function touchSwipe(fraction, deltas, onDrag) {
     const phonePack = await phone.locator('button.packet').boundingBox();
     const point = { x: Math.round(phonePack.x + phonePack.width / 2), y: Math.round(phonePack.y + phonePack.height * fraction) };
@@ -420,30 +412,31 @@ try {
   assert.equal(await state(phone), null);
   await phone.waitForFunction(() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.is-idle .packet')).transform).m11 > .98);
   await touchSwipe(.11, [15, 35, 55, 72]);
-  const phoneDeck = await measureOpeningHandoff(phone.locator('.emerging-deck'));
-  await phone.locator('button.card-back').waitFor();
-  assertSameCard(phoneDeck, await phone.locator('button.card-back').boundingBox());
-  await touchTap(phone.locator('button.card-back'));
-  await phone.locator('.reveal-card > button.card-tile').waitFor();
+  await phone.locator('.play-launch[data-launch=packet]').waitFor();
+  await landedCard(phone).waitFor();
+  assert.equal(await landedCard(phone).getAttribute('data-id'), (await state(phone)).ledger[0].cards[0]);
   await screenshot(phone, '09-mobile-reveal');
-  await touchTap(nav(phone, '图鉴'));
-  await phone.getByRole('heading', { name: '收藏图鉴' }).waitFor();
-  await fit(phone);
-  await screenshot(phone, '12-mobile-album');
-  await touchTap(phone.locator('.cards-grid .card-tile').first());
-  await phone.getByRole('dialog').waitFor();
-  await screenshot(phone, '10-mobile-detail');
-  assert.equal(await phone.locator('.bottom-nav').isVisible(), false);
-  await touchTap(phone.locator('[data-action=capture]').first());
-  assert.equal(await phone.locator('.showcase-tools').isVisible(), false);
-  assert.ok(await phone.locator('.showcase-brand').isVisible());
-  await screenshot(phone, '14-mobile-clean-card');
-  await touchTap(phone.locator('.capture-exit'));
-  await touchTap(phone.locator('.showcase [data-action=close]'));
-  await phone.getByRole('dialog').waitFor({ state: 'hidden' });
-  await touchTap(nav(phone, '市场'));
-  await phone.getByRole('heading', { name: '卡包市场' }).waitFor();
-  await screenshot(phone, '11-mobile-market');
+  const galleryPhone = await phoneContext.newPage();
+  monitor(galleryPhone);
+  await galleryPhone.goto(url + '#album', { waitUntil: 'networkidle' });
+  await galleryPhone.getByRole('heading', { name: '收藏图鉴' }).waitFor();
+  await fit(galleryPhone);
+  await screenshot(galleryPhone, '12-mobile-album');
+  await galleryPhone.locator('.cards-grid .card-tile').first().tap();
+  await galleryPhone.getByRole('dialog').waitFor();
+  await screenshot(galleryPhone, '10-mobile-detail');
+  assert.equal(await galleryPhone.locator('.bottom-nav').isVisible(), false);
+  await galleryPhone.locator('.showcase-tools [data-action=capture]').tap();
+  assert.equal(await galleryPhone.locator('.showcase-tools').isVisible(), false);
+  assert.ok(await galleryPhone.locator('.showcase-brand').isVisible());
+  await screenshot(galleryPhone, '14-mobile-clean-card');
+  await galleryPhone.locator('.capture-exit').tap();
+  await galleryPhone.locator('.showcase [data-action=close]').tap();
+  await galleryPhone.getByRole('dialog').waitFor({ state: 'hidden' });
+  await nav(galleryPhone, '市场').tap();
+  await galleryPhone.getByRole('heading', { name: '卡包市场' }).waitFor();
+  await screenshot(galleryPhone, '11-mobile-market');
+  await galleryPhone.close();
   await phone.setViewportSize({ width: 430, height: 932 });
   assert.equal((await phone.goto(url + '?visual=1#card/fly-kpl2023s1-10001')).status(), 200);
   const fullCard = phone.locator('.showcase-face');
@@ -466,17 +459,15 @@ try {
   assert.match(phone.url(), /#album$/);
   checks.push('390/430px 触屏拖包身观察正反面不抽卡，划封口才拆包；支持卡牌深链接、触屏偏光、纯净截图与恢复控件');
   await phone.emulateMedia({ reducedMotion: 'reduce' });
-  await nav(phone, '开包').tap();
-  // A direct navigation clears the prior reveal for a fresh reduced-motion draw.
-  await phone.reload({ waitUntil: 'networkidle' });
+  await phone.goto(url + '?motion=reduce#open', { waitUntil: 'networkidle' });
   await namedButton(phone, '开一包').tap();
-  await phone.locator('button.card-back').tap();
-  const tappedFace = phone.locator('.reveal-card > .card-tile');
+  const tappedFace = landedCard(phone);
   await tappedFace.waitFor();
   assert.equal(await phone.getByRole('dialog').count(), 0);
+  assert.equal(await phone.locator('.is-launching, button.card-back, [data-action=flip]').count(), 0);
   await tappedFace.tap();
   await phone.getByRole('dialog').waitFor();
-  checks.push('减少动画模式下，第一次触屏点按只翻面，第二次点按才进入卡牌展示');
+  checks.push('减少动画模式下自动展示正面，点击正面进入卡牌展示');
 
   // Priming a pack must consume neither randomness nor stock until the player tears it.
   const repeatPage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
@@ -495,9 +486,7 @@ try {
   await rotate.click();
   assert.equal(await rotate.getAttribute('aria-pressed'), 'false');
   await namedButton(repeatPage, '开一包').click();
-  await repeatPage.locator('button.card-back').waitFor();
-  await repeatPage.locator('button.card-back').click();
-  await repeatPage.locator('.reveal-card > button.card-tile').waitFor();
+  await landedCard(repeatPage).waitFor();
   const afterFirst = await state(repeatPage);
   const rngCalls = await repeatPage.evaluateHandle(() => {
     const log = { count: 0 };
@@ -510,17 +499,15 @@ try {
   await repeatPage.waitForTimeout(1050);
   assert.deepEqual(await state(repeatPage), afterFirst);
   assert.equal(await rngCalls.evaluate(log => log.count), 0);
-  assert.equal(await repeatPage.locator('.is-tearing, .reveal-card').count(), 0);
+  assert.equal(await repeatPage.locator('.play-launch, .reveal-card').count(), 0);
   await repeatPage.locator('button.packet').press('Enter');
-  await repeatPage.locator('.is-tearing .packet-seal').waitFor();
-  await repeatPage.locator('button.card-back').waitFor();
+  await repeatPage.locator('.play-launch .packet-seal').waitFor();
+  await landedCard(repeatPage).waitFor();
   assert.equal((await state(repeatPage)).ledger.length, 2);
-  await repeatPage.locator('button.card-back').click();
   await namedButton(repeatPage, '再开一包').click();
   await namedButton(repeatPage, '开十包').click();
-  await repeatPage.locator('button.card-back').waitFor();
-  await repeatPage.locator('button.card-back').click();
-  const firstCard = repeatPage.locator('.reveal-card > button.card-tile');
+  await landedCard(repeatPage).waitFor();
+  const firstCard = landedCard(repeatPage);
   await firstCard.waitFor();
   const firstId = await firstCard.getAttribute('data-id');
   const beforeDetails = await state(repeatPage);
@@ -530,9 +517,18 @@ try {
   assert.equal(await firstCard.getAttribute('data-id'), firstId);
   assert.equal(await repeatPage.locator('.pack-progress').textContent(), '1 / 10');
   assert.deepEqual(await state(repeatPage), beforeDetails);
-  await namedButton(repeatPage, '下一张').click();
-  await repeatPage.locator('button.card-back').waitFor();
-  await namedButton(repeatPage, '全部翻开').click();
+  for (const [index, card] of beforeDetails.ledger[2].cards.entries()) {
+    if (index === 0) continue;
+    await namedButton(repeatPage, '下一张').click();
+    const flight = repeatPage.locator('.play-launch[data-launch=opened]');
+    await flight.waitFor();
+    assert.equal(await flight.locator('.turn-front .card-tile').getAttribute('data-id'), card);
+    assert.equal(await flight.locator('.card-turn').evaluate(el => el.getAnimations()[0]?.animationName), 'turn-in-flight');
+    await landedCard(repeatPage).waitFor();
+    assert.equal(await landedCard(repeatPage).getAttribute('data-id'), card);
+    assert.deepEqual(await state(repeatPage), beforeDetails);
+  }
+  await namedButton(repeatPage, '查看本次结果').click();
   const results = await repeatPage.locator('.result-spread .card-tile').evaluateAll(nodes => nodes.map(node => node.dataset.id));
   await repeatPage.locator('.result-spread .card-tile').first().click();
   await repeatPage.goBack();
@@ -543,12 +539,14 @@ try {
   await repeatPage.locator('.is-idle .packet-amount').waitFor();
   assert.deepEqual(await state(repeatPage), afterTen);
   await repeatPage.locator('button.packet').press('Enter');
-  await repeatPage.locator('.is-tearing .emerging-deck.stacked').waitFor();
-  await repeatPage.locator('button.card-back').waitFor();
+  await repeatPage.locator('.play-launch[data-launch=packet]').waitFor();
+  await landedCard(repeatPage).waitFor();
+  await namedButton(repeatPage, '全部揭晓').click();
+  assert.equal(await repeatPage.locator('.result-spread .card-tile').count(), 10);
   assert.deepEqual((await state(repeatPage)).ledger.map(batch => batch.cards.length), [1, 1, 10, 10]);
   assert.equal(await repeatPage.getByText('返回卡包', { exact: true }).count(), 0);
   await repeatPage.close();
-  checks.push('再次准备一包和十包均回到悬浮，等待期间不生成抽卡结果、不消耗随机数或记账，手动撕封后才抽卡');
+  checks.push('续抽等待期间不生成结果，十连逐张自动飞出翻面并可全部揭晓，播放动画时账本保持原样');
 
   const adaptive = await browser.newPage({ reducedMotion: 'reduce' });
   monitor(adaptive);
@@ -606,7 +604,7 @@ try {
   checks.push('翻牌进度、十连结果、存档、图鉴筛选和滚动位置在全屏卡牌展示返回后保留');
   await nav(adaptive, '开包').click();
   await namedButton(adaptive, '开一包').click();
-  await adaptive.locator('button.card-back').waitFor();
+  await landedCard(adaptive).waitFor();
   assert.equal(await adaptive.locator('.stage').evaluate(stage => stage.getAnimations({ subtree: true }).length), 0);
   await namedButton(adaptive, '设置与存档').click();
   await adaptive.getByText('关于游戏', { exact: true }).click();
@@ -615,12 +613,11 @@ try {
   await adaptive.getByLabel('开包动画').selectOption('full');
   await adaptive.waitForFunction(() => document.documentElement.dataset.motion === 'full');
   await adaptive.keyboard.press('Escape');
-  await adaptive.locator('button.card-back').click();
   await namedButton(adaptive, '再开一包').click();
   await namedButton(adaptive, '开一包').click();
-  await adaptive.locator('.is-tearing').waitFor();
-  assert.ok(await adaptive.locator('.emerging-deck').evaluate(deck => deck.getAnimations().length > 0));
-  await adaptive.locator('button.card-back').waitFor();
+  await adaptive.locator('.play-launch').waitFor();
+  assert.ok(await adaptive.locator('.play-launch .reveal-card').evaluate(card => card.getAnimations().length > 0));
+  await landedCard(adaptive).waitFor();
   assert.equal((await state(adaptive)).settings.motion, 'full');
   checks.push('320/390/430/768/1440px 主页面无横向溢出，底部导航不挡开包操作，长文字和滚动详情可关闭，系统减少动画和手动完整动画均生效');
 
