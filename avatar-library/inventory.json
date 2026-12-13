@@ -20,7 +20,7 @@
   "versions": 3480,
   "registeredPlayers": 84,
   "registeredPlayersWithSprite": 81,
-  "indexedSprites": 151,
+  "indexedSprites": 187,
   "cachedPhotos": 732,
   "approvedSprites": 20,
   "candidateReviews": {
@@ -29,13 +29,14 @@
     "approved_existing": 20
   },
   "playerProduction": {
-    "needs_uniform_evidence": 514,
+    "needs_uniform_evidence": 503,
     "needs_season_team": 32,
-    "has_sprite": 158,
-    "in_batch": 22,
-    "needs_photo_source": 3,
-    "needs_local_photo": 14,
-    "needs_identity_review": 7
+    "has_sprite": 191,
+    "in_batch": 3,
+    "needs_art_review": 1,
+    "needs_local_photo": 11,
+    "needs_identity_review": 7,
+    "ready_for_board": 2
   },
   "batches": {
     "b01": [
@@ -1057,6 +1058,143 @@
         "key": "BBAE3DDECDF178F25F69E79771223842-KPL2026S2-10031",
         "name": "潇寒",
         "team": "杭州LGD.NBW"
+      }
+    ],
+    "b39": [
+      {
+        "key": "81AEA3A32BA205D61F400FA612808490-KPL2017CJS-10001",
+        "name": "Fly",
+        "team": "QGhappy"
+      },
+      {
+        "key": "E5D1C89DE8A875B1187141E8BF55764B-KPL2017CJS-10001",
+        "name": "Alan",
+        "team": "QGhappy"
+      },
+      {
+        "key": "A25A35A18EE5DC93117789871D929E83-KPL2017CJS-10001",
+        "name": "Cat",
+        "team": "QGhappy"
+      },
+      {
+        "key": "B8982198AC67B048D317C07DE73F4962-KPL2017CJS-10001",
+        "name": "Hurt",
+        "team": "QGhappy"
+      }
+    ],
+    "b40": [
+      {
+        "key": "B856AF18D07A0ABDCA896D7CFFAE20AB-L20190001-10017",
+        "name": "1987",
+        "team": "XQ"
+      },
+      {
+        "key": "90CB31CB3488C2247942B6D1EB24891F-L20190001-10017",
+        "name": "晨羽",
+        "team": "XQ"
+      },
+      {
+        "key": "BTL芥蒂-L20190001-10017",
+        "name": "芥蒂",
+        "team": "XQ"
+      },
+      {
+        "key": "0821DA9D795FCD36B7EDA6E78EAAC2B0-L20190001-10017",
+        "name": "橘子",
+        "team": "XQ"
+      }
+    ],
+    "b41": [
+      {
+        "key": "81AEA3A32BA205D61F400FA612808490-KPL2017CJS-10001",
+        "name": "Fly",
+        "team": "QGhappy"
+      },
+      {
+        "key": "56B9C78F1171DD2E052A12EE91007AEE-KPL2026S1-10028",
+        "name": "安七",
+        "team": "长沙TES.A"
+      },
+      {
+        "key": "B18F40BA12DE8B39ABE6A12C09FAD093-KPL2026S1-10028",
+        "name": "星河",
+        "team": "长沙TES.A"
+      },
+      {
+        "key": "36FDE36131992239F4F4C1595BD05648-KPL2026S1-10020",
+        "name": "轻语",
+        "team": "北京JDG"
+      }
+    ],
+    "b42": [
+      {
+        "key": "44EB5DC61930F29B8D15655C279BE54D-KPL2025S2-10101",
+        "name": "重阳",
+        "team": "常山UUG"
+      },
+      {
+        "key": "D80361E26BD97E50099B52CA2BCFDBE8-KPL2025S2-10101",
+        "name": "阿蛋",
+        "team": "常山UUG"
+      },
+      {
+        "key": "C1FDB073350E42A5F52C5B280255FBD2-KPL2025S2-10101",
+        "name": "云黎",
+        "team": "常山UUG"
+      },
+      {
+        "key": "1F9526D263628A1B756F944B624CE7D4-KPL2025S2-10101",
+        "name": "凌霄",
+        "team": "常山UUG"
+      }
+    ],
+    "b43": [
+      {
+        "key": "B856AF18D07A0ABDCA896D7CFFAE20AB-L20190001-10017",
+        "name": "1987",
+        "team": "XQ"
+      },
+      {
+        "key": "90CB31CB3488C2247942B6D1EB24891F-L20190001-10017",
+        "name": "晨羽",
+        "team": "XQ"
+      },
+      {
+        "key": "BTL芥蒂-L20190001-10017",
+        "name": "芥蒂",
+        "team": "XQ"
+      },
+      {
+        "key": "0821DA9D795FCD36B7EDA6E78EAAC2B0-L20190001-10017",
+        "name": "橘子",
+        "team": "XQ"
+      }
+    ],
+    "b44": [
+      {
+        "key": "982ADD8550CB976F7EE69C0EF14BB954-KPL2026S3-10001",
+        "name": "小团",
+        "team": "重庆狼队"
+      },
+      {
+        "key": "195800F5B68E004257EDE56C2F5F1A82-KPL2026S3-10017",
+        "name": "月月",
+        "team": "广州TTG"
+      },
+      {
+        "key": "REGISTERED_EDGM_ZHAOHAOWEI-KPL2026S3-10002",
+        "name": "月秋",
+        "team": "上海EDG.M"
+      },
+      {
+        "key": "0E70D8D0121FD787A52B1A3529A8DBC5-KPL2026S3-10002",
+        "name": "小碎",
+        "team": "上海EDG.M"
+      },
+      {
+        "key": "A9A6C2449683B006DBF49334AE23E939-KPL2026S3-10002",
+        "name": "风箫",
+        "team": "上海EDG.M"
       }
     ]
   }

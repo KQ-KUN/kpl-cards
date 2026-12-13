@@ -1,0 +1,117 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "samples": [
+    {
+      "name": "叶凡",
+      "key": "C30EF66010B3BA2D6811BDDB006D3FF2-KPL2026S2-10008",
+      "team": "深圳DYG",
+      "scene": "arena",
+      "measured": {
+        "width": 36,
+        "height": 36,
+        "effectiveRatio": 0.27748383303938856,
+        "targetRatio": 0.28,
+        "nearest": "pixelated",
+        "underFrame": true,
+        "correctAsset": true
+      },
+      "exports": [
+        {
+          "file": "1-share.png",
+          "width": 768,
+          "height": 1024
+        },
+        {
+          "file": "1-poster.png",
+          "width": 1080,
+          "height": 1920
+        }
+      ]
+    },
+    {
+      "name": "潇寒",
+      "key": "BBAE3DDECDF178F25F69E79771223842-KPL2026S2-10031",
+      "team": "杭州LGD.NBW",
+      "scene": "arena",
+      "measured": {
+        "width": 36,
+        "height": 36,
+        "effectiveRatio": 0.27748383303938856,
+        "targetRatio": 0.28,
+        "nearest": "pixelated",
+        "underFrame": true,
+        "correctAsset": true
+      },
+      "exports": [
+        {
+          "file": "2-share.png",
+          "width": 768,
+          "height": 1024
+        },
+        {
+          "file": "2-poster.png",
+          "width": 1080,
+          "height": 1920
+        }
+      ]
+    },
+    {
+      "name": "佳心",
+      "key": "E4500576482FBFBBD03B9F638B736801-KPL2026S1-10017",
+      "team": "广州TTG",
+      "scene": "guangzhou-ttg-2021",
+      "measured": {
+        "width": 36,
+        "height": 36,
+        "effectiveRatio": 0.27748383303938856,
+        "targetRatio": 0.28,
+        "nearest": "pixelated",
+        "underFrame": true,
+        "correctAsset": true
+      },
+      "exports": [
+        {
+          "file": "3-share.png",
+          "width": 768,
+          "height": 1024
+        },
+        {
+          "file": "3-poster.png",
+          "width": 1080,
+          "height": 1920
+        }
+      ]
+    },
+    {
+      "name": "呆呆",
+      "key": "6E268FD3AAC0826AFAE6BA4D13DB32C9-KPL2026S1-10016",
+      "team": "佛山DRG",
+      "scene": "arena",
+      "measured": {
+        "width": 36,
+        "height": 36,
+        "effectiveRatio": 0.27748383303938856,
+        "targetRatio": 0.28,
+        "nearest": "pixelated",
+        "underFrame": true,
+        "correctAsset": true
+      },
+      "exports": [
+        {
+          "file": "4-share.png",
+          "width": 768,
+          "height": 1024
+        },
+        {
+          "file": "4-poster.png",
+          "width": 1080,
+          "height": 1920
+        }
+      ]
+    }
+  ],
+  "issues": []
+}

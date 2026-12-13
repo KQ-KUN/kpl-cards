@@ -16,9 +16,11 @@ const [index, cards, teams, art] = await Promise.all([
 const output = resolve(process.argv[2] ?? resolve(root, 'local-portraits/v10/browser'));
 await mkdir(output, { recursive: true });
 const sampleByTeam = new Map();
+const batch = process.env.CARDS_AVATAR_BATCH;
 const rank = asset => createHash('sha256').update(`v10-preview/${asset.key}`).digest('hex');
 for (const asset of index.sort((a, b) => b.batch.localeCompare(a.batch) || rank(a).localeCompare(rank(b)))) {
-  if (teams[asset.teamId] && asset.review === 'pending_visual_review' && !sampleByTeam.has(asset.teamId)) {
+  if ((!batch || batch === asset.batch) && teams[asset.teamId] && asset.games &&
+      asset.review === 'pending_visual_review' && !sampleByTeam.has(asset.teamId)) {
     sampleByTeam.set(asset.teamId, asset);
   }
 }
@@ -34,14 +36,11 @@ const server = createServer(async (req, res) => {
     res.end('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/style.css"><title>赛场卡册素材抽检</title><body><main class="showcase-stage capture-mode"></main>');
     return;
   }
-  const allowed = /^(?:style\.css|(?:src|assets|avatar-library\/sprites)\/[A-Za-z0-9_./-]+)$/;
-  const file = url.pathname.slice(1);
-  const type = contentTypes[extname(file)];
-  if (!allowed.test(file) || file.split('/').includes('..') || !type) {
-    res.writeHead(404).end();
-    return;
-  }
   try {
+    const allowed = /^(?:style\.css|(?:src|assets|avatar-library\/sprites)\/[\p{L}\p{N}_ ./-]+)$/u;
+    const file = decodeURIComponent(url.pathname.slice(1));
+    const type = contentTypes[extname(file)];
+    if (!allowed.test(file) || file.split('/').includes('..') || !type) throw new Error('Invalid resource path');
     const payload = await readFile(resolve(root, file));
     res.writeHead(200, { 'Content-Type': type }).end(payload);
   } catch {

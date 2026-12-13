@@ -33,7 +33,7 @@ def write_csv(name, rows):
         writer.writerows(rows)
 
 
-def prepare_board(directory, kpl2k, rows, use_period_photos):
+def prepare_board(directory, kpl2k, rows, use_period_photos, curated_portraits):
     directory.mkdir(parents=True, exist_ok=True)
     references = {}
     for row in rows:
@@ -59,6 +59,12 @@ def prepare_board(directory, kpl2k, rows, use_period_photos):
                     print(f"{key}: period portrait unavailable: {error}")
             if path.is_file():
                 photo, source, reference_type = path.resolve(), period, "official_season_reference"
+        curated = curated_portraits.get(key)
+        if curated and reference_type != "official_season_reference":
+            local_portrait = directory.parent / "portraits" / (key + ".png")
+            if local_portrait.is_file():
+                photo, source = local_portrait.resolve(), curated["source"]
+                reference_type = curated["type"]
         if photo is None:
             print(f"{key}: missing local identity or official photo")
             return
@@ -69,6 +75,7 @@ def prepare_board(directory, kpl2k, rows, use_period_photos):
 
 def build(kpl2k, boards, selected_batches, use_period_photos):
     config = load_json(ROOT / "tools/v10-avatar-batches.json")
+    curated_portraits = config.get("curatedPortraits", {})
     input_hashes = {}
 
     def source(name):
@@ -132,7 +139,7 @@ def build(kpl2k, boards, selected_batches, use_period_photos):
         if not historical and len(when) == 1:
             historical, name_source = next(iter(when)), "KPL2K data/curated/official_player_profiles.json"
         period = sorted(period_photos.get(key, ()))
-        photo = people.get(pid, {}).get("player_icon", "")
+        photo = people.get(pid, {}).get("player_icon", "") or curated_portraits.get(stable, {}).get("source", "")
         available = cached.get(pid, "")
         existing = approved.get(key, "")
         return {
@@ -207,7 +214,7 @@ def build(kpl2k, boards, selected_batches, use_period_photos):
             rows.append(matching[0])
         planned[batch] = [{"key": r["key"], "name": r["player"], "team": r["historicalTeam"]} for r in rows]
         if boards and (not selected_batches or batch in selected_batches):
-            prepare_board(boards / batch, kpl2k, rows, use_period_photos)
+            prepare_board(boards / batch, kpl2k, rows, use_period_photos, curated_portraits)
     if selected_batches - planned.keys():
         raise ValueError(f"Unknown batches: {sorted(selected_batches - planned.keys())}")
 
@@ -251,8 +258,8 @@ def build(kpl2k, boards, selected_batches, use_period_photos):
             status = "needs_identity_review"
         elif not target:
             status = "needs_season_team"
-        elif not cached.get(pid):
-            status = "needs_local_photo" if person.get("player_icon") or target["seasonPhotoSource"] else "needs_photo_source"
+        elif not cached.get(pid) and target["key"] not in curated_portraits:
+            status = "needs_local_photo" if target["photoSource"] or target["seasonPhotoSource"] else "needs_photo_source"
         elif not target["historicalTeam"]:
             status = "needs_season_team"
         elif target["key"] in batched_holds:
