@@ -167,6 +167,8 @@ def stage_v10(directory, sheet_path, batch, permission, skip, revision):
     library = ROOT / "avatar-library"
     config = load_json(ROOT / "tools/v10-avatar-batches.json")
     held = config.get("reviewHolds", {}).get(batch, {})
+    reference_file = directory / "reference.json"
+    references = load_json(reference_file) if reference_file.is_file() else {}
     index_path = library / "sprites.json"
     index = {row["key"]: row for row in load_json(index_path)}
     with (library / "versions.csv").open(encoding="utf-8-sig", newline="") as file:
@@ -206,12 +208,16 @@ def stage_v10(directory, sheet_path, batch, permission, skip, revision):
                 continue
             sprites.append((row, image))
             staged.append((path, content))
+            reference = references.get(key + ".png", {})
             metadata = {"key": key, "playerId": row["playerId"], "name": row["player"], "seasonId": row["seasonId"],
-                              "teamId": row["teamId"], "team": row["historicalTeam"], "photoSource": row["photoSource"],
+                              "teamId": row["teamId"], "team": row["historicalTeam"],
+                              "photoSource": reference.get("url", row["photoSource"]),
+                              "photoReferenceType": reference.get("referenceType", "cached_identity_reference"),
                               "photoLocal": row["photoLocal"], "permission": permission or "local_review",
                               "photoLicense": "not_documented", "batch": batch, "season": row["season"],
                               "lane": row["role"], "games": row["games"], "rarity": row.get("candidateRarity", ""),
-                              "uniformEvidence": config.get("uniformEvidence", {}).get(f"{row['seasonId']}/{row['teamId']}", ""),
+                              "uniformEvidence": config.get("uniformEvidence", {}).get(f"{row['seasonId']}/{row['teamId']}", "") or
+                              (reference.get("url", "") if reference.get("referenceType") == "official_season_reference" else ""),
                               "asset": path.relative_to(ROOT).as_posix(),
                               "sha256": sha256(content).hexdigest(), "box": bounds, "review": "pending_visual_review"}
             sample.append(metadata)

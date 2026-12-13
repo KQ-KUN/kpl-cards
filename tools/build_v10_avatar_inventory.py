@@ -4,9 +4,14 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
+from urllib.parse import urlparse
+from urllib.request import urlopen
+
+from PIL import Image
 
 from normalize_avatar_sheets import ROOT, export_reference_boards, load_json
 
@@ -28,7 +33,41 @@ def write_csv(name, rows):
         writer.writerows(rows)
 
 
-def build(kpl2k, boards):
+def prepare_board(directory, kpl2k, rows, use_period_photos):
+    directory.mkdir(parents=True, exist_ok=True)
+    references = {}
+    for row in rows:
+        key = row["key"]
+        photo = kpl2k / "app" / row["photoLocal"] if row["photoLocal"] else None
+        source = row["photoSource"]
+        reference_type = "cached_identity_reference"
+        period = row["seasonPhotoSource"]
+        if use_period_photos and period and urlparse(period).hostname == "mnappkplshop-pic.tmes.qq.com" and period.startswith("https://"):
+            path = directory / "period" / (key + ".png")
+            if not path.is_file():
+                try:
+                    with urlopen(period, timeout=12) as response:
+                        payload = response.read(4_000_001)
+                    if not 1 <= len(payload) <= 4_000_000:
+                        raise ValueError("Unexpected portrait response size")
+                    with Image.open(BytesIO(payload)) as portrait:
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        temporary = path.with_suffix(".next")
+                        portrait.convert("RGBA").save(temporary, format="PNG")
+                        temporary.replace(path)
+                except (OSError, ValueError) as error:
+                    print(f"{key}: period portrait unavailable: {error}")
+            if path.is_file():
+                photo, source, reference_type = path.resolve(), period, "official_season_reference"
+        if photo is None:
+            print(f"{key}: missing local identity or official photo")
+            return
+        references[key + ".png"] = {"source": str(photo), "url": source, "referenceType": reference_type}
+    export_reference_boards(directory, kpl2k / "app", references, [[r["key"] for r in rows]])
+    (directory / "reference.json").write_text(json.dumps(references, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def build(kpl2k, boards, selected_batches, use_period_photos):
     config = load_json(ROOT / "tools/v10-avatar-batches.json")
     input_hashes = {}
 
@@ -131,6 +170,9 @@ def build(kpl2k, boards):
     for pid, team in registered.items():
         key = (pid, roster["seasonId"], team)
         versions.setdefault(key, version(key, "official_registration"))
+    for entry in config.get("additionalRegistrations", ()):
+        key = (entry["playerId"], entry["seasonId"], entry["teamId"])
+        versions.setdefault(key, version(key, entry["source"], entry["role"]))
     for key, row in by_key.items():
         versions.setdefault(key, version(key, "candidate_only", row["lane"], row["games"]))
     for key in approved:
@@ -164,10 +206,10 @@ def build(kpl2k, boards):
                 raise ValueError(f"{batch}: unresolved {name} / {season}")
             rows.append(matching[0])
         planned[batch] = [{"key": r["key"], "name": r["player"], "team": r["historicalTeam"]} for r in rows]
-        if boards and all(r["photoLocal"] for r in rows):
-            export_reference_boards(boards / batch, kpl2k / "app",
-                                    {r["key"] + ".png": {"source": r["photoLocal"]} for r in rows},
-                                    [[r["key"] for r in rows]])
+        if boards and (not selected_batches or batch in selected_batches):
+            prepare_board(boards / batch, kpl2k, rows, use_period_photos)
+    if selected_batches - planned.keys():
+        raise ValueError(f"Unknown batches: {sorted(selected_batches - planned.keys())}")
 
     grouped = defaultdict(list)
     for row in versions.values():
@@ -196,12 +238,17 @@ def build(kpl2k, boards):
         target = rows[0] if rows else {}
         assets = [row["asset"] for row in rows if row["asset"]]
         name = person["name"]
+        photo_url = urlparse(person.get("player_icon") or "")
+        photo_id = Path(photo_url.path).stem
+        possible_alias = photo_id if photo_url.hostname == "res.edata.qq.com" and photo_id in people and photo_id != pid else ""
         player_rows.append({"playerId": pid, "player": name, "registrationTeamId": registered.get(pid, ""),
                             "photoSource": person.get("player_icon", ""), "photoLocal": cached.get(pid, "")})
         category = ("V1.0候选" if any(row["candidate"] for row in rows) else "登记阵容" if pid in registered else
                     "FMVP" if name in fmvp_names else "冠军阵容" if name in champion_names else "历史选手")
         if assets:
             status = "has_sprite"
+        elif possible_alias:
+            status = "needs_identity_review"
         elif not target:
             status = "needs_season_team"
         elif not cached.get(pid):
@@ -212,7 +259,7 @@ def build(kpl2k, boards):
             status = "needs_art_review"
         elif target["key"] in batch_by_key:
             status = "in_batch"
-        elif f"{target['seasonId']}/{target['teamId']}" in config.get("uniformEvidence", {}):
+        elif target['seasonPhotoSource'] or f"{target['seasonId']}/{target['teamId']}" in config.get("uniformEvidence", {}):
             status = "ready_for_board"
         else:
             status = "needs_uniform_evidence"
@@ -221,17 +268,23 @@ def build(kpl2k, boards):
                       "seasonId": target.get("seasonId", ""), "teamId": target.get("teamId", ""),
                       "historicalTeam": target.get("historicalTeam", ""), "photoSource": target.get("photoSource", ""),
                       "seasonPhotoSource": target.get("seasonPhotoSource", ""),
-                      "batch": batch_by_key.get(target.get("key"), ""), "reviewNotes": batched_holds.get(target.get("key"), ""),
-                      "uniformEvidence": config.get("uniformEvidence", {}).get(f"{target.get('seasonId')}/{target.get('teamId')}", "")})
+                      "batch": batch_by_key.get(target.get("key"), ""),
+                      "reviewNotes": "" if assets else batched_holds.get(target.get("key"), ""), "photoIdConflict": possible_alias,
+                      "uniformEvidence": config.get("uniformEvidence", {}).get(f"{target.get('seasonId')}/{target.get('teamId')}", "") or
+                      target.get("seasonPhotoSource", "")})
 
     write_csv("candidates.csv", launch)
     write_csv("versions.csv", [versions[key] for key in sorted(versions)])
     write_csv("players.csv", player_rows)
     write_csv("champions.csv", champions)
     write_csv("production-queue.csv", queue)
+    covered = {row["playerId"] for row in queue if row["status"] == "has_sprite"}
+    candidate_ids = {row["playerId"] for row in launch}
     summary = {"kpl2kRef": subprocess.check_output(["git", "-C", str(kpl2k), "rev-parse", "HEAD"], text=True).strip(),
-               "inputs": input_hashes, "candidateCards": len(launch), "candidatePlayers": len({r["playerId"] for r in launch}),
+               "inputs": input_hashes, "candidateCards": len(launch), "candidatePlayers": len(candidate_ids),
+               "candidatePlayersWithSprite": len(covered & candidate_ids),
                "players": len(people), "versions": len(versions), "registeredPlayers": len(registered),
+               "registeredPlayersWithSprite": len(covered & registered.keys()), "indexedSprites": len(generated),
                "cachedPhotos": sum(pid in cached for pid in people), "approvedSprites": len(approved),
                "candidateReviews": dict(Counter(r["review"] for r in launch)),
                "playerProduction": dict(Counter(r["status"] for r in queue)), "batches": planned}
@@ -243,5 +296,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kpl2k", type=Path)
     parser.add_argument("--boards", type=Path)
+    parser.add_argument("--batch", action="append", default=[], help="Build reference boards for these batches only")
+    parser.add_argument("--use-period-photos", action="store_true", help="Cache official period portraits in selected private board folders")
     args = parser.parse_args()
-    build(args.kpl2k.resolve(), args.boards)
+    if args.use_period_photos and (not args.boards or not args.batch):
+        parser.error("--use-period-photos requires a private --boards directory and explicit --batch values")
+    build(args.kpl2k.resolve(), args.boards, set(args.batch), args.use_period_photos)
