@@ -238,7 +238,7 @@ def stage_v10(directory, sheet_path, batch, permission, skip, revision):
     if sprites:
         review_board(directory / "overview.png", sprites)
     report = {"batch": batch, "acceptedGeometry": len(sprites), "excluded": skip, "rework": issues, "sprites": sample,
-              "visualReview": "Compare face, jersey and style before marking approved"}
+              "visualReview": "Compare face, jersey and style. Keep the skin between and below the two eyes free of dark nose marks."}
     (directory / "qa.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k != "sprites"}, ensure_ascii=False))
 

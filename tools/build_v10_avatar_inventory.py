@@ -111,11 +111,13 @@ def build(kpl2k, boards, selected_batches, use_period_photos):
     if len(by_key) != len(candidates):
         raise ValueError("Duplicate candidate version key")
     registered = {}
+    registered_positions = {}
     roster_teams = {row["franchiseId"]: row["name"] for row in roster["teams"]}
     for club in roster["teams"]:
         for player in club["players"]:
             pid = player["playerId"]
             registered[pid] = club["franchiseId"]
+            registered_positions[pid] = player["position"]
             people.setdefault(pid, {"name": player["name"], "player_icon": ""})
     cached = {pid: path for pid, path in icons.items() if (kpl2k / "app" / path).is_file()}
 
@@ -176,7 +178,7 @@ def build(kpl2k, boards, selected_batches, use_period_photos):
                     represented.add(key)
     for pid, team in registered.items():
         key = (pid, roster["seasonId"], team)
-        versions.setdefault(key, version(key, "official_registration"))
+        versions.setdefault(key, version(key, "official_registration", registered_positions[pid]))
     for entry in config.get("additionalRegistrations", ()):
         key = (entry["playerId"], entry["seasonId"], entry["teamId"])
         versions.setdefault(key, version(key, entry["source"], entry["role"]))
@@ -184,6 +186,9 @@ def build(kpl2k, boards, selected_batches, use_period_photos):
         versions.setdefault(key, version(key, "candidate_only", row["lane"], row["games"]))
     for key in approved:
         versions.setdefault(key, version(key, "approved_existing"))
+    unknown_portraits = curated_portraits.keys() - {row["key"] for row in versions.values()}
+    if unknown_portraits:
+        raise ValueError(f"Unknown curated portrait versions: {sorted(unknown_portraits)}")
     launch = [versions[key] for key in by_key]
 
     champions = []

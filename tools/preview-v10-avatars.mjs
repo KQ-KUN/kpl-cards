@@ -19,7 +19,7 @@ const sampleByTeam = new Map();
 const batch = process.env.CARDS_AVATAR_BATCH;
 const rank = asset => createHash('sha256').update(`v10-preview/${asset.key}`).digest('hex');
 for (const asset of index.sort((a, b) => b.batch.localeCompare(a.batch) || rank(a).localeCompare(rank(b)))) {
-  if ((!batch || batch === asset.batch) && teams[asset.teamId] && asset.games &&
+  if ((!batch || batch === asset.batch) && teams[asset.teamId] &&
       asset.review === 'pending_visual_review' && !sampleByTeam.has(asset.teamId)) {
     sampleByTeam.set(asset.teamId, asset);
   }
@@ -64,8 +64,12 @@ try {
       ?? cards.find(card => card.team === asset.teamId);
     const scene = art.cards[donor?.id]?.scene ?? 'arena';
     const card = { id: asset.key, name: asset.name, team: asset.teamId, seasonId: asset.seasonId,
-      season: asset.season, lane: asset.lane, rarity: asset.rarity || 'N', games: asset.games, serial: i + 1, honors: [], heroes: [] };
-    const catalog = { teams, art: { scenes: art.scenes, cards: { [card.id]: { scene, portrait: asset.asset, box: asset.box } } } };
+      season: asset.season, lane: asset.lane, rarity: asset.rarity || 'N', games: asset.games || '—', serial: i + 1, honors: [], heroes: [] };
+    const team = teams[asset.teamId];
+    const period = { ...team.periods?.[asset.seasonId], name: asset.team };
+    const previewTeam = { ...team, periods: { ...team.periods, [asset.seasonId]: period } };
+    const catalog = { teams: { ...teams, [asset.teamId]: previewTeam },
+      art: { scenes: art.scenes, cards: { [card.id]: { scene, portrait: asset.asset, box: asset.box } } } };
     const measured = await page.evaluate(async ({ card, catalog, asset }) => {
       const { cardFace } = await import('/src/render.mjs');
       const { artFor, sceneLayout } = await import('/src/art.mjs');

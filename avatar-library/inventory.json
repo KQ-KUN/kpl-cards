@@ -19,8 +19,8 @@
   "players": 750,
   "versions": 3480,
   "registeredPlayers": 84,
-  "registeredPlayersWithSprite": 81,
-  "indexedSprites": 187,
+  "registeredPlayersWithSprite": 84,
+  "indexedSprites": 228,
   "cachedPhotos": 732,
   "approvedSprites": 20,
   "candidateReviews": {
@@ -29,14 +29,12 @@
     "approved_existing": 20
   },
   "playerProduction": {
-    "needs_uniform_evidence": 503,
+    "needs_uniform_evidence": 471,
     "needs_season_team": 32,
-    "has_sprite": 191,
-    "in_batch": 3,
-    "needs_art_review": 1,
+    "has_sprite": 228,
     "needs_local_photo": 11,
     "needs_identity_review": 7,
-    "ready_for_board": 2
+    "needs_art_review": 1
   },
   "batches": {
     "b01": [
@@ -1194,6 +1192,205 @@
       {
         "key": "A9A6C2449683B006DBF49334AE23E939-KPL2026S3-10002",
         "name": "风箫",
+        "team": "上海EDG.M"
+      }
+    ],
+    "b45": [
+      {
+        "key": "84D734C7C7990CE6518DAED05C25C8DF-KPL2020S2-10005",
+        "name": "沽酒",
+        "team": "KS.YTG"
+      },
+      {
+        "key": "55833AAED46B1045AFE756BA8C0B4F07-KPL2020S2-10005",
+        "name": "九月",
+        "team": "KS.YTG"
+      },
+      {
+        "key": "6EF57E102F9A23CC825DDC1ED5D55F3B-KPL2020S2-10005",
+        "name": "青浪",
+        "team": "KS.YTG"
+      },
+      {
+        "key": "7F7B2244B823795821247DD45B7572FD-KPL2020S2-10005",
+        "name": "夏天",
+        "team": "KS.YTG"
+      },
+      {
+        "key": "DC038568C171B98D6EC9EE60B2F0F657-KPL2020S2-10005",
+        "name": "小壳",
+        "team": "KS.YTG"
+      }
+    ],
+    "b46": [
+      {
+        "key": "4E807031C0F9AF10591B4EFC083C9735-KPL2020S2-10005",
+        "name": "晨晨",
+        "team": "KS.YTG"
+      },
+      {
+        "key": "342FEDFF41F1D18B20B20B2B27A186A2-KPL2020S2-10005",
+        "name": "冷陌",
+        "team": "KS.YTG"
+      },
+      {
+        "key": "6912EAD5AC03560B435FCDC45D02CDDA-KPL2020S2-10005",
+        "name": "冷心",
+        "team": "KS.YTG"
+      },
+      {
+        "key": "B0CDF2F5F1199932608F6B65DC23DE54-KPL2020S2-10005",
+        "name": "路西法",
+        "team": "KS.YTG"
+      },
+      {
+        "key": "F6F7F6E86FF0DF5B9B880A65672E2EC5-KPL2020S2-10005",
+        "name": "小智",
+        "team": "KS.YTG"
+      },
+      {
+        "key": "FC5ABA0CFD7BAB3E6AD935FC94980E3E-KPL2020S2-10005",
+        "name": "一曲",
+        "team": "KS.YTG"
+      }
+    ],
+    "b47": [
+      {
+        "key": "BTLKu-L20190001-10017",
+        "name": "Ku",
+        "team": "XQ"
+      },
+      {
+        "key": "BTL七杀-L20190001-10017",
+        "name": "七杀",
+        "team": "XQ"
+      },
+      {
+        "key": "5CAC8191AF8F3503F7D7C9B3A3D5D171-L20190001-10017",
+        "name": "九尾",
+        "team": "XQ"
+      },
+      {
+        "key": "B85FF8B85DEC3E142B8FD38CF06AE36F-L20190001-10017",
+        "name": "钎城",
+        "team": "XQ"
+      }
+    ],
+    "b48": [
+      {
+        "key": "EB48CF52432EABB8A847A1EA8CA6C7F8-KPL2020S2-10020",
+        "name": "762",
+        "team": "VG"
+      },
+      {
+        "key": "B9E6B6FFCA0BBA0CA6E6545799E4C83D-KPL2020S2-10020",
+        "name": "萌神",
+        "team": "VG"
+      },
+      {
+        "key": "FD70952C1A9B936EDDB00609A7440670-KPL2020S2-10020",
+        "name": "十三",
+        "team": "VG"
+      },
+      {
+        "key": "EBEFAF54423F49235FE48C34A3BD9722-KPL2020S2-10020",
+        "name": "笑",
+        "team": "VG"
+      },
+      {
+        "key": "C2A0F3FB93F7CD5613AE375B4B1D9C94-KPL2020S2-10020",
+        "name": "月色",
+        "team": "VG"
+      },
+      {
+        "key": "D6D4C5BC0F9EA17C73027A40EA70EA47-KPL2020S2-10020",
+        "name": "Qy",
+        "team": "VG"
+      }
+    ],
+    "b49": [
+      {
+        "key": "E8A2A312B6A17CDAA74FF27EBEE1E75A-KPL2020S2-10018",
+        "name": "不弃",
+        "team": "RW侠"
+      },
+      {
+        "key": "8DE9AA986DBA66F6F9D813357E61D7C3-KPL2020S2-10018",
+        "name": "渡劫",
+        "team": "RW侠"
+      },
+      {
+        "key": "F20A79CABDFBFD552C72E1E72379A885-KPL2020S2-10018",
+        "name": "过儿",
+        "team": "RW侠"
+      },
+      {
+        "key": "E20DC214C3065406F4162B17E37030F4-KPL2020S2-10018",
+        "name": "花云",
+        "team": "RW侠"
+      },
+      {
+        "key": "9D87D9863D32421E8C9F6249E76CC60B-KPL2020S2-10018",
+        "name": "昆昆",
+        "team": "RW侠"
+      },
+      {
+        "key": "DE37B5199733F907D9E678C85848DBEF-KPL2020S2-10018",
+        "name": "洋洋",
+        "team": "RW侠"
+      }
+    ],
+    "b50": [
+      {
+        "key": "F28BE03F74FEBD63DF5EFBD4AE057FDD-KPL2020S2-10002",
+        "name": "辰安",
+        "team": "上海EDG.M"
+      },
+      {
+        "key": "6032526B0E40970311FC5BA4BC1CC987-KPL2020S2-10002",
+        "name": "旧梦",
+        "team": "上海EDG.M"
+      },
+      {
+        "key": "B58E5BEB1CAC18ADF1300F9877348CA4-KPL2020S2-10002",
+        "name": "浪浪",
+        "team": "上海EDG.M"
+      },
+      {
+        "key": "7CE77E2ED591290892C5403E8356D39A-KPL2020S2-10002",
+        "name": "然然",
+        "team": "上海EDG.M"
+      },
+      {
+        "key": "CAE449FCECAA014CB9B6C3CD335A9A69-KPL2020S2-10002",
+        "name": "温旭",
+        "team": "上海EDG.M"
+      },
+      {
+        "key": "05051129D58DA746DB044EA37947978B-KPL2020S2-10002",
+        "name": "小北",
+        "team": "上海EDG.M"
+      }
+    ],
+    "b51": [
+      {
+        "key": "B18F40BA12DE8B39ABE6A12C09FAD093-KPL2026S1-10028",
+        "name": "星河",
+        "team": "长沙TES.A"
+      },
+      {
+        "key": "1B21D19644EBED5C05E13E37C648697D-KPL2020S2-10018",
+        "name": "冷轩",
+        "team": "RW侠"
+      },
+      {
+        "key": "44519BEABF41B3C9C5BAB0AC33E3F6B7-KPL2020S2-10020",
+        "name": "Tiger",
+        "team": "VG"
+      },
+      {
+        "key": "1B53F1D968D2449302BC0959A96C729B-KPL2020S2-10002",
+        "name": "Yuan",
         "team": "上海EDG.M"
       }
     ]

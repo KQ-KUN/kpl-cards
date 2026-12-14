@@ -6,6 +6,9 @@
     "L20190003/10002": ["EDG.M", "https://www.youtube.com/watch?v=6ybm6RpuPSo"],
     "L20200003/10003": ["TS", "https://www.thecover.cn/news/5110929"],
     "L20200003/10008": ["DYG", "https://www.ttplus.cn/publish/app/data/2020/08/17/332020/os_news.html"],
+    "KPL2020S2/10005": ["KS.YTG", "https://gz.bendibao.com/tour/202092/ly275278.shtml"],
+    "KPL2020S2/10018": ["RW侠", "https://m.ali213.net/kpl2020qjs/"],
+    "KPL2020S2/10020": ["VG", "https://m.ali213.net/kpl2020qjs/"],
     "KCC2023/10001": ["重庆狼队", "https://www.thepaper.cn/newsDetail_forward_25195920"],
     "KCC2025/10003": ["北京WB", "https://app.bjtitle.com/8816/newshow.php?did=867950049830928&mood=&newsid=6720694&typeid=2&uid=0"]
   },
@@ -126,7 +129,39 @@
     "195800F5B68E004257EDE56C2F5F1A82-KPL2026S3-10017": {"source":"https://www.sina.cn/news/detail/5374672497804829.html", "type":"published_identity_reference"},
     "REGISTERED_EDGM_ZHAOHAOWEI-KPL2026S3-10002": {"source":"https://www.sina.cn/news/detail/5348456067498791.html", "type":"published_season_reference"},
     "A9A6C2449683B006DBF49334AE23E939-KPL2026S3-10002": {"source":"https://www.sina.cn/news/detail/5348456067498791.html", "type":"published_season_reference"},
-    "0E70D8D0121FD787A52B1A3529A8DBC5-KPL2026S3-10002": {"source":"https://www.sina.cn/news/detail/5348456067498791.html", "type":"published_season_reference"}
+    "0E70D8D0121FD787A52B1A3529A8DBC5-KPL2026S3-10002": {"source":"https://www.sina.cn/news/detail/5348456067498791.html", "type":"published_season_reference"},
+    "84D734C7C7990CE6518DAED05C25C8DF-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "55833AAED46B1045AFE756BA8C0B4F07-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "6EF57E102F9A23CC825DDC1ED5D55F3B-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "7F7B2244B823795821247DD45B7572FD-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "DC038568C171B98D6EC9EE60B2F0F657-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "4E807031C0F9AF10591B4EFC083C9735-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "342FEDFF41F1D18B20B20B2B27A186A2-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "6912EAD5AC03560B435FCDC45D02CDDA-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "B0CDF2F5F1199932608F6B65DC23DE54-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "F6F7F6E86FF0DF5B9B880A65672E2EC5-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "FC5ABA0CFD7BAB3E6AD935FC94980E3E-KPL2020S2-10005": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "EB48CF52432EABB8A847A1EA8CA6C7F8-KPL2020S2-10020": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "B9E6B6FFCA0BBA0CA6E6545799E4C83D-KPL2020S2-10020": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "FD70952C1A9B936EDDB00609A7440670-KPL2020S2-10020": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "EBEFAF54423F49235FE48C34A3BD9722-KPL2020S2-10020": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "C2A0F3FB93F7CD5613AE375B4B1D9C94-KPL2020S2-10020": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "D6D4C5BC0F9EA17C73027A40EA70EA47-KPL2020S2-10020": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "E8A2A312B6A17CDAA74FF27EBEE1E75A-KPL2020S2-10018": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "8DE9AA986DBA66F6F9D813357E61D7C3-KPL2020S2-10018": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "F20A79CABDFBFD552C72E1E72379A885-KPL2020S2-10018": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "E20DC214C3065406F4162B17E37030F4-KPL2020S2-10018": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "9D87D9863D32421E8C9F6249E76CC60B-KPL2020S2-10018": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "DE37B5199733F907D9E678C85848DBEF-KPL2020S2-10018": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "F28BE03F74FEBD63DF5EFBD4AE057FDD-KPL2020S2-10002": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "6032526B0E40970311FC5BA4BC1CC987-KPL2020S2-10002": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "B58E5BEB1CAC18ADF1300F9877348CA4-KPL2020S2-10002": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "7CE77E2ED591290892C5403E8356D39A-KPL2020S2-10002": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "CAE449FCECAA014CB9B6C3CD335A9A69-KPL2020S2-10002": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "05051129D58DA746DB044EA37947978B-KPL2020S2-10002": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "1B21D19644EBED5C05E13E37C648697D-KPL2020S2-10018": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "44519BEABF41B3C9C5BAB0AC33E3F6B7-KPL2020S2-10020": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"},
+    "1B53F1D968D2449302BC0959A96C729B-KPL2020S2-10002": {"source":"https://m.ali213.net/kpl2020qjs/", "type":"published_season_reference"}
   },
   "uniformEvidence": {
     "KPL2024S2/10027": "https://sichuan.scol.com.cn/m/ggxw/202409/82609340.html",
@@ -167,7 +202,11 @@
     "L20200003/10027": "https://k.sina.com.cn/article_6642289354_18be94aca00100mzom.html",
     "KPL2017CJS/10001": "https://news.17173.com/z/pvp/content/07112017/105543053_all.shtml",
     "L20190001/10017": "https://news.d.cn/news/view-70507.html",
-    "KPL2025S2/10101": "https://www.sina.cn/news/detail/5173422481211914.html"
+    "KPL2025S2/10101": "https://www.sina.cn/news/detail/5173422481211914.html",
+    "KPL2020S2/10005": "https://www.sohu.com/a/417823009_120099903",
+    "KPL2020S2/10018": "https://m.ali213.net/kpl2020qjs/",
+    "KPL2020S2/10020": "https://m.ali213.net/kpl2020qjs/",
+    "KPL2020S2/10002": "https://m.ali213.net/kpl2020qjs/"
   },
   "reviewHolds": {
     "b02": {"星痕": "初稿白紫上衣与 2021 春黑底紫金队服不符。", "诗酒": "需要对照当期镜框与刘海形状。"},
@@ -182,7 +221,8 @@
     "b37": {"轻语": "手势、刘海和镜框挤在一起，仍需清理眼部。"},
     "b39": {"Fly": "2017 春决赛当期造型为无眼镜、饱满的齐刘海，初稿误用了近年造型。"},
     "b40": {"1987": "腿部偏长，头身比例偏离原版 Fly。", "晨羽": "腿部偏长，镜框挤到眼睛。", "芥蒂": "腿部偏长，头身比例偏离原版 Fly。", "橘子": "腿部偏长，头身比例偏离原版 Fly。"},
-    "b41": {"星河": "返工稿眼部干净，仍未画出辨识度较高的黑色圆镜框。"}
+    "b41": {"星河": "返工稿眼部干净，仍未画出辨识度较高的黑色圆镜框。"},
+    "b48": {"笑": "两眼内侧仍有杂乱的镜框像素，需重画干净的浅圆框。"}
   },
   "batches": {
     "b01": [["钟意","KPL2024S2"],["长生","KPL2024S2"],["轩染","KPL2024S2"],["不然","KPL2023S2"],["风箫","KPL2023S2"]],
@@ -228,6 +268,13 @@
     "b41": [["Fly","KPL2017CJS","10001"],["安七","KPL2026S1","10028"],["星河","KPL2026S1","10028"],["轻语","KPL2026S1","10020"]],
     "b42": [["重阳","KPL2025S2","10101"],["阿蛋","KPL2025S2","10101"],["云黎","KPL2025S2","10101"],["凌霄","KPL2025S2","10101"]],
     "b43": [["1987","L20190001","10017"],["晨羽","L20190001","10017"],["芥蒂","L20190001","10017"],["橘子","L20190001","10017"]],
-    "b44": [["小团","KPL2026S3","10001"],["月月","KPL2026S3","10017"],["月秋","KPL2026S3","10002"],["小碎","KPL2026S3","10002"],["风箫","KPL2026S3","10002"]]
+    "b44": [["小团","KPL2026S3","10001"],["月月","KPL2026S3","10017"],["月秋","KPL2026S3","10002"],["小碎","KPL2026S3","10002"],["风箫","KPL2026S3","10002"]],
+    "b45": [["沽酒","KPL2020S2","10005"],["九月","KPL2020S2","10005"],["青浪","KPL2020S2","10005"],["夏天","KPL2020S2","10005"],["小壳","KPL2020S2","10005"]],
+    "b46": [["晨晨","KPL2020S2","10005"],["冷陌","KPL2020S2","10005"],["冷心","KPL2020S2","10005"],["路西法","KPL2020S2","10005"],["小智","KPL2020S2","10005"],["一曲","KPL2020S2","10005"]],
+    "b47": [["Ku","L20190001","10017"],["七杀","L20190001","10017"],["九尾","L20190001","10017"],["钎城","L20190001","10017"]],
+    "b48": [["762","KPL2020S2","10020"],["萌神","KPL2020S2","10020"],["十三","KPL2020S2","10020"],["笑","KPL2020S2","10020"],["月色","KPL2020S2","10020"],["Qy","KPL2020S2","10020"]],
+    "b49": [["不弃","KPL2020S2","10018"],["渡劫","KPL2020S2","10018"],["过儿","KPL2020S2","10018"],["花云","KPL2020S2","10018"],["昆昆","KPL2020S2","10018"],["洋洋","KPL2020S2","10018"]],
+    "b50": [["辰安","KPL2020S2","10002"],["旧梦","KPL2020S2","10002"],["浪浪","KPL2020S2","10002"],["然然","KPL2020S2","10002"],["温旭","KPL2020S2","10002"],["小北","KPL2020S2","10002"]],
+    "b51": [["星河","KPL2026S1","10028"],["冷轩","KPL2020S2","10018"],["Tiger","KPL2020S2","10020"],["Yuan","KPL2020S2","10002"]]
   }
 }

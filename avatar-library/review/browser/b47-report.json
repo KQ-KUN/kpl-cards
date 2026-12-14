@@ -1,0 +1,36 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "samples": [
+    {
+      "name": "钎城",
+      "key": "B85FF8B85DEC3E142B8FD38CF06AE36F-L20190001-10017",
+      "team": "XQ",
+      "scene": "guangzhou-ttg-2021",
+      "measured": {
+        "width": 36,
+        "height": 36,
+        "effectiveRatio": 0.27748383303938856,
+        "targetRatio": 0.28,
+        "nearest": "pixelated",
+        "underFrame": true,
+        "correctAsset": true
+      },
+      "exports": [
+        {
+          "file": "1-share.png",
+          "width": 768,
+          "height": 1024
+        },
+        {
+          "file": "1-poster.png",
+          "width": 1080,
+          "height": 1920
+        }
+      ]
+    }
+  ],
+  "issues": []
+}
