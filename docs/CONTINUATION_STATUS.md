@@ -18,3 +18,6 @@
 冻结上述开发头，Node22+（平台使用24）；npm test、npm run build、npm run audit:odds、npm run dev -- --dist；另一终端 npm run test:browser（按 docs/v0.2/README，若缺浏览器运行时核对 CARDS_PLAYWRIGHT/CARDS_CHROMIUM）。验证短拖回位、撕口阈值、自动出卡翻面、十连、再次待撕、市场轮换/并发、旧档导入、20张分享图。核对8项单测、375万抽报告及原始概率证据；以实际脚本输出为准，不硬改结果。浏览器模拟与真实设备分别记录。复跑失败先修复并审查，再进入C02。所有图片看不到时不要宣称美术已验收。
 ## 每次填写
 任务ID / 状态 / 输入与输出SHA / 执行命令及退出码 / 测试统计 / 实际证据链接 / 已知限制 / 回滚目标 / 下一任务。未执行不写通过。
+
+## 专项预审
+C02 生产前已有实际静态审查发现数据冲突，须先按专项文档整改；不改变C01先行顺序。 [C02_DATA_ART_AUDIT.md](C02_DATA_ART_AUDIT.md)。
