@@ -801,4 +801,4 @@ body:has(dialog.showcase[open]) .bottom-nav { visibility: hidden; }
 @keyframes loot-rise { 0% {opacity:0;transform:translateY(24px) scale(.4)} 65% {opacity:1;transform:translate(6px,-14px) rotate(16deg) scale(1.12)} }
 @keyframes loot-shine { 0% {opacity:0;transform:scale(0)} 55% {transform:scale(1.6) rotate(90deg)} }
 @keyframes loot-label { from {opacity:0;transform:translateY(6px)} }
-@media(max-height:740px) { .xp-award {top:59px; padding-inline:8px; gap:5px; max-width:calc(100% - 12px); white-space:normal} }
+@media(max-height:740px) { .xp-award {top:59px; width:max-content; padding-inline:8px; gap:5px; max-width:calc(100% - 12px); white-space:normal} }
