@@ -1,0 +1,278 @@
+import { drawStock } from './batch.mjs';
+
+export const STORE = 'kplgame.cards.level-preview.v1';
+export const SAVE_VERSION = 3;
+const MAX_FILE_LENGTH = 4_000_000;
+
+export const emptySave = () => ({ version: SAVE_VERSION, ledger: [], settings: { sound: true, motion: 'system' }, pack: 'base', market: { window: null, claims: [], past: [] } });
+
+export function validateSave(value, catalog) {
+  if (!value || ![1, 2, SAVE_VERSION].includes(value.version) || !Array.isArray(value.ledger) || !catalog.packs.has(value.pack)
+      || typeof value.settings?.sound !== 'boolean' || !['system', 'full', 'reduced'].includes(value.settings?.motion)) {
+    throw new Error('存档格式或版本不匹配');
+  }
+  const market = value.version === 1 ? emptySave().market : value.market;
+  const { claims: quota } = catalog.rules.market;
+  if (!market || !Array.isArray(market.claims) || market.claims.length > quota
+      || (market.window === null ? market.claims.length !== 0 : !Number.isSafeInteger(market.window) || market.window < 0 || market.window > marketWindow(catalog, 8.64e15))
+      || market.claims.some(id => id === 'base' || !catalog.packs.has(id))) throw new Error('存档含有无效市场记录');
+  const migrating = value.version < SAVE_VERSION;
+  const past = migrating ? [] : market.past;
+  if (!Array.isArray(past) || (market.window === null && past.length)) throw new Error('存档缺少市场记录');
+  let last = -1;
+  for (const entry of [...past, ...(market.window === null ? [] : [market])]) {
+    if (!Number.isSafeInteger(entry?.window) || entry.window <= last || entry.window > market.window ||
+        !Array.isArray(entry.claims) || entry.claims.length > quota ||
+        entry.claims.some(id => !offeredAt(catalog, entry.window).has(id))) throw new Error('存档含有无效市场记录');
+    last = entry.window;
+  }
+  const stock = new Map();
+  const grants = [...past, market];
+  const retained = new Set(grants.map(g => g.window));
+  let cursor = 0, xp = 0, modern = false;
+  const ids = new Set();
+  const ledger = value.ledger.map(batch => {
+    const pack = catalog.packs.get(batch?.pack);
+    if (!pack || typeof batch.id !== 'string' || !/^[\w-]{12,64}$/.test(batch.id)
+        || ids.has(batch.id) || !Number.isSafeInteger(batch.at) || batch.at < 0 || batch.at > 8.64e15
+        || !Array.isArray(batch.cards) || batch.cards.length < 1 || batch.cards.length > 10
+        || batch.cards.some(id => !pack.pools.some(pool => pool.some(card => card.id === id)))) {
+      throw new Error('存档含有无效抽卡记录');
+    }
+    ids.add(batch.id);
+    const record = { id: batch.id, pack: batch.pack, at: batch.at, cards: [...batch.cards] };
+    const special = batch.pack !== 'base';
+    const window = marketWindow(catalog, batch.at);
+    // Before market quotas existed, v1 draws carried no window. V2 exports
+    // can still include these records before the player's first market claim.
+    const preMarket = value.version === 2 && special && batch.window === undefined &&
+      (market.window === null || pack.closed);
+    const legacy = preMarket ? 1 : migrating ? value.version : batch.legacy;
+    if (legacy !== undefined) {
+      if (modern || ![1,2].includes(legacy) || batch.rewards !== undefined) throw new Error('旧存档记录异常');
+      record.legacy = legacy;
+    } else modern = true;
+    if ((!special || legacy === 1) && batch.window !== undefined) throw new Error('基础包不消耗库存');
+    if (special && legacy !== 1) {
+      // V2 only kept its last window. Reconcile missing markers against that window.
+      if ((!migrating || batch.window !== undefined) && batch.window !== window) throw new Error('无效市场抽卡记录');
+      record.window = window;
+      if (!legacy || retained.has(window)) {
+        while (cursor < grants.length && grants[cursor].window !== null && grants[cursor].window <= window) {
+          for (const id of grants[cursor++].claims) credit(stock, id);
+        }
+        if ((stock.get(batch.pack) ?? 0) < batch.cards.length) throw new Error('存档含有无效市场抽卡记录');
+        credit(stock, batch.pack, -batch.cards.length);
+      } else if (market.window === null || window > market.window) throw new Error('无效市场抽卡记录');
+    }
+    const before = xp;
+    for (const id of record.cards) xp += cardXp(record, id, catalog);
+    const pools = legacy ? [] : rewardPools(catalog, before, xp);
+    const prizes = batch.rewards ?? [];
+    if (!Array.isArray(prizes) || prizes.length !== pools.length || pools.some((pool,i) => !pool.includes(prizes[i]))) {
+      throw new Error('存档含有无效升级奖励');
+    }
+    if (prizes.length) record.rewards = [...prizes];
+    for (const id of prizes) credit(stock,id);
+    return record;
+  });
+  const pack = catalog.packs.get(value.pack).closed ? 'base' : value.pack;
+  return { version: SAVE_VERSION, ledger, settings: { sound: value.settings.sound, motion: value.settings.motion }, pack, market: { window: market.window, claims: [...market.claims], past: past.map(({ window, claims }) => ({ window, claims: [...claims] })) } };
+}
+
+export function parseSave(text, catalog) {
+  if (text.length > MAX_FILE_LENGTH) throw new Error('存档文件超出大小限制');
+  return validateSave(JSON.parse(text), catalog);
+}
+
+function validWeights(values, length) {
+  return Array.isArray(values) && values.length === length && values.every(n => Number.isFinite(n) && n >= 0)
+    && Math.abs(values.reduce((a, b) => a + b, 0) - 100) < 1e-8;
+}
+
+export function createCatalog(cards, teams, packs, rules) {
+  const unique = rows => {
+    const byId = new Map(rows.map(row => [row.id, row]));
+    if (byId.size !== rows.length) throw new Error('卡牌或卡包 ID 重复');
+    return byId;
+  };
+  const length = rules.tiers.length;
+  const market = rules.market;
+  if (length !== 5 || new Set(rules.tiers).size !== length || !validWeights(rules.start, length)
+      || !validWeights(rules.mature, length) || rules.xpPerCard?.length !== length || !rules.xpPerCard.every(value => Number.isSafeInteger(value) && value > 0)
+      || rules.start.some(n => n === 0) || rules.mature.some(n => n === 0)
+      || !Number.isSafeInteger(rules.matureLevel) || rules.matureLevel < 2 || !(rules.curve > 0)
+      || !Number.isSafeInteger(rules.xpPerLevel) || rules.xpPerLevel < 1
+      || !market || !['hours', 'claims', 'rotationSize', 'minimumCards', 'minimumTiers', 'topRateCap', 'urRateCap', 'xpPerCard']
+        .every(key => Number.isSafeInteger(market[key]) && market[key] > 0)
+      || drawStock(market.claims) !== market.claims || market.xpPerCard > Math.min(...rules.xpPerCard)) throw new Error('稀有度或市场配置无效');
+  if (cards.some(card => !teams[card.team] || !rules.tiers.includes(card.rarity))) throw new Error('卡牌战队或稀有度无效');
+  const byPack = packs.map(pack => {
+    const { team, lane, honor, throughYear } = pack.filter;
+    const eligible = cards.filter(card => (!team || card.team === team) && (!lane || card.lane === lane)
+      && (!honor || card.tags.includes(honor)) && (!throughYear || card.year <= throughYear));
+    const pools = rules.tiers.map(tier => eligible.filter(card => card.rarity === tier));
+    if (pack.id === 'base') {
+      if (pools.some(pool => !pool.length)) throw new Error('基础卡包缺少必要稀有度');
+      return { ...pack, eligible, pools, closed: '' };
+    }
+    const supported = pools.filter(pool => pool.length).length;
+    let closed = '';
+    if (eligible.length < market.minimumCards || supported < market.minimumTiers) closed = '待扩充';
+    else if (!validWeights(pack.weights, length) || pack.weights.some((weight, i) => weight > 0 && !pools[i].length)
+      || pack.weights[3] + pack.weights[4] > market.topRateCap || pack.weights[4] > market.urRateCap) closed = '概率待配置';
+    return { ...pack, eligible: closed ? eligible : pools.flatMap((pool, i) => pack.weights[i] ? pool : []), pools, closed };
+  });
+  const packMap = unique(byPack);
+  if (!Array.isArray(rules.bonusPacks) || !rules.bonusPacks.length ||
+      rules.bonusPacks.some(id => id === 'base' || !packMap.has(id))) throw new Error('升级奖励配置无效');
+  if (!packMap.has('base')) throw new Error('缺少基础卡包');
+  return { cards: unique(cards), teams, packs: packMap, rules, specials: byPack.filter(pack => pack.id !== 'base' && !pack.closed) };
+}
+
+function marketWindow(catalog, at) {
+  return Math.floor(at / (catalog.rules.market.hours * 3_600_000));
+}
+
+function offeredAt(catalog, window) {
+  const rules = catalog.rules.market;
+  const count = catalog.specials.length;
+  const start = (window % (count || 1)) * rules.rotationSize % (count || 1);
+  return new Set(Array.from({ length: Math.min(count, rules.rotationSize) }, (_, index) => catalog.specials[(start + index) % count].id));
+}
+
+function credit(stock, id, delta = 1) {
+  stock.set(id, (stock.get(id) ?? 0) + delta);
+}
+
+function cardXp(batch, id, catalog) {
+  if (batch.pack !== 'base' && batch.legacy !== 1) return catalog.rules.market.xpPerCard;
+  const tier = catalog.rules.tiers.indexOf(catalog.cards.get(id).rarity);
+  return (batch.legacy ? [1,2,3,5,8] : catalog.rules.xpPerCard)[tier];
+}
+
+function rewardPools(catalog, before, after) {
+  const pools = [];
+  for (let lv = levelFor(before,catalog.rules)+1; lv <= levelFor(after,catalog.rules); lv++) {
+    const ids = catalog.specials.map(p => p.id);
+    if (!ids.length) break;
+    pools.push(ids);
+    const bonus = ids.filter(id => catalog.rules.bonusPacks.includes(id));
+    if (lv % 5 === 0) pools.push(bonus.length ? bonus : ids);
+  }
+  return pools;
+}
+
+export function marketStatus(save, catalog, at = Date.now()) {
+  const rules = catalog.rules.market;
+  const window = marketWindow(catalog, at);
+  const frozen = save.market.window !== null && save.market.window > window;
+  const claims = save.market.window === window ? save.market.claims : [];
+  const stock = new Map();
+  const retained = new Set();
+  for (const grant of [...save.market.past, save.market]) {
+    retained.add(grant.window);
+    for (const id of grant.claims) credit(stock,id);
+  }
+  for (const batch of save.ledger) {
+    if (batch.window !== undefined && (!batch.legacy || retained.has(batch.window))) credit(stock,batch.pack,-batch.cards.length);
+    for (const id of batch.rewards ?? []) credit(stock,id);
+  }
+  const offered = offeredAt(catalog, window);
+  return { window, claims, stock, offered, remaining: frozen ? 0 : rules.claims - claims.length,
+    next: Math.min(8.64e15, (Math.max(window, save.market.window ?? window) + 1) * rules.hours * 3_600_000), frozen };
+}
+
+export function claimPack(save, catalog, packId, at = Date.now()) {
+  const status = marketStatus(save, catalog, at);
+  if (!status.offered.has(packId)) throw new Error('本轮没有开放这个卡包');
+  if (!status.remaining) throw new Error('本轮领取额度已用完');
+  const past = save.market.window !== null && status.window !== save.market.window
+    ? [...save.market.past, { window: save.market.window, claims: save.market.claims }] : save.market.past;
+  return { ...save, pack: packId, market: { past, window: status.window, claims: [...status.claims, packId] } };
+}
+
+export function tally(save, catalog, limit = save.ledger.length) {
+  const counts = new Map();
+  let xp = 0;
+  let total = 0;
+  for (let i = 0; i < limit; i++) {
+    const batch = save.ledger[i];
+    for (const id of batch.cards) {
+      xp += cardXp(batch, id, catalog);
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+      total++;
+    }
+  }
+  return { counts, xp, total, duplicates: total - counts.size };
+}
+
+export function levelFor(xp, rules) {
+  return 1 + Math.floor(xp / rules.xpPerLevel);
+}
+
+export function probabilities(catalog, pack, level) {
+  if (pack.closed) return catalog.rules.tiers.map(() => 0);
+  if (pack.id !== 'base') return pack.weights.map(weight => weight / 100);
+  const { start, mature, matureLevel, curve } = catalog.rules;
+  const progress = -Math.expm1(-curve * (Math.max(1, Math.min(level, matureLevel)) - 1)) / -Math.expm1(-curve * (matureLevel - 1));
+  return start.map((weight, i) => (weight + (mature[i] - weight) * progress) / 100);
+}
+
+function pickTier(weights, random) {
+  let cursor = random();
+  for (let i = 0; i < weights.length; i++) {
+    cursor -= weights[i];
+    if (cursor < 0) return i;
+  }
+  return weights.findLastIndex(weight => weight > 0);
+}
+
+export function sampleCard(pack, odds, random) {
+  const tier = pickTier(odds, random);
+  const pool = pack.pools[tier];
+  return { tier, card: pool[Math.floor(random() * pool.length)] };
+}
+
+export function draw(save, catalog, { packId, count, random = Math.random, id = crypto.randomUUID(), at = Date.now() }) {
+  const pack = catalog.packs.get(packId);
+  if (!pack || !Number.isSafeInteger(count) || count < 1 || drawStock(count) !== count || save.ledger.some(batch => batch.id === id)) {
+    throw new Error('无效抽卡请求');
+  }
+  if (pack.closed) throw new Error('此卡包暂未开放');
+  const market = pack.id === 'base' ? null : marketStatus(save, catalog, at);
+  if (market?.frozen) throw new Error('请校准设备时间，或选择免费基础包');
+  if (market && (market.stock.get(packId) ?? 0) < count) throw new Error('卡包不足，请前往市场');
+  const { counts, xp } = tally(save, catalog);
+  let runningXp = xp;
+  const results = Array.from({ length: count }, () => {
+    const { tier, card } = sampleCard(pack, probabilities(catalog, pack, levelFor(runningXp, catalog.rules)), random);
+    const copies = (counts.get(card.id) ?? 0) + 1;
+    counts.set(card.id, copies);
+    runningXp += market ? catalog.rules.market.xpPerCard : catalog.rules.xpPerCard[tier];
+    return { card, copies };
+  });
+  const batch = { id, pack: pack.id, at, cards: results.map(result => result.card.id) };
+  if (market) batch.window = market.window;
+  const pools = rewardPools(catalog, xp, runningXp);
+  if (pools.length) batch.rewards = pools.map(pool => pool[Math.floor(random() * pool.length)]);
+  return { xpBefore: xp, xpAfter: runningXp, save: { ...save, pack: pack.id, ledger: [...save.ledger, batch] }, batch, results };
+}
+
+export function makeRepository(catalog) {
+  const read = () => {
+    const data = localStorage.getItem(STORE);
+    return data ? parseSave(data, catalog) : emptySave();
+  };
+  const update = (change, { replacing = false } = {}) => {
+    const transaction = () => {
+      const next = change(replacing ? null : read());
+      const serialized = JSON.stringify(next);
+      if (serialized.length > MAX_FILE_LENGTH) throw new Error('存档空间已满，请先导出存档');
+      localStorage.setItem(STORE, serialized);
+      return next;
+    };
+    return navigator.locks?.request ? navigator.locks.request(STORE, transaction) : Promise.resolve().then(transaction);
+  };
+  return { read, update };
+}
