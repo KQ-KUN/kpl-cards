@@ -66,8 +66,10 @@ async function loadArtwork(catalog) {
     label.textContent = `加载插画 · ${Math.floor(100 * ready.size / paths.size)}%`;
   }
   update();
+  let attempts = 0;
   while (ready.size < paths.size) {
     const missing = [...paths].filter(path => !ready.has(path));
+    attempts++;
     await Promise.allSettled(missing.map(async path => {
       const image = new Image();
       image.src = new URL('../' + path, import.meta.url).href;
@@ -81,6 +83,11 @@ async function loadArtwork(catalog) {
       } finally { clearTimeout(timer); }
     }));
     if (ready.size < paths.size) {
+      if (attempts < 3) {
+        await new Promise(resolve => setTimeout(resolve, attempts * 500));
+        continue;
+      }
+      attempts = 0;
       const retry = document.createElement('button');
       retry.className = 'primary';
       retry.textContent = '重新加载剩余插画';
