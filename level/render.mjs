@@ -68,13 +68,13 @@ export function packArt(catalog, pack, { mini = false, interactive = false, amou
     style="--packet-ink:${esc(theme.color)};--packet-foil:${esc(theme.accent)}">
     <span class="packet-body">
       <span class="packet-border">
-        <span class="packet-edition">KPL 赛季收藏</span>
+
         <img src="./${esc(emblem)}" alt="" draggable="false">
-        <b>${esc(pack.name)}</b>
-        <span class="packet-stars" aria-hidden="true">KPL CARDS</span>
+        ${mini ? '' : `<b>${esc(pack.name)}</b>`}
+
       </span>
     </span>
-    ${!mini ? '<span class="packet-back" aria-hidden="true"><span>✦</span><b>赛场卡册</b><small>KPL GAME</small><i></i></span>' : ''}
+    ${!mini ? '<span class="packet-back" aria-hidden="true"><span>✦</span><b>赛场卡册</b><i></i></span>' : ''}
     <span class="packet-mouth" aria-hidden="true"><i class="packet-crease"></i></span>
     <span class="packet-seal" aria-hidden="true"><span>⇢</span></span>
     ${amount > 1 && !mini ? `<span class="packet-amount" aria-hidden="true">×${amount}</span>` : ''}

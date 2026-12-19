@@ -2,7 +2,7 @@ import { summarizeDraw } from './batch.mjs';
 import { artFor } from './art.mjs';
 import { collectionGoals } from './collections.mjs';
 import { claimPack, createCatalog, draw, emptySave, levelFor, makeRepository, marketStatus, parseSave, probabilities, STORE, tally } from './engine.mjs';
-import { cardTile, detailMarkup, esc, heading, packArt, packTheme, themeFor } from './render.mjs';
+import { cardFace, cardTile, detailMarkup, esc, heading, packArt, packTheme, themeFor } from './render.mjs?series=1';
 import { downloadBlob, makeShare } from './share.mjs';
 import { playCue } from './sound.mjs';
 
@@ -44,7 +44,57 @@ const catalog = await Promise.all(['cards', 'teams', 'packs', 'rarities', 'art',
     return null;
   });
 
-if (catalog) start(catalog);
+// Keep decoded images alive across the reveal, album and detail views.
+async function loadArtwork(catalog) {
+  const paths = new Set();
+  for (const card of catalog.cards.values()) {
+    const art = artFor(catalog, card);
+    paths.add(art.image).add(art.portrait).add(themeFor(catalog, card).badge);
+  }
+  for (const pack of catalog.packs.values()) {
+    const team = catalog.teams[pack.team];
+    paths.add(team?.badges[team.mark] ?? `assets/pack/${pack.mark}.png`);
+  }
+  const ready = new Map();
+  catalog.images = ready;
+  main.innerHTML = '<section class="loading-art" role="status"><b>赛场卡册</b><progress aria-label="加载插画"></progress><span></span></section>';
+  const bar = main.querySelector('progress');
+  const label = main.querySelector('span');
+  bar.max = paths.size;
+  function update() {
+    bar.value = ready.size;
+    label.textContent = `加载插画 · ${Math.floor(100 * ready.size / paths.size)}%`;
+  }
+  update();
+  while (ready.size < paths.size) {
+    const missing = [...paths].filter(path => !ready.has(path));
+    await Promise.allSettled(missing.map(async path => {
+      const image = new Image();
+      image.src = new URL('../' + path, import.meta.url).href;
+      let timer;
+      try {
+        await Promise.race([image.decode(), new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('加载超时')), 20000);
+        })]);
+        ready.set(path, image);
+        update();
+      } finally { clearTimeout(timer); }
+    }));
+    if (ready.size < paths.size) {
+      const retry = document.createElement('button');
+      retry.className = 'primary';
+      retry.textContent = '重新加载剩余插画';
+      label.after(retry);
+      await new Promise(resolve => retry.onclick = resolve);
+      retry.remove();
+    }
+  }
+}
+
+if (catalog) {
+  await loadArtwork(catalog);
+  start(catalog);
+}
 
 function start(catalog) {
   const repository = makeRepository(catalog);
@@ -69,6 +119,13 @@ function start(catalog) {
   let marketTimer;
   let market;
   let albumSection = location.hash === '#history' ? '抽卡记录' : '卡牌';
+  const expanded = new Set();
+  main.addEventListener('toggle', event => {
+    const section = event.target;
+    if (!section.isConnected || !section.dataset.series) return;
+    if (section.open) expanded.add(section.dataset.series);
+    else expanded.delete(section.dataset.series);
+  }, true);
   let album = { owned: 'all', rarity: 'all', team: 'all' };
   let drag = null;
   let tearFrame = 0;
@@ -211,14 +268,35 @@ function start(catalog) {
     if (albumSection !== '卡牌') return `${title}${tabs}${collectionPage()}`;
     const output = [...catalog.cards.values()].filter(card => (album.rarity === 'all' || card.rarity === album.rarity)
       && (album.team === 'all' || card.team === album.team) && (album.owned === 'all' || stats.counts.has(card.id)));
+    const filter = (key, title, choices) => {
+      const active = album[key] !== 'all';
+      const text = active ? choices.find(([id]) => id === album[key])?.[1] : title;
+      return `<label class="filter-chip${active ? ' chosen' : ''}"><b>${esc(text)}</b>
+        <select data-filter="${key}" aria-label="${title}">${chooseOption('all', album[key], '全部' + title)}
+        ${choices.map(([id,name]) => chooseOption(id,album[key],name)).join('')}</select></label>`;
+    };
     const toolbar = `<div class="filters" aria-label="图鉴筛选">
-      <label>收录<select data-filter="owned">${chooseOption('all', album.owned, '全部')}${chooseOption('owned', album.owned, '已收录')}</select></label>
-      <label>稀有度<select data-filter="rarity">${chooseOption('all', album.rarity, '全部')}${catalog.rules.tiers.map(tier => chooseOption(tier, album.rarity, tier)).join('')}</select></label>
-      <label>战队<select data-filter="team">${chooseOption('all', album.team, '全部')}${Object.entries(catalog.teams).map(([id, team]) => chooseOption(id, album.team, team.name)).join('')}</select></label>
-    </div>`;
-    return `${title}${tabs}
-      ${toolbar}<div class="cards-grid">${output.map(card => cardTile(card, catalog, stats.counts.has(card.id) ? '×' + stats.counts.get(card.id) : '未收录')).join('')}</div>
-      ${output.length ? '' : '<p class="empty">这个筛选下还没有卡片。<a href="#open">去开包</a></p>'}`;
+      ${filter('owned','收录',[['owned','已收录']])}
+      ${filter('rarity','稀有度',catalog.rules.tiers.map(t => [t,t]))}
+      ${filter('team','战队',Object.entries(catalog.teams).map(([id,t]) => [id,t.name]))}</div>`;
+    const groups = new Map();
+    for (const card of output) {
+      if (!groups.has(card.year)) groups.set(card.year, []);
+      groups.get(card.year).push(card);
+    }
+    const sections = [...groups].sort(([a],[b]) => b-a).map(([year,cards]) => {
+      const collected = cards.filter(c => stats.counts.has(c.id));
+      const covers = [...cards].sort((a,b) => Number(stats.counts.has(b.id))-Number(stats.counts.has(a.id))).slice(0,3);
+      return `<details class="series" data-series="${year}"${expanded.has(String(year)) ? ' open' : ''}>
+        <summary><span class="deck-art" aria-hidden="true">${covers.map(c => cardFace(c,catalog)).join('')}</span>
+        <span class="series-title"><strong>${year} 赛季</strong>
+        <span>已收录 ${collected.length} / ${cards.length}</span></span>
+        <span class="series-toggle" aria-hidden="true"></span></summary>
+        <div class="cards-grid">${cards.map(card => cardTile(card, catalog,
+          stats.counts.has(card.id) ? '×' + stats.counts.get(card.id) : '未收录')).join('')}</div>
+      </details>`;
+    }).join('');
+    return `${title}${tabs}${toolbar}<div class="series-list">${sections || '<p class="empty">暂无匹配卡片</p>'}</div>`;
   }
 
   function collectionPage() {
@@ -465,15 +543,6 @@ function start(catalog) {
     stage.classList.add('play-launch');
   }
 
-  function prepareCard(card) {
-    const art = artFor(catalog, card);
-    for (const path of [art.image, art.portrait, themeFor(catalog, card).badge]) {
-      const image = new Image();
-      image.src = new URL('../' + path, import.meta.url).href;
-      void image.decode().catch(() => {});
-    }
-  }
-
   async function open(count, keyboard = false) {
     if (busy || storageProblem || phase !== 'idle') return;
     const from = tearProgress;
@@ -509,8 +578,6 @@ function start(catalog) {
 
   async function launchCard(kind, keyboard, from = 1, opened = 0) {
     const { card, copies } = receipt.results[index];
-    prepareCard(card);
-    if (receipt.results[index + 1]) prepareCard(receipt.results[index + 1].card);
     const cue = card.rarity === 'UR' ? 'ultra' : card.rarity === 'SSR' ? 'rare' : 'flip';
     launchKind = kind;
     phase = reduced() || page !== 'open' ? 'revealed' : 'launching';
@@ -751,6 +818,7 @@ function start(catalog) {
     const setting = changed.dataset.setting;
     if (filter) {
       album[filter] = changed.value;
+      expanded.clear();
       render();
       focus(`[data-filter="${filter}"]`);
     }
