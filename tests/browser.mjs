@@ -173,12 +173,19 @@ try {
   assertSameCard(standing, await desktop.locator('.reveal-card > button.card-tile').boundingBox());
   assert.equal(await desktop.locator('.rare-reveal .card-face').getAttribute('data-tier'), 'UR');
   assert.equal(await desktop.locator('.reveal-card .card-status').textContent(), '新卡');
+  assert.ok(await namedButton(desktop, '开十包').isVisible());
+  assert.match(await desktop.locator('.hero-head p').textContent(), /已收录 1 \/ 20 张/);
   await desktop.locator('.reveal-card button').click();
   assert.ok(await desktop.getByRole('dialog').isVisible());
   await desktop.keyboard.press('Escape');
   await nav(desktop, '图鉴').click();
   await desktop.getByRole('heading', { name: '收藏图鉴' }).waitFor();
   assert.equal(await desktop.locator('.cards-grid .card-face').count(), 20);
+  await desktop.locator('[data-filter="owned"]').selectOption('missing');
+  assert.equal(await desktop.locator('.cards-grid .card-face').count(), 19);
+  await desktop.locator('[data-filter="owned"]').selectOption('owned');
+  assert.equal(await desktop.locator('.cards-grid .card-face').count(), 1);
+  await desktop.locator('[data-filter="owned"]').selectOption('all');
   await fit(desktop);
   await screenshot(desktop, '05-desktop-album');
   const shownPortraits = new Set();
@@ -208,6 +215,9 @@ try {
       assert.deepEqual(await background.evaluate(img => [img.naturalWidth, img.naturalHeight]), [88, 64]);
     }
     await control.click();
+    const cardOdds = desktop.getByRole('region', { name: '单卡获取概率' });
+    assert.ok(await cardOdds.getByText('基础卡包', { exact: false }).isVisible());
+    assert.ok(await cardOdds.locator('dd').count() >= 1);
     if (scene?.source) assert.equal(await desktop.getByRole('dialog').getByRole('link', { name: `${scene.name} ↗`, exact: true }).getAttribute('href'), scene.source);
     if (card.serial === 2) await screenshot(desktop, '04-desktop-detail');
     const output = await download(desktop, () => desktop.getByRole('button', { name: '保存分享图' }).click());

@@ -152,6 +152,17 @@ export function probabilities(catalog, pack, level) {
   return start.map((weight, i) => (weight + (mature[i] - weight) * progress) / 100);
 }
 
+// The tier is sampled first, then every card in that tier is equally likely.
+export function cardProbability(catalog, pack, cardId, level) {
+  if (!pack || pack.closed) return 0;
+  const card = catalog.cards.get(cardId);
+  if (!card) return 0;
+  const tier = catalog.rules.tiers.indexOf(card.rarity);
+  const pool = pack.pools[tier];
+  if (!pool?.some(candidate => candidate.id === cardId)) return 0;
+  return probabilities(catalog, pack, level)[tier] / pool.length;
+}
+
 function pickTier(weights, random) {
   let cursor = random();
   for (let i = 0; i < weights.length; i++) {
