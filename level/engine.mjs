@@ -13,6 +13,24 @@ export const serialize=save=>checkSize(JSON.stringify(save));
 
 export const emptySave = () => ({ version: SAVE_VERSION, ledger: [], settings: { sound: true, motion: 'system' }, pack: 'base', market: { window: null, claims: [], past: [] } });
 
+// V0.2.1 records have no era tag. Keep this release recipe immutable.
+// Register the next release here before changing its rules again.
+const original = {
+  specials: ['champion','heritage','fmvp','team-ag','team-ttg','lane-clash','lane-jungle','lane-mid','lane-farm','lane-roam'].map(id=>({id})),
+  rules: { xpPerLevel:10, xpPerCard:[1,2,4,8,16], bonusPacks:['champion','fmvp'],
+    market:{rotationSize:4,xpPerCard:1} }
+};
+function recipe({specials,rules:r}) {
+  return JSON.stringify([specials.map(p=>p.id),r.xpPerLevel,r.xpPerCard,r.bonusPacks,r.market.rotationSize,r.market.xpPerCard]);
+}
+function history(catalog, record) {
+  if (record.era === undefined) return original;
+  if (record.era === 2 && catalog.era === 2) return catalog;
+  throw new Error('未知存档规则版本');
+}
+const stamp = record => record.era === undefined ? {} : {era:record.era};
+const grant = m => ({window:m.window, claims:[...m.claims], ...stamp(m)});
+
 export function validateSave(value, catalog) {
   if (!value || ![1, 2, SAVE_VERSION].includes(value.version) || !Array.isArray(value.ledger) || !catalog.packs.has(value.pack)
       || typeof value.settings?.sound !== 'boolean' || !['system', 'full', 'reduced'].includes(value.settings?.motion)) {
@@ -28,9 +46,11 @@ export function validateSave(value, catalog) {
   if (!Array.isArray(past) || (market.window === null && past.length)) throw new Error('存档缺少市场记录');
   let last = -1;
   for (const entry of [...past, ...(market.window === null ? [] : [market])]) {
+    if (!entry) throw new Error('存档含有无效市场记录');
+    const rotation = history(catalog,entry);
     if (!Number.isSafeInteger(entry?.window) || entry.window <= last || entry.window > market.window ||
         !Array.isArray(entry.claims) || entry.claims.length > quota ||
-        entry.claims.some(id => !offeredAt(catalog, entry.window).has(id))) throw new Error('存档含有无效市场记录');
+        entry.claims.some(id => !offeredAt(rotation, entry.window).has(id))) throw new Error('存档含有无效市场记录');
     last = entry.window;
   }
   const stock = new Map();
@@ -47,7 +67,8 @@ export function validateSave(value, catalog) {
       throw new Error('存档含有无效抽卡记录');
     }
     ids.add(batch.id);
-    const record = { id: batch.id, pack: batch.pack, at: batch.at, cards: [...batch.cards] };
+    const policy = history(catalog,batch);
+    const record = { ...stamp(batch), id: batch.id, pack: batch.pack, at: batch.at, cards: [...batch.cards] };
     const special = batch.pack !== 'base';
     const window = marketWindow(catalog, batch.at);
     // Before market quotas existed, v1 draws carried no window. V2 exports
@@ -55,7 +76,7 @@ export function validateSave(value, catalog) {
     const preMarket = value.version === 2 && special && batch.window === undefined;
     const legacy = preMarket ? 1 : migrating ? value.version : batch.legacy;
     if (legacy !== undefined) {
-      if (modern || ![1,2].includes(legacy) || batch.rewards !== undefined) throw new Error('旧存档记录异常');
+      if (batch.era !== undefined || modern || ![1,2].includes(legacy) || batch.rewards !== undefined) throw new Error('旧存档记录异常');
       record.legacy = legacy;
     } else modern = true;
     if ((!special || legacy === 1) && batch.window !== undefined) throw new Error('基础包不消耗库存');
@@ -73,7 +94,7 @@ export function validateSave(value, catalog) {
     }
     const before = xp;
     for (const id of record.cards) xp += cardXp(record, id, catalog);
-    const pools = legacy ? [] : rewardPools(catalog, before, xp);
+    const pools = legacy ? [] : rewardPools(policy, before, xp);
     const prizes = batch.rewards ?? [];
     if (!Array.isArray(prizes) || prizes.length !== pools.length || pools.some((pool,i) => !pool.includes(prizes[i]))) {
       throw new Error('存档含有无效升级奖励');
@@ -83,7 +104,7 @@ export function validateSave(value, catalog) {
     return record;
   });
   const pack = catalog.packs.get(value.pack).closed ? 'base' : value.pack;
-  return { version: SAVE_VERSION, ledger, settings: { sound: value.settings.sound, motion: value.settings.motion }, pack, market: { window: market.window, claims: [...market.claims], past: past.map(({ window, claims }) => ({ window, claims: [...claims] })) } };
+  return { version: SAVE_VERSION, ledger, settings: { sound: value.settings.sound, motion: value.settings.motion }, pack, market: { ...grant(market), past: past.map(grant) } };
 }
 
 export function parseSave(text, catalog) {
@@ -133,7 +154,9 @@ export function createCatalog(cards, teams, packs, rules) {
   if (!Array.isArray(rules.bonusPacks) || !rules.bonusPacks.length ||
       rules.bonusPacks.some(id => id === 'base' || !packMap.has(id))) throw new Error('升级奖励配置无效');
   if (!packMap.has('base')) throw new Error('缺少基础卡包');
-  return { cards: unique(cards), teams, packs: packMap, rules, specials: byPack.filter(pack => pack.id !== 'base' && !pack.closed) };
+  const catalog = { cards: unique(cards), teams, packs: packMap, rules, specials: byPack.filter(pack => pack.id !== 'base' && !pack.closed) };
+  if (recipe(catalog) !== recipe(original)) catalog.era = 2;
+  return catalog;
 }
 
 function marketWindow(catalog, at) {
@@ -152,9 +175,10 @@ function credit(stock, id, delta = 1) {
 }
 
 function cardXp(batch, id, catalog) {
-  if (batch.pack !== 'base' && batch.legacy !== 1) return catalog.rules.market.xpPerCard;
+  const {rules} = history(catalog,batch);
+  if (batch.pack !== 'base' && batch.legacy !== 1) return rules.market.xpPerCard;
   const tier = catalog.rules.tiers.indexOf(catalog.cards.get(id).rarity);
-  return (batch.legacy ? [1,2,3,5,8] : catalog.rules.xpPerCard)[tier];
+  return (batch.legacy ? [1,2,3,5,8] : rules.xpPerCard)[tier];
 }
 
 function rewardPools(catalog, before, after) {
@@ -184,7 +208,8 @@ export function marketStatus(save, catalog, at = Date.now()) {
     if (batch.window !== undefined && (!batch.legacy || retained.has(batch.window))) credit(stock,batch.pack,-batch.cards.length);
     for (const id of batch.rewards ?? []) credit(stock,id);
   }
-  const offered = offeredAt(catalog, window);
+  const rotation = save.market.window === window ? history(catalog, save.market) : catalog;
+  const offered = offeredAt(rotation, window);
   return { window, claims, stock, offered, remaining: frozen ? 0 : rules.claims - claims.length,
     next: Math.min(8.64e15, (Math.max(window, save.market.window ?? window) + 1) * rules.hours * 3_600_000), frozen };
 }
@@ -194,8 +219,8 @@ export function claimPack(save, catalog, packId, at = Date.now()) {
   if (!status.offered.has(packId)) throw new Error('本轮没有开放这个卡包');
   if (!status.remaining) throw new Error('本轮领取额度已用完');
   const past = save.market.window !== null && status.window !== save.market.window
-    ? [...save.market.past, { window: save.market.window, claims: save.market.claims }] : save.market.past;
-  return { ...save, pack: packId, market: { past, window: status.window, claims: [...status.claims, packId] } };
+    ? [...save.market.past, grant(save.market)] : save.market.past;
+  return { ...save, pack: packId, market: { ...stamp(status.window === save.market.window ? save.market : catalog), past, window: status.window, claims: [...status.claims, packId] } };
 }
 
 export function tally(save, catalog, limit = save.ledger.length) {
@@ -258,7 +283,7 @@ export function draw(save, catalog, { packId, count, random = Math.random, id = 
     runningXp += market ? catalog.rules.market.xpPerCard : catalog.rules.xpPerCard[tier];
     return { card, copies };
   });
-  const batch = { id, pack: pack.id, at, cards: results.map(result => result.card.id) };
+  const batch = { ...stamp(catalog), id, pack: pack.id, at, cards: results.map(result => result.card.id) };
   if (market) batch.window = market.window;
   const pools = rewardPools(catalog, xp, runningXp);
   if (pools.length) batch.rewards = pools.map(pool => pool[Math.floor(random() * pool.length)]);
