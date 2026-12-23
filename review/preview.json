@@ -1,0 +1,2346 @@
+{
+  "cards": [
+    {
+      "id": "yinuo-kpl2024s2-10027",
+      "serial": 1,
+      "playerId": "924F7C93F262FC99443B7C27E9A3D6AA",
+      "name": "一诺",
+      "seasonId": "KPL2024S2",
+      "season": "2024年KPL夏季赛",
+      "year": 2024,
+      "team": "10027",
+      "lane": "发育路",
+      "rarity": "SSR",
+      "games": 84,
+      "portrait": "assets/portraits/yinuo-10027.png",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "司空震",
+        "后羿",
+        "孙尚香",
+        "戈娅"
+      ],
+      "honors": [
+        "总决赛冠军首发"
+      ],
+      "tags": [
+        "champion"
+      ],
+      "story": "成都 AG 在总决赛以 4 比 1 战胜苏州 KSG，捧起队史第二座银龙杯。",
+      "source": {
+        "championEvent": "KPL2024S2",
+        "report": "https://www.ithome.com/0/796/264.htm"
+      }
+    },
+    {
+      "id": "fly-kpl2023s1-10001",
+      "serial": 2,
+      "playerId": "81AEA3A32BA205D61F400FA612808490",
+      "name": "Fly",
+      "seasonId": "KPL2023S1",
+      "season": "2023年KPL春季赛",
+      "year": 2023,
+      "team": "10001",
+      "lane": "对抗路",
+      "rarity": "UR",
+      "games": 69,
+      "portrait": "assets/portraits/fly-10001.png",
+      "heroes": [
+        "关羽",
+        "吕布",
+        "夏侯惇",
+        "夏洛特",
+        "姬小满",
+        "庄周"
+      ],
+      "honors": [
+        "总决赛冠军首发",
+        "总决赛最有价值选手"
+      ],
+      "tags": [
+        "champion",
+        "fmvp"
+      ],
+      "story": "重庆狼队在总决赛以 4 比 1 战胜北京 WB，Fly 获得总决赛最有价值选手。",
+      "source": {
+        "championEvent": "KPL2023S1",
+        "report": "https://m.bjnews.com.cn/detail/1683985680169391.html"
+      }
+    },
+    {
+      "id": "qingrong-kpl2021s1-10007",
+      "serial": 3,
+      "playerId": "B9134A31BCF50E4600D1DEDFB79A2735",
+      "name": "清融",
+      "seasonId": "KPL2021S1",
+      "season": "2021KPL春季赛",
+      "year": 2021,
+      "team": "10007",
+      "lane": "中路",
+      "rarity": "SSR",
+      "games": 80,
+      "portrait": "assets/portraits/qingrong-10007.png",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "周瑜",
+        "墨子",
+        "姜子牙",
+        "嫦娥"
+      ],
+      "honors": [
+        "总决赛冠军首发",
+        "总决赛最有价值选手"
+      ],
+      "tags": [
+        "champion",
+        "fmvp"
+      ],
+      "story": "南京 Hero 久竞以 4 比 3 战胜广州 TTG。清融继冬冠杯后，再次获得总决赛最有价值选手。",
+      "source": {
+        "championEvent": "KPL2021S1",
+        "report": "https://finance.sina.cn/2021-06-27/detail-ikqciyzk2060781.d.html"
+      }
+    },
+    {
+      "id": "nuanyang-l20200003-10003",
+      "serial": 4,
+      "playerId": "B61E31C87EB42BE852DEADE5273AB0DE",
+      "name": "暖阳",
+      "seasonId": "L20200003",
+      "season": "2020世界冠军杯正赛",
+      "year": 2020,
+      "team": "10003",
+      "lane": "打野",
+      "rarity": "SR",
+      "games": 34,
+      "portrait": "assets/portraits/nuanyang-10003.png",
+      "heroes": [
+        "兰陵王",
+        "娜可露露",
+        "李白",
+        "橘右京",
+        "百里玄策",
+        "裴擒虎"
+      ],
+      "honors": [
+        "总决赛冠军首发",
+        "总决赛最有价值选手"
+      ],
+      "tags": [
+        "champion",
+        "fmvp"
+      ],
+      "story": "TS 在世冠总决赛连赢四局逆转 DYG，暖阳获得该届总决赛最有价值选手。",
+      "source": {
+        "championEvent": "KCC2020",
+        "report": "https://www.ttplus.cn/publish/app/data/2020/08/17/332020/os_news.html"
+      }
+    },
+    {
+      "id": "cat-kpl2023s1-10031",
+      "serial": 5,
+      "playerId": "A25A35A18EE5DC93117789871D929E83",
+      "name": "Cat",
+      "seasonId": "KPL2023S1",
+      "season": "2023年KPL春季赛",
+      "year": 2023,
+      "team": "10031",
+      "lane": "游走",
+      "rarity": "SR",
+      "games": 85,
+      "portrait": "assets/portraits/cat-10031.png",
+      "heroes": [
+        "兰陵王",
+        "刘邦",
+        "墨子",
+        "大乔",
+        "太乙真人",
+        "孙膑"
+      ],
+      "honors": [],
+      "tags": [],
+      "story": "",
+      "source": {
+        "championEvent": null,
+        "report": null
+      }
+    },
+    {
+      "id": "huahai-kpl2022s1-10006",
+      "serial": 6,
+      "playerId": "6317ACA4810A9CE2501FA24B0050C02F",
+      "name": "花海",
+      "seasonId": "KPL2022S1",
+      "season": "2022年KPL春季赛",
+      "year": 2022,
+      "team": "10006",
+      "lane": "打野",
+      "rarity": "SSR",
+      "games": 78,
+      "portrait": "assets/portraits/huahai-10006.png",
+      "heroes": [
+        "云缨",
+        "娜可露露",
+        "暃",
+        "橘右京",
+        "澜",
+        "裴擒虎"
+      ],
+      "honors": [
+        "总决赛冠军首发"
+      ],
+      "tags": [
+        "champion"
+      ],
+      "story": "2022 春决在线上举行，武汉 eStarPro 以 4 比 0 击败重庆狼队夺冠。",
+      "source": {
+        "championEvent": "KPL2022S1",
+        "report": "https://app.bjtitle.com/8816/newshow.php?did=867950049830928&mood=&newsid=6152562&typeid=3&uid=0"
+      }
+    },
+    {
+      "id": "wuwei-kcc2020w-10007",
+      "serial": 7,
+      "playerId": "F95EE73A43207678BF73129A2717E243",
+      "name": "无畏",
+      "seasonId": "KCC2020W",
+      "season": "2020冬季冠军杯",
+      "year": 2020,
+      "team": "10007",
+      "lane": "打野",
+      "rarity": "R",
+      "games": 26,
+      "portrait": "assets/portraits/wuwei-10007.png",
+      "heroes": [],
+      "honors": [
+        "总决赛冠军首发"
+      ],
+      "tags": [
+        "champion"
+      ],
+      "story": "南京 Hero 久竞在深圳举行的冬冠杯决赛中以 4 比 1 击败深圳 DYG，捧起冰凤凰杯。",
+      "source": {
+        "championEvent": "KCC2020W",
+        "report": "https://www.thepaper.cn/newsDetail_forward_10917636"
+      }
+    },
+    {
+      "id": "xiaopang-kpl2022s2-10001",
+      "serial": 8,
+      "playerId": "32A60408B2D697ABC6F8F84919412C37",
+      "name": "小胖",
+      "seasonId": "KPL2022S2",
+      "season": "2022年KPL夏季赛",
+      "year": 2022,
+      "team": "10001",
+      "lane": "打野",
+      "rarity": "UR",
+      "games": 51,
+      "portrait": "assets/portraits/xiaopang-10001.png",
+      "heroes": [
+        "娜可露露",
+        "宫本武藏",
+        "曜",
+        "曹操",
+        "橘右京",
+        "澜"
+      ],
+      "honors": [
+        "总决赛冠军首发",
+        "总决赛最有价值选手"
+      ],
+      "tags": [
+        "champion",
+        "fmvp"
+      ],
+      "story": "重庆狼队以 4 比 2 战胜武汉 eStarPro，打野选手小胖获得总决赛最有价值选手。",
+      "source": {
+        "championEvent": "KPL2022S2",
+        "report": "https://www.sina.cn/news/detail/5339029186808944.html"
+      }
+    },
+    {
+      "id": "jiuwei-kpl2021s1-10017",
+      "serial": 9,
+      "playerId": "5CAC8191AF8F3503F7D7C9B3A3D5D171",
+      "name": "九尾",
+      "seasonId": "KPL2021S1",
+      "season": "2021KPL春季赛",
+      "year": 2021,
+      "team": "10017",
+      "lane": "中路",
+      "rarity": "R",
+      "games": 85,
+      "portrait": "assets/portraits/jiuwei-10017.png",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "元歌",
+        "周瑜",
+        "墨子",
+        "姜子牙"
+      ],
+      "honors": [
+        "赛季亚军"
+      ],
+      "tags": [],
+      "story": "九尾与钎城随广州 TTG 打进春季总决赛，球队在巅峰对决后以 3 比 4 惜败南京 Hero 久竞。",
+      "source": {
+        "championEvent": null,
+        "report": "https://k.sina.cn/article_5497953930_147b41e8a001011odo.html"
+      }
+    },
+    {
+      "id": "qiancheng-kpl2021s1-10017",
+      "serial": 10,
+      "playerId": "B85FF8B85DEC3E142B8FD38CF06AE36F",
+      "name": "钎城",
+      "seasonId": "KPL2021S1",
+      "season": "2021KPL春季赛",
+      "year": 2021,
+      "team": "10017",
+      "lane": "发育路",
+      "rarity": "N",
+      "games": 85,
+      "portrait": "assets/portraits/qiancheng-10017.png",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "廉颇",
+        "李元芳",
+        "澜",
+        "狄仁杰"
+      ],
+      "honors": [
+        "赛季亚军"
+      ],
+      "tags": [],
+      "story": "钎城与九尾随广州 TTG 打进春季总决赛，球队与南京 Hero 久竞打满七局，获得亚军。",
+      "source": {
+        "championEvent": null,
+        "report": "https://k.sina.cn/article_5497953930_147b41e8a001011odo.html"
+      }
+    },
+    {
+      "id": "laoshuai-l20190004-10027",
+      "serial": 11,
+      "playerId": "BTL老帅",
+      "name": "老帅",
+      "seasonId": "L20190004",
+      "season": "2019KPL秋季赛",
+      "year": 2019,
+      "team": "10027",
+      "lane": "中路",
+      "rarity": "UR",
+      "games": 79,
+      "portrait": "assets/portraits/laoshuai-10027.png",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "周瑜",
+        "墨子",
+        "妲己",
+        "姜子牙"
+      ],
+      "honors": [
+        "总决赛冠军首发",
+        "总决赛最有价值选手"
+      ],
+      "tags": [
+        "champion",
+        "fmvp"
+      ],
+      "story": "AG 超玩会以 4 比 1 击败 QGhappy，拿下队史首座 KPL 冠军。老帅获颁总决赛最有价值选手奖杯。",
+      "source": {
+        "championEvent": "KPL2019S2",
+        "report": "https://tyj.wuhan.gov.cn/zwgk_47/tydt/202001/t20200114_803756.html"
+      }
+    },
+    {
+      "id": "jiucheng-l20200001-10008",
+      "serial": 12,
+      "playerId": "919D5E5E2A9039A5E7393859C9B4E012",
+      "name": "久诚",
+      "seasonId": "L20200001",
+      "season": "2020KPL春季赛",
+      "year": 2020,
+      "team": "10008",
+      "lane": "中路",
+      "rarity": "SR",
+      "games": 76,
+      "portrait": "assets/portraits/jiucheng-10008.png",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "元歌",
+        "周瑜",
+        "墨子",
+        "夏侯惇"
+      ],
+      "honors": [],
+      "tags": [],
+      "story": "",
+      "source": {
+        "championEvent": null,
+        "report": null
+      }
+    },
+    {
+      "id": "adou-l20200001-10003",
+      "serial": 13,
+      "playerId": "6D54271544D17B374436D7189EEBC522",
+      "name": "阿豆",
+      "seasonId": "L20200001",
+      "season": "2020KPL春季赛",
+      "year": 2020,
+      "team": "10003",
+      "lane": "游走",
+      "rarity": "R",
+      "games": 90,
+      "portrait": "assets/portraits/adou-10003.png",
+      "heroes": [
+        "刘禅",
+        "刘邦",
+        "墨子",
+        "大乔",
+        "太乙真人",
+        "孙膑"
+      ],
+      "honors": [
+        "总决赛冠军首发"
+      ],
+      "tags": [
+        "champion"
+      ],
+      "story": "",
+      "source": {
+        "championEvent": "KPL2020S1",
+        "report": null
+      }
+    },
+    {
+      "id": "dashuai-kpl2024s2-10027",
+      "serial": 14,
+      "playerId": "2B8B4F16F808BA4F7BB5D862DBB85C89",
+      "name": "大帅",
+      "seasonId": "KPL2024S2",
+      "season": "2024年KPL夏季赛",
+      "year": 2024,
+      "team": "10027",
+      "lane": "游走",
+      "rarity": "SR",
+      "games": 84,
+      "portrait": "assets/portraits/dashuai-10027.png",
+      "heroes": [
+        "刘邦",
+        "墨子",
+        "大乔",
+        "太乙真人",
+        "孙膑",
+        "少司缘"
+      ],
+      "honors": [
+        "总决赛冠军首发"
+      ],
+      "tags": [
+        "champion"
+      ],
+      "story": "成都 AG 曾在胜者组决赛以 3 比 4 负于苏州 KSG，两队总决赛再遇时，成都 AG 以 4 比 1 赢下冠军。",
+      "source": {
+        "championEvent": "KPL2024S2",
+        "report": "https://www.ithome.com/0/796/264.htm"
+      }
+    },
+    {
+      "id": "fly-kpl2024s2-10018",
+      "serial": 15,
+      "playerId": "81AEA3A32BA205D61F400FA612808490",
+      "name": "Fly",
+      "seasonId": "KPL2024S2",
+      "season": "2024年KPL夏季赛",
+      "year": 2024,
+      "team": "10018",
+      "lane": "对抗路",
+      "rarity": "R",
+      "games": 86,
+      "portrait": "assets/portraits/fly-10018.png",
+      "heroes": [
+        "亚连",
+        "关羽",
+        "刘邦",
+        "夏洛特",
+        "大司命",
+        "姬小满"
+      ],
+      "honors": [],
+      "tags": [],
+      "story": "",
+      "source": {
+        "championEvent": null,
+        "report": null
+      }
+    },
+    {
+      "id": "jiuwei-kpl2024s2-10031",
+      "serial": 16,
+      "playerId": "5CAC8191AF8F3503F7D7C9B3A3D5D171",
+      "name": "九尾",
+      "seasonId": "KPL2024S2",
+      "season": "2024年KPL夏季赛",
+      "year": 2024,
+      "team": "10031",
+      "lane": "中路",
+      "rarity": "N",
+      "games": 44,
+      "portrait": "assets/portraits/jiuwei-10031.png",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "元流之子(法师)",
+        "大乔",
+        "干将莫邪",
+        "弈星"
+      ],
+      "honors": [],
+      "tags": [],
+      "story": "",
+      "source": {
+        "championEvent": null,
+        "report": null
+      }
+    },
+    {
+      "id": "qiancheng-kpl2024s2-10008",
+      "serial": 17,
+      "playerId": "B85FF8B85DEC3E142B8FD38CF06AE36F",
+      "name": "钎城",
+      "seasonId": "KPL2024S2",
+      "season": "2024年KPL夏季赛",
+      "year": 2024,
+      "team": "10008",
+      "lane": "发育路",
+      "rarity": "N",
+      "games": 43,
+      "portrait": "assets/portraits/qiancheng-10008.png",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "司空震",
+        "后羿",
+        "孙尚香",
+        "敖隐"
+      ],
+      "honors": [],
+      "tags": [],
+      "story": "",
+      "source": {
+        "championEvent": null,
+        "report": null
+      }
+    },
+    {
+      "id": "adou-kpl2024s2-10016",
+      "serial": 18,
+      "playerId": "6D54271544D17B374436D7189EEBC522",
+      "name": "阿豆",
+      "seasonId": "KPL2024S2",
+      "season": "2024年KPL夏季赛",
+      "year": 2024,
+      "team": "10016",
+      "lane": "游走",
+      "rarity": "N",
+      "games": 65,
+      "portrait": "assets/portraits/adou-10016.png",
+      "heroes": [
+        "墨子",
+        "大乔",
+        "太乙真人",
+        "孙膑",
+        "庄周",
+        "廉颇"
+      ],
+      "honors": [],
+      "tags": [],
+      "story": "",
+      "source": {
+        "championEvent": null,
+        "report": null
+      }
+    },
+    {
+      "id": "qingrong-kpl2022s2-10006",
+      "serial": 19,
+      "playerId": "B9134A31BCF50E4600D1DEDFB79A2735",
+      "name": "清融",
+      "seasonId": "KPL2022S2",
+      "season": "2022年KPL夏季赛",
+      "year": 2022,
+      "team": "10006",
+      "lane": "中路",
+      "rarity": "N",
+      "games": 80,
+      "portrait": "assets/portraits/qingrong-10006.png",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "周瑜",
+        "姜子牙",
+        "嫦娥",
+        "嬴政"
+      ],
+      "honors": [],
+      "tags": [],
+      "story": "",
+      "source": {
+        "championEvent": null,
+        "report": null
+      }
+    },
+    {
+      "id": "qingqing-kpl2023s2-10017",
+      "serial": 20,
+      "playerId": "7E1379DA0DE522674BE6D3D950792E19",
+      "name": "清清",
+      "seasonId": "KPL2023S2",
+      "season": "2023年KPL夏季赛",
+      "year": 2023,
+      "team": "10017",
+      "lane": "对抗路",
+      "rarity": "R",
+      "games": 76,
+      "portrait": "assets/portraits/qingqing-10017.png",
+      "heroes": [
+        "亚连",
+        "关羽",
+        "刘邦",
+        "吕布",
+        "夏洛特",
+        "姬小满"
+      ],
+      "honors": [
+        "总决赛冠军首发"
+      ],
+      "tags": [
+        "champion"
+      ],
+      "story": "广州 TTG 在夏决以 4 比 2 击败重庆狼队，拿到队史首冠。清清首局使用蒙恬。",
+      "source": {
+        "championEvent": "KPL2023S2",
+        "report": "https://www.thepaper.cn/newsDetail_forward_24563017"
+      }
+    },
+    {
+      "playerId": "A25A35A18EE5DC93117789871D929E83",
+      "id": "v03-05374e46e535e2eb",
+      "serial": 21,
+      "name": "Cat",
+      "team": "10006",
+      "seasonId": "L20190001",
+      "season": "2019KPL春季赛",
+      "games": 79,
+      "lane": "游走",
+      "rarity": "UR",
+      "heroes": [],
+      "honors": [
+        "总决赛最有价值选手",
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "7D1D29C1629432D8FA2E1CE299D1DF0C",
+      "id": "v03-f26621354cd81cba",
+      "serial": 22,
+      "name": "小义",
+      "team": "10008",
+      "seasonId": "KPL2020S2",
+      "season": "2020KPL秋季赛",
+      "games": 65,
+      "lane": "打野",
+      "rarity": "SSR",
+      "heroes": [],
+      "honors": [
+        "总决赛最有价值选手",
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "217E45134E48B0E55522590E23FFE479",
+      "id": "v03-50aa568c5f3351ad",
+      "serial": 23,
+      "name": "神人",
+      "team": "10003",
+      "seasonId": "L20200001",
+      "season": "2020KPL春季赛",
+      "games": 90,
+      "lane": "对抗路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "F1B2BA5A27FE61518DCC510C73288D9C",
+      "id": "v03-eeb9f140ec68ed93",
+      "serial": 24,
+      "name": "千世",
+      "team": "10003",
+      "seasonId": "L20200001",
+      "season": "2020KPL春季赛",
+      "games": 87,
+      "lane": "中路",
+      "rarity": "R",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "5D73362D8689CDE756564426B11DF410",
+      "id": "v03-f3d7ac0b944805e3",
+      "serial": 25,
+      "name": "诗酒",
+      "team": "10003",
+      "seasonId": "L20200001",
+      "season": "2020KPL春季赛",
+      "games": 62,
+      "lane": "发育路",
+      "rarity": "SR",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "9F13A5F29B96662F5C16147FB67AB955",
+      "id": "v03-7bf3d58b46d6e9ea",
+      "serial": 26,
+      "name": "星痕",
+      "team": "10007",
+      "seasonId": "KPL2021S1",
+      "season": "2021KPL春季赛",
+      "games": 80,
+      "lane": "对抗路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "173D32D798D7CA169EB60BE1B0D4E4FB",
+      "id": "v03-e21e81e1bbfc2e7b",
+      "serial": 27,
+      "name": "久酷",
+      "team": "10007",
+      "seasonId": "KPL2021S1",
+      "season": "2021KPL春季赛",
+      "games": 80,
+      "lane": "发育路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "6A3F17E8187CCCAB514B6BE9A8F7C209",
+      "id": "v03-68c877f852b84903",
+      "serial": 28,
+      "name": "子阳",
+      "team": "10007",
+      "seasonId": "KPL2021S1",
+      "season": "2021KPL春季赛",
+      "games": 76,
+      "lane": "游走",
+      "rarity": "R",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "DDD0D18080016E5DD9E39DD738BC661C",
+      "id": "v03-2517e47d115deb12",
+      "serial": 29,
+      "name": "秀豆",
+      "team": "10036",
+      "seasonId": "KPL2021S2",
+      "season": "2021KPL秋季赛",
+      "games": 79,
+      "lane": "发育路",
+      "rarity": "R",
+      "heroes": [],
+      "honors": []
+    },
+    {
+      "playerId": "98562D49FEF03808BFF786C0123E84AC",
+      "id": "v03-e0af870df1b09a33",
+      "serial": 30,
+      "name": "坦然",
+      "team": "10006",
+      "seasonId": "KPL2022S1",
+      "season": "2022年KPL春季赛",
+      "games": 78,
+      "lane": "对抗路",
+      "rarity": "SR",
+      "heroes": [],
+      "honors": [
+        "总决赛最有价值选手",
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "C9D941685D82271FE93B9D835B50BDBE",
+      "id": "v03-933a313e83b98054",
+      "serial": 31,
+      "name": "妖刀",
+      "team": "10001",
+      "seasonId": "KPL2022S1",
+      "season": "2022年KPL春季赛",
+      "games": 78,
+      "lane": "发育路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": []
+    },
+    {
+      "playerId": "E2DA8DAFB90822DA6DA39C6FC40C4172",
+      "id": "v03-2f0c8edc1eba4be7",
+      "serial": 32,
+      "name": "易峥",
+      "team": "10006",
+      "seasonId": "KPL2022S1",
+      "season": "2022年KPL春季赛",
+      "games": 78,
+      "lane": "发育路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "9D9BA884970D4843EBCBA67AE45DFB47",
+      "id": "v03-b0e1384172dea50f",
+      "serial": 33,
+      "name": "向鱼",
+      "team": "10001",
+      "seasonId": "KPL2022S2",
+      "season": "2022年KPL夏季赛",
+      "games": 55,
+      "lane": "中路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "29F240524C1D1CD365DEF6C5FB3163D0",
+      "id": "v03-318f3e2264f69547",
+      "serial": 34,
+      "name": "帆帆",
+      "team": "10001",
+      "seasonId": "KPL2022S2",
+      "season": "2022年KPL夏季赛",
+      "games": 80,
+      "lane": "游走",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "C0BDDF50FB07FCE424537BFE33078807",
+      "id": "v03-885c3b76d1d8fe8a",
+      "serial": 35,
+      "name": "不然",
+      "team": "10017",
+      "seasonId": "KPL2023S2",
+      "season": "2023年KPL夏季赛",
+      "games": 76,
+      "lane": "打野",
+      "rarity": "SSR",
+      "heroes": [],
+      "honors": [
+        "总决赛最有价值选手",
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "DA45D588FCE4E4AD2F8E817EA4629B32",
+      "id": "v03-450186fd34747d03",
+      "serial": 36,
+      "name": "紫幻",
+      "team": "10017",
+      "seasonId": "KPL2023S2",
+      "season": "2023年KPL夏季赛",
+      "games": 67,
+      "lane": "中路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "A9A6C2449683B006DBF49334AE23E939",
+      "id": "v03-a5669bc898780338",
+      "serial": 37,
+      "name": "风箫",
+      "team": "10017",
+      "seasonId": "KPL2023S2",
+      "season": "2023年KPL夏季赛",
+      "games": 71,
+      "lane": "发育路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "A3CC4165FF162CA5177FF2B2A38C27C0",
+      "id": "v03-e0f604386f6e25ca",
+      "serial": 38,
+      "name": "一笙",
+      "team": "10001",
+      "seasonId": "KPL2023S2",
+      "season": "2023年KPL夏季赛",
+      "games": 83,
+      "lane": "游走",
+      "rarity": "N",
+      "heroes": [],
+      "honors": []
+    },
+    {
+      "playerId": "8975B3F32EF8B562D51F79CCF10B9237",
+      "id": "v03-99ea8cf2044a9f00",
+      "serial": 39,
+      "name": "轩染",
+      "team": "10027",
+      "seasonId": "KPL2024S2",
+      "season": "2024年KPL夏季赛",
+      "games": 84,
+      "lane": "对抗路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "B474B7B36B32E5F99E09D3ADC732F844",
+      "id": "v03-ca85009ff49742e7",
+      "serial": 40,
+      "name": "钟意",
+      "team": "10027",
+      "seasonId": "KPL2024S2",
+      "season": "2024年KPL夏季赛",
+      "games": 84,
+      "lane": "打野",
+      "rarity": "SSR",
+      "heroes": [],
+      "honors": [
+        "总决赛最有价值选手",
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "6818B8E83EBAF33F8468BF4347669EA5",
+      "id": "v03-61ebea6c0a75139b",
+      "serial": 41,
+      "name": "长生",
+      "team": "10027",
+      "seasonId": "KPL2024S2",
+      "season": "2024年KPL夏季赛",
+      "games": 84,
+      "lane": "中路",
+      "rarity": "SR",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "2F9E170200A748CDDD6A8F5162908BCF",
+      "id": "v03-7c094ee56ac60511",
+      "serial": 42,
+      "name": "小落",
+      "team": "10031",
+      "seasonId": "KPL2026S2",
+      "season": "2026年KPL夏季赛",
+      "games": 44,
+      "lane": "对抗路",
+      "rarity": "R",
+      "heroes": [],
+      "honors": []
+    },
+    {
+      "playerId": "32A60408B2D697ABC6F8F84919412C37",
+      "id": "v03-12c7dabd08486191",
+      "serial": 43,
+      "name": "小胖",
+      "team": "10017",
+      "seasonId": "KPL2026S2",
+      "season": "2026年KPL夏季赛",
+      "games": 87,
+      "lane": "打野",
+      "rarity": "SSR",
+      "heroes": [],
+      "honors": [
+        "总决赛最有价值选手",
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "B7CDD1A0F47574A6F7C827F9B7458C0D",
+      "id": "v03-af0c54468a4f5fe7",
+      "serial": 44,
+      "name": "小雪",
+      "team": "10017",
+      "seasonId": "KPL2026S2",
+      "season": "2026年KPL夏季赛",
+      "games": 87,
+      "lane": "发育路",
+      "rarity": "R",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "A7CA749AE227E70003392FAEC1543F9B",
+      "id": "v03-f722c30a4245746c",
+      "serial": 45,
+      "name": "涵",
+      "team": "10017",
+      "seasonId": "KPL2026S2",
+      "season": "2026年KPL夏季赛",
+      "games": 87,
+      "lane": "游走",
+      "rarity": "R",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "65907C634614595853DF76D9708F0E04",
+      "id": "v03-afbbe691b165e5f6",
+      "serial": 46,
+      "name": "初晨",
+      "team": "10002",
+      "seasonId": "L20190004",
+      "season": "2019KPL秋季赛",
+      "games": 64,
+      "lane": "打野",
+      "rarity": "R",
+      "heroes": [],
+      "honors": []
+    },
+    {
+      "playerId": "3DB7CBEEB6F80096A052005A0F1762F2",
+      "id": "v03-5f2f6c037500f60e",
+      "serial": 47,
+      "name": "北诗",
+      "team": "10010",
+      "seasonId": "L20200001",
+      "season": "2020KPL春季赛",
+      "games": 67,
+      "lane": "对抗路",
+      "rarity": "R",
+      "heroes": [],
+      "honors": []
+    },
+    {
+      "playerId": "DB381E8080F8CAE73858ACDFB587AA0E",
+      "id": "v03-ed614b0fcbb94d6a",
+      "serial": 48,
+      "name": "小久",
+      "team": "10032",
+      "seasonId": "KPL2023S1",
+      "season": "2023年KPL春季赛",
+      "games": 61,
+      "lane": "发育路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": []
+    },
+    {
+      "playerId": "E90749297F982867C6C4ABFE0692745C",
+      "id": "v03-b3de04b666bee41a",
+      "serial": 49,
+      "name": "佩恩",
+      "team": "10010",
+      "seasonId": "KPL2024S2",
+      "season": "2024年KPL夏季赛",
+      "games": 52,
+      "lane": "发育路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": []
+    },
+    {
+      "playerId": "6317ACA4810A9CE2501FA24B0050C02F",
+      "id": "v03-6e81070ab929d1e6",
+      "serial": 50,
+      "name": "花海",
+      "team": "10006",
+      "seasonId": "KPL2021S2",
+      "season": "2021KPL秋季赛",
+      "games": 72,
+      "lane": "打野",
+      "rarity": "SR",
+      "heroes": [],
+      "honors": [
+        "总决赛最有价值选手",
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "B9134A31BCF50E4600D1DEDFB79A2735",
+      "id": "v03-123f84f2fdb989b4",
+      "serial": 51,
+      "name": "清融",
+      "team": "10006",
+      "seasonId": "KPL2022S1",
+      "season": "2022年KPL春季赛",
+      "games": 78,
+      "lane": "中路",
+      "rarity": "SR",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "B9134A31BCF50E4600D1DEDFB79A2735",
+      "id": "v03-bf3c5f1e46b85ab2",
+      "serial": 52,
+      "name": "清融",
+      "team": "10006",
+      "seasonId": "KCC2022S1",
+      "season": "2022年王者荣耀挑战者杯",
+      "games": 15,
+      "lane": "中路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "6818B8E83EBAF33F8468BF4347669EA5",
+      "id": "v03-7d16618e07c6bf55",
+      "serial": 53,
+      "name": "长生",
+      "team": "10027",
+      "seasonId": "KPL2025S1",
+      "season": "2025年KPL春季赛",
+      "games": 73,
+      "lane": "中路",
+      "rarity": "SR",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "98562D49FEF03808BFF786C0123E84AC",
+      "id": "v03-4dfeafa94d9a26f4",
+      "serial": 54,
+      "name": "坦然",
+      "team": "10006",
+      "seasonId": "KCC2022S1",
+      "season": "2022年王者荣耀挑战者杯",
+      "games": 15,
+      "lane": "对抗路",
+      "rarity": "N",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "2B8B4F16F808BA4F7BB5D862DBB85C89",
+      "id": "v03-7971c029a8cfd55a",
+      "serial": 55,
+      "name": "大帅",
+      "team": "10027",
+      "seasonId": "KPL2025S1",
+      "season": "2025年KPL春季赛",
+      "games": 73,
+      "lane": "游走",
+      "rarity": "R",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "9F13A5F29B96662F5C16147FB67AB955",
+      "id": "v03-15d2135e4da0dfc5",
+      "serial": 56,
+      "name": "星痕",
+      "team": "10007",
+      "seasonId": "KCC2020W",
+      "season": "2020冬季冠军杯",
+      "games": 26,
+      "lane": "对抗路",
+      "rarity": "R",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "32A60408B2D697ABC6F8F84919412C37",
+      "id": "v03-41f42d4385712a94",
+      "serial": 57,
+      "name": "小胖",
+      "team": "10001",
+      "seasonId": "KPL2023S1",
+      "season": "2023年KPL春季赛",
+      "games": 64,
+      "lane": "打野",
+      "rarity": "SR",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "32A60408B2D697ABC6F8F84919412C37",
+      "id": "v03-2a70c3c6198c126b",
+      "serial": 58,
+      "name": "小胖",
+      "team": "10001",
+      "seasonId": "KCC2023",
+      "season": "2023年王者荣耀挑战者杯",
+      "games": 24,
+      "lane": "打野",
+      "rarity": "SSR",
+      "heroes": [],
+      "honors": [
+        "总决赛最有价值选手",
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "B474B7B36B32E5F99E09D3ADC732F844",
+      "id": "v03-05ec13e4964ae679",
+      "serial": 59,
+      "name": "钟意",
+      "team": "10027",
+      "seasonId": "KPL2024S3",
+      "season": "2024年王者荣耀年度总决赛",
+      "games": 46,
+      "lane": "打野",
+      "rarity": "SR",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    },
+    {
+      "playerId": "B9134A31BCF50E4600D1DEDFB79A2735",
+      "id": "v03-0a276bc404858c51",
+      "serial": 60,
+      "name": "清融",
+      "team": "10006",
+      "seasonId": "KPL2021S2",
+      "season": "2021KPL秋季赛",
+      "games": 39,
+      "lane": "中路",
+      "rarity": "R",
+      "heroes": [],
+      "honors": [
+        "冠军阵容"
+      ]
+    }
+  ],
+  "teams": {
+    "10001": {
+      "name": "重庆狼队",
+      "history": [
+        "QGhappy",
+        "重庆QGhappy"
+      ],
+      "mark": "cq",
+      "primary": "#785219",
+      "secondary": "#d5ab58",
+      "background": "#f1e6c9",
+      "border": "#a77e3c",
+      "text": "#513711",
+      "periods": {
+        "KPL2022S1": {
+          "name": "重庆狼队"
+        },
+        "KPL2022S2": {
+          "name": "重庆狼队"
+        },
+        "KPL2023S2": {
+          "name": "重庆狼队"
+        },
+        "KPL2023S1": {
+          "name": "重庆狼队"
+        },
+        "KCC2023": {
+          "name": "重庆狼队"
+        }
+      },
+      "badges": {
+        "cq": "assets/teams/cq.png"
+      }
+    },
+    "10003": {
+      "name": "北京WB",
+      "history": [
+        "TS",
+        "WB.TS"
+      ],
+      "mark": "wb",
+      "primary": "#894a20",
+      "secondary": "#deaa65",
+      "background": "#f5e6d3",
+      "border": "#af753e",
+      "text": "#603916",
+      "periods": {
+        "L20200001": {
+          "name": "TS",
+          "mark": "ts"
+        },
+        "L20200003": {
+          "name": "TS",
+          "mark": "ts"
+        }
+      },
+      "badges": {
+        "wb": "assets/teams/wb.png",
+        "ts": "assets/teams/ts.png"
+      }
+    },
+    "10006": {
+      "name": "武汉eStarPro",
+      "history": [
+        "eStarPro"
+      ],
+      "mark": "es",
+      "primary": "#2f547b",
+      "secondary": "#7ea8cc",
+      "background": "#e1ebf5",
+      "border": "#5579a3",
+      "text": "#243e59",
+      "periods": {
+        "L20190001": {
+          "name": "eStarPro"
+        },
+        "KPL2022S1": {
+          "name": "武汉eStarPro"
+        },
+        "KPL2021S2": {
+          "name": "武汉eStarPro"
+        },
+        "KCC2022S1": {
+          "name": "武汉eStarPro"
+        }
+      },
+      "badges": {
+        "es": "assets/teams/es.png"
+      }
+    },
+    "10007": {
+      "name": "南京Hero久竞",
+      "history": [
+        "Hero久竞",
+        "南京Hero",
+        "南通Hero久竞"
+      ],
+      "mark": "he",
+      "primary": "#604773",
+      "secondary": "#b8a0c4",
+      "background": "#ece3ef",
+      "border": "#856d94",
+      "text": "#493553",
+      "periods": {
+        "KPL2021S1": {
+          "name": "南京Hero久竞"
+        },
+        "KCC2020W": {
+          "name": "南京Hero久竞"
+        }
+      },
+      "badges": {
+        "he": "assets/teams/he.png"
+      }
+    },
+    "10008": {
+      "name": "深圳DYG",
+      "history": [
+        "JC",
+        "DYG.JC",
+        "DYG"
+      ],
+      "mark": "dy",
+      "primary": "#30566c",
+      "secondary": "#81afbd",
+      "background": "#e0ecef",
+      "border": "#678f9e",
+      "text": "#244657",
+      "periods": {
+        "L20200001": {
+          "name": "DYG"
+        },
+        "KPL2020S2": {
+          "name": "DYG"
+        }
+      },
+      "badges": {
+        "dy": "assets/teams/dy.png"
+      }
+    },
+    "10016": {
+      "name": "佛山DRG",
+      "history": [
+        "GK",
+        "佛山GK",
+        "佛山DRG.GK"
+      ],
+      "mark": "dr",
+      "primary": "#654c42",
+      "secondary": "#bd8d72",
+      "background": "#f0e4da",
+      "border": "#a98473",
+      "text": "#563b2e",
+      "periods": {},
+      "badges": {
+        "dr": "assets/teams/dr.png"
+      }
+    },
+    "10017": {
+      "name": "广州TTG",
+      "history": [
+        "XQ",
+        "广州TTG.XQ"
+      ],
+      "mark": "tt",
+      "primary": "#246763",
+      "secondary": "#7fb9b2",
+      "background": "#dfeee9",
+      "border": "#5c938e",
+      "text": "#234c4b",
+      "periods": {
+        "KPL2023S2": {
+          "name": "广州TTG"
+        },
+        "KPL2026S2": {
+          "name": "广州TTG"
+        }
+      },
+      "badges": {
+        "tt": "assets/teams/tt.png"
+      }
+    },
+    "10018": {
+      "name": "济南RW侠",
+      "history": [
+        "RW侠"
+      ],
+      "mark": "rw",
+      "primary": "#874637",
+      "secondary": "#c0907b",
+      "background": "#eee1d8",
+      "border": "#a57c6c",
+      "text": "#603728",
+      "periods": {},
+      "badges": {
+        "rw": "assets/teams/rw.png"
+      }
+    },
+    "10027": {
+      "name": "成都AG超玩会",
+      "history": [
+        "AG超玩会"
+      ],
+      "mark": "ag",
+      "primary": "#9a3240",
+      "secondary": "#d3878a",
+      "background": "#f3dfde",
+      "border": "#ad5961",
+      "text": "#5d2028",
+      "periods": {
+        "L20190004": {
+          "name": "AG超玩会"
+        },
+        "KPL2024S2": {
+          "name": "成都AG超玩会"
+        },
+        "KPL2025S1": {
+          "name": "成都AG超玩会"
+        },
+        "KPL2024S3": {
+          "name": "成都AG超玩会"
+        }
+      },
+      "badges": {
+        "ag": "assets/teams/ag.png"
+      }
+    },
+    "10031": {
+      "name": "杭州LGD.NBW",
+      "history": [
+        "杭州LGD大鹅"
+      ],
+      "mark": "lg",
+      "primary": "#9e3e44",
+      "secondary": "#d68e87",
+      "background": "#f4e2df",
+      "border": "#a96c68",
+      "text": "#632b31",
+      "periods": {
+        "KPL2023S1": {
+          "name": "杭州LGD大鹅"
+        },
+        "KPL2026S2": {
+          "name": "杭州LGD.NBW"
+        }
+      },
+      "badges": {
+        "lg": "assets/teams/lg.png"
+      }
+    },
+    "10036": {
+      "name": "XYG",
+      "primary": "#544182",
+      "border": "#544182",
+      "text": "#544182",
+      "mark": "flag",
+      "badges": {
+        "flag": "assets/pack/flag.png"
+      },
+      "periods": {
+        "KPL2021S2": {
+          "name": "XYG"
+        }
+      }
+    },
+    "10002": {
+      "name": "EDG.M",
+      "primary": "#414957",
+      "border": "#414957",
+      "text": "#414957",
+      "mark": "flag",
+      "badges": {
+        "flag": "assets/pack/flag.png"
+      },
+      "periods": {
+        "L20190004": {
+          "name": "EDG.M"
+        }
+      }
+    },
+    "10010": {
+      "name": "西安WE",
+      "primary": "#982033",
+      "border": "#982033",
+      "text": "#982033",
+      "mark": "flag",
+      "badges": {
+        "flag": "assets/pack/flag.png"
+      },
+      "periods": {
+        "L20200001": {
+          "name": "西安WE"
+        },
+        "KPL2024S2": {
+          "name": "西安WE"
+        }
+      }
+    },
+    "10032": {
+      "name": "MTG",
+      "primary": "#285281",
+      "border": "#285281",
+      "text": "#285281",
+      "mark": "flag",
+      "badges": {
+        "flag": "assets/pack/flag.png"
+      },
+      "periods": {
+        "KPL2023S1": {
+          "name": "MTG"
+        }
+      }
+    }
+  },
+  "art": {
+    "scenes": {
+      "arena": {
+        "image": "assets/illustrations/arena.png"
+      },
+      "chengdu-ag-2024": {
+        "image": "assets/illustrations/chengdu-ag-2024.png",
+        "name": "成都 AG 电竞中心",
+        "context": "主场",
+        "source": "https://k.sina.cn/article_6380259663_17c4b094f00101edea.html"
+      },
+      "nanjing-hero-2020": {
+        "image": "assets/illustrations/nanjing-hero-2020.png",
+        "name": "南京 Hero 久竞电竞中心",
+        "context": "主场",
+        "source": "https://sports.nanjing.gov.cn/ztzl/njtyxfxcj/clxm/202307/t20230720_3967132.html"
+      },
+      "guangzhou-ttg-2021": {
+        "image": "assets/illustrations/guangzhou-ttg-2021.png",
+        "name": "广州天河区文化艺术中心",
+        "context": "主场",
+        "source": "https://tyj.gz.gov.cn/hdjl/rdhy/content/post_7946138.html"
+      },
+      "hangzhou-finals-2023": {
+        "image": "assets/illustrations/hangzhou-finals-2023.png",
+        "name": "杭州电竞中心",
+        "context": "总决赛场地",
+        "source": "https://app.bjtitle.com/8816/newshow.php?did=867950049830928&mood=&newsid=6346352&typeid=3&uid=0"
+      },
+      "podium": {
+        "image": "assets/venues/podium.webp"
+      },
+      "coast": {
+        "image": "assets/venues/coast.webp"
+      },
+      "amber": {
+        "image": "assets/venues/amber.webp"
+      },
+      "skyline": {
+        "image": "assets/venues/skyline.webp"
+      }
+    },
+    "cards": {
+      "yinuo-kpl2024s2-10027": {
+        "scene": "chengdu-ag-2024",
+        "portrait": "assets/sprites-v02/yinuo-10027.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          29,
+          34
+        ]
+      },
+      "fly-kpl2023s1-10001": {
+        "scene": "hangzhou-finals-2023",
+        "portrait": "assets/sprites-v02/fly-10001.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          29,
+          34
+        ]
+      },
+      "cat-kpl2023s1-10031": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/cat-10031.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          29,
+          34
+        ]
+      },
+      "dashuai-kpl2024s2-10027": {
+        "scene": "chengdu-ag-2024",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          27,
+          34
+        ],
+        "portrait": "assets/sprites-v02/dashuai-10027.png"
+      },
+      "qingrong-kpl2021s1-10007": {
+        "scene": "nanjing-hero-2020",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          29,
+          34
+        ],
+        "portrait": "assets/sprites-v02/qingrong-10007.png"
+      },
+      "wuwei-kcc2020w-10007": {
+        "scene": "nanjing-hero-2020",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          29,
+          34
+        ],
+        "portrait": "assets/sprites-v02/wuwei-10007.png"
+      },
+      "jiuwei-kpl2021s1-10017": {
+        "scene": "guangzhou-ttg-2021",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ],
+        "portrait": "assets/sprites-v02/jiuwei-10017.png"
+      },
+      "qiancheng-kpl2021s1-10017": {
+        "scene": "guangzhou-ttg-2021",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ],
+        "portrait": "assets/sprites-v02/qiancheng-10017.png"
+      },
+      "nuanyang-l20200003-10003": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/nuanyang-10003.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "huahai-kpl2022s1-10006": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/huahai-10006.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          29,
+          34
+        ]
+      },
+      "xiaopang-kpl2022s2-10001": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/xiaopang-10001.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "laoshuai-l20190004-10027": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/laoshuai-10027.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          27,
+          34
+        ]
+      },
+      "jiucheng-l20200001-10008": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/jiucheng-10008.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "adou-l20200001-10003": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/adou-10003.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "fly-kpl2024s2-10018": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/fly-10018.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "jiuwei-kpl2024s2-10031": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/jiuwei-10031.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "qiancheng-kpl2024s2-10008": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/qiancheng-10008.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          29,
+          34
+        ]
+      },
+      "adou-kpl2024s2-10016": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/adou-10016.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "qingrong-kpl2022s2-10006": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/qingrong-10006.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "qingqing-kpl2023s2-10017": {
+        "scene": "arena",
+        "portrait": "assets/sprites-v02/qingqing-10017.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-05374e46e535e2eb": {
+        "scene": "podium",
+        "portrait": "assets/review/21.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-f26621354cd81cba": {
+        "scene": "podium",
+        "portrait": "assets/review/22.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-50aa568c5f3351ad": {
+        "scene": "coast",
+        "portrait": "assets/review/23.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-eeb9f140ec68ed93": {
+        "scene": "coast",
+        "portrait": "assets/review/24.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          27,
+          34
+        ]
+      },
+      "v03-f3d7ac0b944805e3": {
+        "scene": "coast",
+        "portrait": "assets/review/25.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-7bf3d58b46d6e9ea": {
+        "scene": "nanjing-hero-2020",
+        "portrait": "assets/review/26.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-e21e81e1bbfc2e7b": {
+        "scene": "nanjing-hero-2020",
+        "portrait": "assets/review/27.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-68c877f852b84903": {
+        "scene": "nanjing-hero-2020",
+        "portrait": "assets/review/28.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-2517e47d115deb12": {
+        "scene": "arena",
+        "portrait": "assets/review/29.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-e0af870df1b09a33": {
+        "scene": "podium",
+        "portrait": "assets/review/30.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-933a313e83b98054": {
+        "scene": "amber",
+        "portrait": "assets/review/31.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-2f0c8edc1eba4be7": {
+        "scene": "skyline",
+        "portrait": "assets/review/32.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-b0e1384172dea50f": {
+        "scene": "amber",
+        "portrait": "assets/review/33.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          27,
+          34
+        ]
+      },
+      "v03-318f3e2264f69547": {
+        "scene": "amber",
+        "portrait": "assets/review/34.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-885c3b76d1d8fe8a": {
+        "scene": "guangzhou-ttg-2021",
+        "portrait": "assets/review/35.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-450186fd34747d03": {
+        "scene": "guangzhou-ttg-2021",
+        "portrait": "assets/review/36.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-a5669bc898780338": {
+        "scene": "guangzhou-ttg-2021",
+        "portrait": "assets/review/37.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-e0f604386f6e25ca": {
+        "scene": "amber",
+        "portrait": "assets/review/38.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-99ea8cf2044a9f00": {
+        "scene": "chengdu-ag-2024",
+        "portrait": "assets/review/39.png",
+        "box": [
+          36,
+          36,
+          9,
+          2,
+          27,
+          34
+        ]
+      },
+      "v03-ca85009ff49742e7": {
+        "scene": "chengdu-ag-2024",
+        "portrait": "assets/review/40.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          27,
+          34
+        ]
+      },
+      "v03-61ebea6c0a75139b": {
+        "scene": "chengdu-ag-2024",
+        "portrait": "assets/review/41.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-7c094ee56ac60511": {
+        "scene": "arena",
+        "portrait": "assets/review/42.png",
+        "box": [
+          36,
+          36,
+          5,
+          2,
+          30,
+          34
+        ]
+      },
+      "v03-12c7dabd08486191": {
+        "scene": "guangzhou-ttg-2021",
+        "portrait": "assets/review/43.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-af0c54468a4f5fe7": {
+        "scene": "guangzhou-ttg-2021",
+        "portrait": "assets/review/44.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-f722c30a4245746c": {
+        "scene": "guangzhou-ttg-2021",
+        "portrait": "assets/review/45.png",
+        "box": [
+          36,
+          36,
+          8,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-afbbe691b165e5f6": {
+        "scene": "arena",
+        "portrait": "assets/review/46.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          30,
+          34
+        ]
+      },
+      "v03-5f2f6c037500f60e": {
+        "scene": "arena",
+        "portrait": "assets/review/47.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-ed614b0fcbb94d6a": {
+        "scene": "arena",
+        "portrait": "assets/review/48.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-b3de04b666bee41a": {
+        "scene": "arena",
+        "portrait": "assets/review/49.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-6e81070ab929d1e6": {
+        "scene": "podium",
+        "portrait": "assets/review/50.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-123f84f2fdb989b4": {
+        "scene": "skyline",
+        "portrait": "assets/review/51.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-bf3c5f1e46b85ab2": {
+        "scene": "skyline",
+        "portrait": "assets/review/52.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-7d16618e07c6bf55": {
+        "scene": "chengdu-ag-2024",
+        "portrait": "assets/review/53.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          30,
+          34
+        ]
+      },
+      "v03-4dfeafa94d9a26f4": {
+        "scene": "skyline",
+        "portrait": "assets/review/54.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-7971c029a8cfd55a": {
+        "scene": "chengdu-ag-2024",
+        "portrait": "assets/review/55.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-15d2135e4da0dfc5": {
+        "scene": "nanjing-hero-2020",
+        "portrait": "assets/review/56.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-41f42d4385712a94": {
+        "scene": "amber",
+        "portrait": "assets/review/57.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-2a70c3c6198c126b": {
+        "scene": "podium",
+        "portrait": "assets/review/58.png",
+        "box": [
+          36,
+          36,
+          7,
+          2,
+          28,
+          34
+        ]
+      },
+      "v03-05ec13e4964ae679": {
+        "scene": "chengdu-ag-2024",
+        "portrait": "assets/review/59.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          29,
+          34
+        ]
+      },
+      "v03-0a276bc404858c51": {
+        "scene": "skyline",
+        "portrait": "assets/review/60.png",
+        "box": [
+          36,
+          36,
+          6,
+          2,
+          29,
+          34
+        ]
+      }
+    }
+  }
+}

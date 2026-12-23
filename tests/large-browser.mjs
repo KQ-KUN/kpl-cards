@@ -91,4 +91,25 @@ for(let i=0;i<2;i++){
  assert.equal(await readFile(await copy.path(),'utf8'),pair[i]);
 }
 console.log('dual source backups passed');
+for(const broken of [0,1]){
+ const tab=await browser.newPage();
+ await tab.goto(url+'original.html');
+ const originals=[...pair];
+ originals[broken]=broken?'':"{损坏";
+ await tab.evaluate(values=>['kplgame.cards.v1','kplgame.cards.level-preview.v1'].forEach((key,i)=>localStorage.setItem(key,values[i])),originals);
+ await tab.goto(url);
+ await tab.getByText('有存档无法读取，原件已备份。').waitFor();
+ const select=tab.locator('main section button');
+ assert.equal(await select.count(),1);
+ assert.match(await select.innerText(),broken?/原版/:/宝箱预览版/);
+ await select.click();
+ await tab.waitForSelector('[data-action=single]');
+ assert.equal((await getSave(tab)).settings.sound,JSON.parse(pair[1-broken]).settings.sound);
+ await tab.locator('[data-action=settings]').click();
+ await tab.locator('[data-action=backups]').click();
+ const [file]=await Promise.all([tab.waitForEvent('download'),tab.locator('#backups button').nth(broken).click()]);
+ assert.equal(await readFile(await file.path(),'utf8'),originals[broken]);
+ await tab.close();
+ console.log('mixed sources PASS',broken);
+}
 } finally {await browser.close()}

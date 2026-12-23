@@ -1,4 +1,4 @@
-import {makeRepository} from './storage.mjs';
+import {makeRepository,sourceChoices} from './storage.mjs';
 import {preload,failed,requestImage} from './artwork.mjs';
 import { summarizeDraw } from './batch.mjs';
 import { artFor } from './art.mjs';
@@ -50,15 +50,15 @@ function chooseSource(items){
   return new Promise(resolve=>{
     main.innerHTML='<section class="dialog-content"><h1>选择要继续的存档</h1><p>原始存档会保留，可在设置中导出。</p></section>';
     const buttons=main.querySelector('section');
-    const valid=items.filter(i=>i.save);
-    for(const item of valid.length?items:[{label:'新建存档',save:emptySave(),total:0}]){
+    const {choices,damaged}=sourceChoices(items);
+    for(const item of choices){
       const button=document.createElement('button');
       button.className='secondary';
       button.textContent=item.label+' · '+item.total+' 张 · '+tally(item.save,catalog).xp+' XP';
       button.onclick=()=>resolve(item);
       buttons.append(button);
     }
-    if(valid.length<items.length)buttons.insertAdjacentHTML('beforeend','<p>有存档无法读取，原件已备份。</p>');
+    if(damaged)buttons.insertAdjacentHTML('beforeend','<p>有存档无法读取，原件已备份。</p>');
   });
 }
 

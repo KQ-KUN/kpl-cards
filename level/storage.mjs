@@ -2,6 +2,14 @@ import {emptySave,parseSave,serialize,STORE,tally} from './engine.mjs';
 
 const sources=[['kplgame.cards.v1','原版'],['kplgame.cards.level-preview.v1','宝箱预览版']];
 
+export function sourceChoices(items) {
+  const valid = items.filter(item => item.save);
+  return {
+    choices: valid.length ? valid : [{label:'新建存档',save:emptySave(),total:0}],
+    damaged: items.length - valid.length,
+  };
+}
+
 function openDatabase(){
   return new Promise((resolve,reject)=>{
     const req=indexedDB.open(STORE,1);
