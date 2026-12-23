@@ -1,3 +1,4 @@
+import {shareImage} from './artwork.mjs';
 import { artFor, sceneLayout } from './art.mjs';
 import { number, stars, themeFor } from './render.mjs';
 import { finishes } from './finish.mjs';
@@ -16,13 +17,7 @@ export function downloadBlob(blob, name) {
 export async function makeShare(card, catalog, format = 'card') {
   const team = themeFor(catalog, card);
   const art = artFor(catalog, card);
-  const image = new Image();
-  const club = new Image();
-  const arena = new Image();
-  image.src = new URL('../' + art.portrait, import.meta.url).href;
-  club.src = new URL('../' + team.badge, import.meta.url).href;
-  arena.src = new URL('../' + art.image, import.meta.url).href;
-  await Promise.all([image.decode(), club.decode(), arena.decode()]);
+  const [image,club,arena]=await Promise.all([art.portrait,team.badge,art.image].map(shareImage));
   const canvas = document.createElement('canvas');
   const poster = format === 'poster';
   canvas.width = poster ? 1080 : 768;

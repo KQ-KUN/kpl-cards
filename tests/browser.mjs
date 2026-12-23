@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.CARDS_PLAYWRIGHT ?? 'playwright');
 const directory = fileURLToPath(new URL('../verification/', import.meta.url));
 const artifacts = fileURLToPath(new URL('../verification/sample-cards/', import.meta.url));
-const url = process.env.CARDS_URL ?? 'http://127.0.0.1:4179/cards/';
+const url = new URL('original.html',process.env.CARDS_URL ?? 'http://127.0.0.1:4179/cards/').href;
 const appOrigin = new URL(url).origin;
 await mkdir(artifacts, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CARDS_CHROMIUM });

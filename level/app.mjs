@@ -1,7 +1,9 @@
+import {makeRepository} from './storage.mjs';
+import {preload,failed,requestImage} from './artwork.mjs';
 import { summarizeDraw } from './batch.mjs';
 import { artFor } from './art.mjs';
 import { collectionGoals } from './collections.mjs';
-import { claimPack, createCatalog, draw, emptySave, levelFor, makeRepository, marketStatus, parseSave, probabilities, STORE, tally } from './engine.mjs';
+import { claimPack, createCatalog, draw, emptySave, levelFor, MAX_BYTES, serialize, marketStatus, parseSave, probabilities, tally } from './engine.mjs';
 import { cardFace, cardTile, detailMarkup, esc, heading, packArt, packTheme, themeFor } from './render.mjs?series=1';
 import { downloadBlob, makeShare } from './share.mjs';
 import { playCue } from './sound.mjs';
@@ -44,67 +46,34 @@ const catalog = await Promise.all(['cards', 'teams', 'packs', 'rarities', 'art',
     return null;
   });
 
-// Keep decoded images alive across the reveal, album and detail views.
-async function loadArtwork(catalog) {
-  const paths = new Set();
-  for (const card of catalog.cards.values()) {
-    const art = artFor(catalog, card);
-    paths.add(art.image).add(art.portrait).add(themeFor(catalog, card).badge);
-  }
-  for (const pack of catalog.packs.values()) {
-    const team = catalog.teams[pack.team];
-    paths.add(team?.badges[team.mark] ?? `assets/pack/${pack.mark}.png`);
-  }
-  const ready = new Map();
-  catalog.images = ready;
-  main.innerHTML = '<section class="loading-art" role="status"><b>赛场卡册</b><progress aria-label="加载插画"></progress><span></span></section>';
-  const bar = main.querySelector('progress');
-  const label = main.querySelector('span');
-  bar.max = paths.size;
-  function update() {
-    bar.value = ready.size;
-    label.textContent = `加载插画 · ${Math.floor(100 * ready.size / paths.size)}%`;
-  }
-  update();
-  let attempts = 0;
-  while (ready.size < paths.size) {
-    const missing = [...paths].filter(path => !ready.has(path));
-    attempts++;
-    await Promise.allSettled(missing.map(async path => {
-      const image = new Image();
-      image.src = new URL('../' + path, import.meta.url).href;
-      let timer;
-      try {
-        await Promise.race([image.decode(), new Promise((_, reject) => {
-          timer = setTimeout(() => reject(new Error('加载超时')), 20000);
-        })]);
-        ready.set(path, image);
-        update();
-      } finally { clearTimeout(timer); }
-    }));
-    if (ready.size < paths.size) {
-      if (attempts < 3) {
-        await new Promise(resolve => setTimeout(resolve, attempts * 500));
-        continue;
-      }
-      attempts = 0;
-      const retry = document.createElement('button');
-      retry.className = 'primary';
-      retry.textContent = '重新加载剩余插画';
-      label.after(retry);
-      await new Promise(resolve => retry.onclick = resolve);
-      retry.remove();
+function chooseSource(items){
+  return new Promise(resolve=>{
+    main.innerHTML='<section class="dialog-content"><h1>选择要继续的存档</h1><p>原始存档会保留，可在设置中导出。</p></section>';
+    const buttons=main.querySelector('section');
+    const valid=items.filter(i=>i.save);
+    for(const item of valid.length?items:[{label:'新建存档',save:emptySave(),total:0}]){
+      const button=document.createElement('button');
+      button.className='secondary';
+      button.textContent=item.label+' · '+item.total+' 张 · '+tally(item.save,catalog).xp+' XP';
+      button.onclick=()=>resolve(item);
+      buttons.append(button);
     }
+    if(valid.length<items.length)buttons.insertAdjacentHTML('beforeend','<p>有存档无法读取，原件已备份。</p>');
+  });
+}
+
+if(catalog){
+  try {
+    const repository=await makeRepository(catalog,chooseSource);
+    start(catalog,repository);
+    setTimeout(()=>preload(catalog),0);
+  }catch(error){
+    console.error(error);
+    main.innerHTML='<p role="alert">存档服务不可用，请检查浏览器存储权限后刷新。旧存档已保留。</p>';
   }
 }
 
-if (catalog) {
-  await loadArtwork(catalog);
-  start(catalog);
-}
-
-function start(catalog) {
-  const repository = makeRepository(catalog);
+function start(catalog,repository) {
   let save = emptySave();
   let storageProblem = false;
   try { save = repository.read(); } catch { storageProblem = true; }
@@ -476,6 +445,9 @@ function start(catalog) {
         <input id="import-file" type="file" accept=".json,application/json" aria-label="选择存档文件" hidden>
         <p id="import-feedback" class="feedback" role="status"></p>
         <button type="button" id="replace" class="primary" hidden>覆盖当前存档</button>
+        <button class="secondary" data-action="backups">导出历史备份</button>
+        <div id="backups"></div>
+        ${failed.size?'<button class="secondary" data-action="retry-art">重新加载缺失插画</button>':''}
         <details class="about-game"><summary>关于游戏</summary><p class="feedback">KPL 非官方粉丝游戏</p></details>
       </div>`, opener);
     }
@@ -782,7 +754,29 @@ function start(catalog) {
       case 'album-section': albumSection = control.dataset.id; render(); focus('[aria-pressed="true"]'); break;
       case 'more': historyLimit += 12; render(); focus('.history-row:nth-child(' + (historyLimit - 11) + ') button'); break;
       case 'export':
-        downloadBlob(new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' }), 'kpl-cards-save.json');
+        downloadBlob(new Blob([serialize(save)], { type: 'application/json' }), 'kpl-cards-save.json');
+        break;
+      case 'backups': {
+        const list=dialog.querySelector('#backups');
+        repository.backups().then(items=>{
+          list.replaceChildren();
+          if(!items.length)list.textContent='暂无历史备份';
+          for(const {label,text} of items){
+            const button=document.createElement('button');
+            button.className='secondary';
+            button.textContent=label;
+            button.onclick=()=>downloadBlob(new Blob([text],{type:'application/json'}),'kpl-'+label+'.json');
+            list.append(button);
+          }
+        }).catch(()=>{list.textContent='备份读取失败';});
+        break;
+      }
+      case 'retry-art':
+        control.disabled=true;
+        Promise.all([...failed].map(path=>requestImage(path))).finally(()=>{
+          control.disabled=false;
+          control.textContent=failed.size?'重试剩余 '+failed.size+' 张':'插画已恢复';
+        });
         break;
       case 'file': dialog.querySelector('#import-file').click(); break;
       case 'share': {
@@ -848,7 +842,7 @@ function start(catalog) {
       const file = changed.files[0];
       if (!file) return;
       try {
-        if (file.size > 4_000_000) throw new Error('存档文件过大');
+        if (file.size > MAX_BYTES) throw new Error('存档文件过大');
         const imported = parseSave(await file.text(), catalog);
         feedback.textContent = `导入将覆盖当前进度。该存档有 ${tally(imported, catalog).total} 张卡。`;
         replace.hidden = false;
@@ -1004,8 +998,9 @@ function start(catalog) {
     main.focus();
     window.scrollTo(0, 0);
   });
-  window.addEventListener('storage', event => {
-    if (event.key !== STORE) return;
+  repository.listen(async()=>{
+    try { await repository.refresh(); }
+    catch { say('无法同步存档，请刷新'); return; }
     if (busy || dialog.matches('.showcase[open]')) { externalChange = true; return; }
     synchronize();
     render();

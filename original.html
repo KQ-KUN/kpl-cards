@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="开一包 KPL 赛季卡，收藏选手的赛场故事。">
+  <meta name="theme-color" content="#f6f2e9">
+  <title>赛场卡册 · KPL GAME</title>
+  <link rel="icon" type="image/png" href="./assets/pack/cup.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#content">跳到主要内容</a>
+  <header class="masthead page-width">
+    <a class="wordmark" href="#open" aria-label="赛场卡册，开包">
+      <span class="wordmark-icon" aria-hidden="true">✦</span>
+      <span><b>赛场卡册</b><small lang="en">KPL GAME / CARDS</small></span>
+    </a>
+    <nav aria-label="游戏导航">
+      <a href="#open" data-route="open">开包</a>
+      <a href="#album" data-route="album">图鉴</a>
+      <a href="#market" data-route="market">市场</a>
+      <a href="#history" data-route="history">记录</a>
+    </nav>
+    <button class="settings" type="button" data-action="settings" aria-label="设置与存档">⚙</button>
+  </header>
+  <main class="page-width" id="content" tabindex="-1"><p role="status">读取卡册…</p></main>
+  <footer class="page-width site-footer">
+    <a href="../">← 游戏中心</a>
+    <span>KPL 非官方粉丝游戏</span>
+    <a href="./licenses/eric-thy-MIT.txt" target="_blank" rel="noopener">代码许可</a>
+  </footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <p id="announce" role="status" aria-live="polite" class="sr-only"></p>
+  <p id="toast" class="toast" hidden></p>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>

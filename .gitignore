@@ -9,3 +9,6 @@ verification/*.webm
 verification/*.gif
 verification/sample-cards/
 verification/local-result.json
+verification/v021/
+verification/baseline/
+verification/base.tar

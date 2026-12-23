@@ -1,8 +1,15 @@
 import { drawStock } from './batch.mjs';
 
-export const STORE = 'kplgame.cards.level-preview.v1';
+export const STORE = 'kplgame.cards.unified.v3';
 export const SAVE_VERSION = 3;
-const MAX_FILE_LENGTH = 4_000_000;
+export const MAX_BYTES = 16 * 1024 * 1024;
+const utf8=new TextEncoder();
+function checkSize(text) {
+  if(typeof text!=='string'||text.length>MAX_BYTES||utf8.encode(text).byteLength>MAX_BYTES)
+    throw new Error('存档超过 16 MiB');
+  return text;
+}
+export const serialize=save=>checkSize(JSON.stringify(save));
 
 export const emptySave = () => ({ version: SAVE_VERSION, ledger: [], settings: { sound: true, motion: 'system' }, pack: 'base', market: { window: null, claims: [], past: [] } });
 
@@ -44,9 +51,8 @@ export function validateSave(value, catalog) {
     const special = batch.pack !== 'base';
     const window = marketWindow(catalog, batch.at);
     // Before market quotas existed, v1 draws carried no window. V2 exports
-    // can still include these records before the player's first market claim.
-    const preMarket = value.version === 2 && special && batch.window === undefined &&
-      (market.window === null || pack.closed);
+    // can include unmarked V1 draws even after their first market claim.
+    const preMarket = value.version === 2 && special && batch.window === undefined;
     const legacy = preMarket ? 1 : migrating ? value.version : batch.legacy;
     if (legacy !== undefined) {
       if (modern || ![1,2].includes(legacy) || batch.rewards !== undefined) throw new Error('旧存档记录异常');
@@ -54,7 +60,7 @@ export function validateSave(value, catalog) {
     } else modern = true;
     if ((!special || legacy === 1) && batch.window !== undefined) throw new Error('基础包不消耗库存');
     if (special && legacy !== 1) {
-      // V2 only kept its last window. Reconcile missing markers against that window.
+      // V2 only kept its last window. Earlier spent windows have no restorable balance.
       if ((!migrating || batch.window !== undefined) && batch.window !== window) throw new Error('无效市场抽卡记录');
       record.window = window;
       if (!legacy || retained.has(window)) {
@@ -81,7 +87,7 @@ export function validateSave(value, catalog) {
 }
 
 export function parseSave(text, catalog) {
-  if (text.length > MAX_FILE_LENGTH) throw new Error('存档文件超出大小限制');
+  checkSize(text);
   return validateSave(JSON.parse(text), catalog);
 }
 
@@ -257,22 +263,4 @@ export function draw(save, catalog, { packId, count, random = Math.random, id = 
   const pools = rewardPools(catalog, xp, runningXp);
   if (pools.length) batch.rewards = pools.map(pool => pool[Math.floor(random() * pool.length)]);
   return { xpBefore: xp, xpAfter: runningXp, save: { ...save, pack: pack.id, ledger: [...save.ledger, batch] }, batch, results };
-}
-
-export function makeRepository(catalog) {
-  const read = () => {
-    const data = localStorage.getItem(STORE);
-    return data ? parseSave(data, catalog) : emptySave();
-  };
-  const update = (change, { replacing = false } = {}) => {
-    const transaction = () => {
-      const next = change(replacing ? null : read());
-      const serialized = JSON.stringify(next);
-      if (serialized.length > MAX_FILE_LENGTH) throw new Error('存档空间已满，请先导出存档');
-      localStorage.setItem(STORE, serialized);
-      return next;
-    };
-    return navigator.locks?.request ? navigator.locks.request(STORE, transaction) : Promise.resolve().then(transaction);
-  };
-  return { read, update };
 }

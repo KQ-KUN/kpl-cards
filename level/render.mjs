@@ -1,3 +1,4 @@
+import {imageAttrs} from './artwork.mjs';
 import { artFor, sceneLayout } from './art.mjs';
 import { finishStyle } from './finish.mjs';
 
@@ -34,9 +35,9 @@ export function cardFace(card, catalog, showcase = false) {
   return `<div class="card-face${showcase ? ' showcase-face' : ''}" data-tier="${esc(card.rarity)}" data-team="${esc(card.team)}"${layout} style="${esc(colors)}">
     <div class="card-top"><span class="card-series">KPL<span>赛季收藏</span></span><span class="tier">${esc(card.rarity)}</span></div>
     <div class="card-picture"${pictureStyle}>
-      <img class="arena" src="./${esc(art.image)}" alt="">
-      <img class="club-seal" src="./${esc(team.badge)}" alt="">
-      <img class="portrait" src="./${esc(art.portrait)}" alt=""${spriteStyle}>
+      <img class="arena" ${imageAttrs(art.image,true)} alt="">
+      <img class="club-seal" ${imageAttrs(team.badge)} alt="">
+      <img class="portrait" ${imageAttrs(art.portrait)} alt=""${spriteStyle}>
     </div>
     <div class="card-caption">
       <div class="card-identity">${showcase ? `<h1 class="player" id="dialog-title">${esc(card.name)}</h1>` : `<b class="player">${esc(card.name)}</b>`}<span class="card-stars" aria-hidden="true">${stars[card.rarity]}</span></div>
@@ -69,7 +70,7 @@ export function packArt(catalog, pack, { mini = false, interactive = false, amou
     <span class="packet-body">
       <span class="packet-border">
 
-        <img src="./${esc(emblem)}" alt="" draggable="false">
+        <img ${imageAttrs(emblem)} alt="" draggable="false">
         ${mini ? '' : `<b>${esc(pack.name)}</b>`}
 
       </span>
