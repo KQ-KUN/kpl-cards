@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL(args.includes('--dist') ? '../dist/' : '../',
 const portal = fileURLToPath(new URL('../../kplgame/dist/', import.meta.url));
 const port = Number(args.find(arg => arg.startsWith('--port='))?.split('=')[1] ?? 4179);
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8' };
-const sourceRoutes = /^(?:level\.html|original\.html|level\/|index\.html|style\.css|(?:src|data|assets|licenses)\/)/;
+const sourceRoutes = /^(?:level\.html|original\.html|level\/|review\/|index\.html|style\.css|(?:src|data|assets|licenses)\/)/;
 
 createServer(async (request, response) => {
   try {

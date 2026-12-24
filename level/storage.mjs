@@ -10,9 +10,9 @@ export function sourceChoices(items) {
   };
 }
 
-function openDatabase(){
+function openDatabase(slot){
   return new Promise((resolve,reject)=>{
-    const req=indexedDB.open(STORE,1);
+    const req=indexedDB.open(slot,1);
     req.onupgradeneeded=()=>req.result.createObjectStore('saves');
     req.onerror=()=>reject(req.error);
     req.onsuccess=()=>resolve(req.result);
@@ -36,8 +36,9 @@ function transaction(db,mode,fn){
 }
 
 export async function makeRepository(catalog,choose){
-  const db=await openDatabase();
-  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(STORE):null;
+  const slot=catalog.trial?'kplgame.cards.v03.trial':STORE;
+  const db=await openDatabase(slot);
+  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(slot):null;
   let cache,raw;
   function read(text){
     if(text===undefined)return emptySave();
@@ -50,7 +51,7 @@ export async function makeRepository(catalog,choose){
   }
   const current=await transaction(db,'readonly',text=>text);
   if(current===undefined){
-    const items=sources.map(([key,label])=>{
+    const items=(catalog.trial?[]:sources).map(([key,label])=>{
       const text=localStorage.getItem(key);
       if(text===null)return null;
       try {

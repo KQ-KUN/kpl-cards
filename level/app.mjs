@@ -38,10 +38,14 @@ function tearPose(progress) {
   };
 }
 
-const catalog = await Promise.all(['cards', 'teams', 'packs', 'rarities', 'art', 'champions'].map(json))
-  .then(([cards, teams, packs, rarities, art, champions]) => ({ ...createCatalog(cards, teams, packs, rarities), art, champions }))
+const trial=new URLSearchParams(location.search).get('trial')==='60';
+const catalog = await (trial
+  ? Promise.all([import('./trial.mjs'), ...['../review/preview','../review/v03','packs','rarities','champions'].map(json)])
+      .then(([module,...args])=>module.trialCatalog(...args))
+  : Promise.all(['cards', 'teams', 'packs', 'rarities', 'art', 'champions'].map(json))
+  .then(([cards, teams, packs, rarities, art, champions]) => ({ ...createCatalog(cards, teams, packs, rarities), art, champions })))
   .catch(error => {
-    main.innerHTML = `<p role="alert">卡册加载失败。<a href="./level.html">重新加载</a></p>`;
+    main.innerHTML = `<p role="alert">卡册加载失败。<a href="${trial ? './level.html?trial=60' : './level.html'}">重新加载</a></p>`;
     console.error(error);
     return null;
   });
