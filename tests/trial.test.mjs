@@ -12,7 +12,15 @@ test('60 trial cards, existing IDs, fixed season artwork and save roundtrip',()=
   assert.equal(Object.values(c.art.cards).filter(a=>a.portrait.startsWith('avatar-library/')).length,25);
   for(const card of c.cards.values()){
     assert.ok(card.year>=2019 && card.year<=2026);
-    assert.ok(c.art.scenes[c.art.cards[card.id].scene]);
+    const face=c.art.cards[card.id];
+    const venue=c.art.scenes[face.scene].image;
+    assert.equal(venue,args[1].find(row=>row.id===card.id).background);
+    assert.ok(!Object.values(c.teams[card.team].badges).includes('assets/pack/flag.png'));
+    assert.notEqual(face.portrait,'assets/pack/flag.png');
+    if(card.serial>=46)assert.equal(face.portrait,'review/media/'+card.serial+'.png');
+    for(const path of [venue,face.portrait]){
+      if(!path.startsWith('avatar-library/'))assert.ok(readFileSync(new URL('../'+path,import.meta.url)).length);
+    }
   }
   const {save}=draw(emptySave(),c,{count:10,packId:'base',random:()=>0.999});
   assert.deepEqual(parseSave(serialize(save),c),save);

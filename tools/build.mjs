@@ -10,7 +10,7 @@ await mkdir(output, { recursive: true });
 for (const name of ['index.html', 'level.html', 'original.html', 'level', 'style.css', 'assets', 'data', 'src', 'licenses']) {
   await cp(resolve(root, name), resolve(output, name), { recursive: true });
 }
-for(const file of ['preview.json','v03.json']){
-  await cp(resolve(root,'review',file),resolve(output,'review',file));
+for(const file of ['preview.json','v03.json','media']){
+  await cp(resolve(root,'review',file),resolve(output,'review',file),{recursive:true});
 }
 console.log('Built dist/');

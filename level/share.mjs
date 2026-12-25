@@ -17,7 +17,7 @@ export function downloadBlob(blob, name) {
 export async function makeShare(card, catalog, format = 'card') {
   const team = themeFor(catalog, card);
   const art = artFor(catalog, card);
-  const [image,club,arena]=await Promise.all([art.portrait,team.badge,art.image].map(shareImage));
+  const [image,club,arena]=await Promise.all([art.portrait,team.badge,art.image].map(path=>path ? shareImage(path) : null));
   const canvas = document.createElement('canvas');
   const poster = format === 'poster';
   canvas.width = poster ? 1080 : 768;
@@ -124,7 +124,7 @@ export async function makeShare(card, catalog, format = 'card') {
   }
   line(team.border, artX, artY, artWidth, artHeight);
   const badgeSize = artWidth * .12;
-  ctx.drawImage(club, artX + artWidth * .94 - badgeSize, artY + artHeight * .08, badgeSize, badgeSize);
+  if(club)ctx.drawImage(club, artX + artWidth * .94 - badgeSize, artY + artHeight * .08, badgeSize, badgeSize);
   text(card.name, 87, 544, 76, foil, { weight: 850, width: 410 });
   ctx.textAlign = 'right';
   text(stars[card.rarity], 679, 531, 29, foil, { width: 165 });

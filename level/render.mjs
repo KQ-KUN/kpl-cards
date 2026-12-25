@@ -36,7 +36,7 @@ export function cardFace(card, catalog, showcase = false) {
     <div class="card-top"><span class="card-series">KPL<span>赛季收藏</span></span><span class="tier">${esc(card.rarity)}</span></div>
     <div class="card-picture"${pictureStyle}>
       <img class="arena" ${imageAttrs(art.image,true)} alt="">
-      <img class="club-seal" ${imageAttrs(team.badge)} alt="">
+      ${team.badge ? `<img class="club-seal" ${imageAttrs(team.badge)} alt="">` : ''}
       <img class="portrait" ${imageAttrs(art.portrait)} alt=""${spriteStyle}>
     </div>
     <div class="card-caption">

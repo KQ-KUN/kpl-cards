@@ -13,17 +13,16 @@ export function trialCatalog(preview, rows, packs, rules, champions) {
     card.tags=row.event?['champion']:[];
     if(card.honors.includes('总决赛最有价值选手'))card.tags.push('fmvp');
     const face=art.cards[card.id];
-    if(row.background.startsWith('assets/venues/'))face.scene='arena';
+    if(art.scenes[face.scene].image!==row.background)throw new Error('场馆版本不匹配');
     if(row.source==='5924d723'){
       if(row.asset!=='avatar-library/sprites/'+[card.playerId,card.seasonId,card.team].join('-')+'.png')
         throw new Error('人物版本不匹配');
       face.portrait=row.asset;
-    }else{
-      // Unreleased portraits must never be substituted with a different season's uniform.
-      face.portrait='assets/pack/flag.png';
-      face.box=[36,36,0,0,36,36];
-    }
+    }else if(['local-cup','new-draft'].includes(row.source)){
+      face.portrait='review/media/'+card.serial+'.png';
+    }else throw new Error('未知人物版本');
   }
+  for(const team of Object.values(teams))delete team.badges.flag;
   const roster=structuredClone(champions);
   for(const event of roster) for(const player of event.players){
     const match=cards.find(c=>c.source.championEvent===event.id && c.name===player.name);
