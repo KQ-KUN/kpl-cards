@@ -1,3 +1,4 @@
+import {localArt} from './local-art.mjs';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -10,7 +11,8 @@ await mkdir(output, { recursive: true });
 for (const name of ['index.html', 'level.html', 'original.html', 'level', 'style.css', 'assets', 'data', 'src', 'licenses']) {
   await cp(resolve(root, name), resolve(output, name), { recursive: true });
 }
-for(const file of ['preview.json','v03.json','media']){
+for(const file of ['preview.json','v03.json','history.json','media']){
   await cp(resolve(root,'review',file),resolve(output,'review',file),{recursive:true});
 }
+await localArt(output);
 console.log('Built dist/');

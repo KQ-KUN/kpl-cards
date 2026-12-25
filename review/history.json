@@ -1,0 +1,1326 @@
+{
+  "seasons": {
+    "yinuo-kpl2024s2-10027": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "司空震",
+        "后羿",
+        "孙尚香",
+        "戈娅"
+      ]
+    },
+    "fly-kpl2023s1-10001": {
+      "lane": "对抗路",
+      "heroes": [
+        "关羽",
+        "吕布",
+        "夏侯惇",
+        "夏洛特",
+        "姬小满",
+        "庄周"
+      ]
+    },
+    "qingrong-kpl2021s1-10007": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "周瑜",
+        "墨子",
+        "姜子牙",
+        "嫦娥"
+      ]
+    },
+    "nuanyang-l20200003-10003": {
+      "lane": "打野",
+      "heroes": [
+        "兰陵王",
+        "娜可露露",
+        "李白",
+        "橘右京",
+        "百里玄策",
+        "裴擒虎"
+      ]
+    },
+    "cat-kpl2023s1-10031": {
+      "lane": "游走",
+      "heroes": [
+        "兰陵王",
+        "刘邦",
+        "墨子",
+        "大乔",
+        "太乙真人",
+        "孙膑"
+      ]
+    },
+    "huahai-kpl2022s1-10006": {
+      "lane": "打野",
+      "heroes": [
+        "云缨",
+        "娜可露露",
+        "暃",
+        "橘右京",
+        "澜",
+        "裴擒虎"
+      ]
+    },
+    "wuwei-kcc2020w-10007": {
+      "lane": "打野",
+      "heroes": [
+        "娜可露露",
+        "橘右京",
+        "澜",
+        "裴擒虎",
+        "赵云",
+        "镜"
+      ]
+    },
+    "xiaopang-kpl2022s2-10001": {
+      "lane": "打野",
+      "heroes": [
+        "娜可露露",
+        "宫本武藏",
+        "曜",
+        "曹操",
+        "橘右京",
+        "澜"
+      ]
+    },
+    "jiuwei-kpl2021s1-10017": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "元歌",
+        "周瑜",
+        "墨子",
+        "姜子牙"
+      ]
+    },
+    "qiancheng-kpl2021s1-10017": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "廉颇",
+        "李元芳",
+        "澜",
+        "狄仁杰"
+      ]
+    },
+    "laoshuai-l20190004-10027": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "周瑜",
+        "墨子",
+        "妲己",
+        "姜子牙"
+      ]
+    },
+    "jiucheng-l20200001-10008": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "元歌",
+        "周瑜",
+        "墨子",
+        "夏侯惇"
+      ]
+    },
+    "adou-l20200001-10003": {
+      "lane": "游走",
+      "heroes": [
+        "刘禅",
+        "刘邦",
+        "墨子",
+        "大乔",
+        "太乙真人",
+        "孙膑"
+      ]
+    },
+    "dashuai-kpl2024s2-10027": {
+      "lane": "游走",
+      "heroes": [
+        "刘邦",
+        "墨子",
+        "大乔",
+        "太乙真人",
+        "孙膑",
+        "少司缘"
+      ]
+    },
+    "fly-kpl2024s2-10018": {
+      "lane": "对抗路",
+      "heroes": [
+        "亚连",
+        "关羽",
+        "刘邦",
+        "夏洛特",
+        "大司命",
+        "姬小满"
+      ]
+    },
+    "jiuwei-kpl2024s2-10031": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "元流之子(法师)",
+        "大乔",
+        "干将莫邪",
+        "弈星"
+      ]
+    },
+    "qiancheng-kpl2024s2-10008": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "司空震",
+        "后羿",
+        "孙尚香",
+        "敖隐"
+      ]
+    },
+    "adou-kpl2024s2-10016": {
+      "lane": "游走",
+      "heroes": [
+        "墨子",
+        "大乔",
+        "太乙真人",
+        "孙膑",
+        "庄周",
+        "廉颇"
+      ]
+    },
+    "qingrong-kpl2022s2-10006": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "周瑜",
+        "姜子牙",
+        "嫦娥",
+        "嬴政"
+      ]
+    },
+    "qingqing-kpl2023s2-10017": {
+      "lane": "对抗路",
+      "heroes": [
+        "亚连",
+        "关羽",
+        "刘邦",
+        "吕布",
+        "夏洛特",
+        "姬小满"
+      ]
+    },
+    "v03-05374e46e535e2eb": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "元歌",
+        "司马懿",
+        "周瑜",
+        "大乔"
+      ]
+    },
+    "v03-f26621354cd81cba": {
+      "lane": "打野",
+      "heroes": [
+        "云中君",
+        "伽罗",
+        "公孙离",
+        "兰陵王",
+        "娜可露露",
+        "孙尚香"
+      ]
+    },
+    "v03-50aa568c5f3351ad": {
+      "lane": "对抗路",
+      "heroes": [
+        "关羽",
+        "刘邦",
+        "吕布",
+        "哪吒",
+        "夏侯惇",
+        "庄周"
+      ]
+    },
+    "v03-eeb9f140ec68ed93": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "兰陵王",
+        "吕布",
+        "周瑜",
+        "墨子"
+      ]
+    },
+    "v03-f3d7ac0b944805e3": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "后羿",
+        "孙尚香",
+        "曜",
+        "狄仁杰"
+      ]
+    },
+    "v03-7bf3d58b46d6e9ea": {
+      "lane": "对抗路",
+      "heroes": [
+        "关羽",
+        "吕布",
+        "哪吒",
+        "夏侯惇",
+        "夏洛特",
+        "廉颇"
+      ]
+    },
+    "v03-e21e81e1bbfc2e7b": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "后羿",
+        "吕布",
+        "李元芳",
+        "狄仁杰"
+      ]
+    },
+    "v03-68c877f852b84903": {
+      "lane": "游走",
+      "heroes": [
+        "兰陵王",
+        "刘邦",
+        "墨子",
+        "大乔",
+        "太乙真人",
+        "孙膑"
+      ]
+    },
+    "v03-2517e47d115deb12": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "李元芳",
+        "狄仁杰",
+        "蒙犽",
+        "虞姬"
+      ]
+    },
+    "v03-e0af870df1b09a33": {
+      "lane": "对抗路",
+      "heroes": [
+        "关羽",
+        "吕布",
+        "夏侯惇",
+        "廉颇",
+        "梦奇",
+        "猪八戒"
+      ]
+    },
+    "v03-933a313e83b98054": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "孙尚香",
+        "李元芳",
+        "狄仁杰",
+        "百里守约"
+      ]
+    },
+    "v03-2f0c8edc1eba4be7": {
+      "lane": "发育路",
+      "heroes": [
+        "公孙离",
+        "孙尚香",
+        "李元芳",
+        "狄仁杰",
+        "老夫子",
+        "蒙犽"
+      ]
+    },
+    "v03-b0e1384172dea50f": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "周瑜",
+        "姜子牙",
+        "嬴政",
+        "干将莫邪"
+      ]
+    },
+    "v03-318f3e2264f69547": {
+      "lane": "游走",
+      "heroes": [
+        "东皇太一",
+        "兰陵王",
+        "刘邦",
+        "墨子",
+        "大乔",
+        "太乙真人"
+      ]
+    },
+    "v03-885c3b76d1d8fe8a": {
+      "lane": "打野",
+      "heroes": [
+        "夏侯惇",
+        "娜可露露",
+        "宫本武藏",
+        "曜",
+        "梦奇",
+        "橘右京"
+      ]
+    },
+    "v03-450186fd34747d03": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "周瑜",
+        "墨子",
+        "太乙真人",
+        "姜子牙"
+      ]
+    },
+    "v03-a5669bc898780338": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "孙尚香",
+        "戈娅",
+        "李元芳",
+        "狄仁杰"
+      ]
+    },
+    "v03-e0f604386f6e25ca": {
+      "lane": "游走",
+      "heroes": [
+        "刘禅",
+        "刘邦",
+        "大乔",
+        "太乙真人",
+        "孙膑",
+        "庄周"
+      ]
+    },
+    "v03-99ea8cf2044a9f00": {
+      "lane": "对抗路",
+      "heroes": [
+        "亚连",
+        "关羽",
+        "刘邦",
+        "哪吒",
+        "夏洛特",
+        "大司命"
+      ]
+    },
+    "v03-ca85009ff49742e7": {
+      "lane": "打野",
+      "heroes": [
+        "元流之子(坦克)",
+        "兰陵王",
+        "哪吒",
+        "夏侯惇",
+        "大司命",
+        "宫本武藏"
+      ]
+    },
+    "v03-61ebea6c0a75139b": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "元流之子(法师)",
+        "大乔",
+        "姜子牙",
+        "嬴政"
+      ]
+    },
+    "v03-7c094ee56ac60511": {
+      "lane": "对抗路",
+      "heroes": [
+        "关羽",
+        "司空震",
+        "吕布",
+        "夏洛特",
+        "影",
+        "曹操"
+      ]
+    },
+    "v03-12c7dabd08486191": {
+      "lane": "打野",
+      "heroes": [
+        "云缨",
+        "元流之子(坦克)",
+        "哪吒",
+        "夏侯惇",
+        "大司命",
+        "娜可露露"
+      ]
+    },
+    "v03-af0c54468a4f5fe7": {
+      "lane": "发育路",
+      "heroes": [
+        "元流之子(射手)",
+        "卢雅那",
+        "孙权",
+        "戈娅",
+        "敖隐",
+        "狄仁杰"
+      ]
+    },
+    "v03-f722c30a4245746c": {
+      "lane": "游走",
+      "heroes": [
+        "元流之子(辅助)",
+        "墨子",
+        "大禹",
+        "太乙真人",
+        "少司缘",
+        "庄周"
+      ]
+    },
+    "v03-afbbe691b165e5f6": {
+      "lane": "打野",
+      "heroes": [
+        "云中君",
+        "公孙离",
+        "后羿",
+        "娜可露露",
+        "孙尚香",
+        "李元芳"
+      ]
+    },
+    "v03-5f2f6c037500f60e": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "后羿",
+        "孙尚香",
+        "廉颇",
+        "李元芳"
+      ]
+    },
+    "v03-ed614b0fcbb94d6a": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "孙尚香",
+        "戈娅",
+        "李元芳",
+        "狄仁杰"
+      ]
+    },
+    "v03-b3de04b666bee41a": {
+      "lane": "发育路",
+      "heroes": [
+        "伽罗",
+        "公孙离",
+        "孙尚香",
+        "戈娅",
+        "敖隐",
+        "狄仁杰"
+      ]
+    },
+    "v03-6e81070ab929d1e6": {
+      "lane": "打野",
+      "heroes": [
+        "云缨",
+        "娜可露露",
+        "橘右京",
+        "澜",
+        "盘古",
+        "裴擒虎"
+      ]
+    },
+    "v03-123f84f2fdb989b4": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "元歌",
+        "周瑜",
+        "姜子牙",
+        "嫦娥"
+      ]
+    },
+    "v03-bf3c5f1e46b85ab2": {
+      "lane": "中路",
+      "heroes": [
+        "上官婉儿",
+        "不知火舞",
+        "周瑜",
+        "嬴政",
+        "弈星",
+        "沈梦溪"
+      ]
+    },
+    "v03-7d16618e07c6bf55": {
+      "lane": "中路",
+      "heroes": [
+        "不知火舞",
+        "大乔",
+        "女娲",
+        "姜子牙",
+        "嫦娥",
+        "嬴政"
+      ]
+    },
+    "v03-4dfeafa94d9a26f4": {
+      "lane": "对抗路",
+      "heroes": [
+        "关羽",
+        "吕布",
+        "夏侯惇",
+        "廉颇",
+        "猪八戒",
+        "蒙恬"
+      ]
+    },
+    "v03-7971c029a8cfd55a": {
+      "lane": "游走",
+      "heroes": [
+        "墨子",
+        "大乔",
+        "太乙真人",
+        "孙膑",
+        "少司缘",
+        "庄周"
+      ]
+    },
+    "v03-15d2135e4da0dfc5": {
+      "lane": "对抗路",
+      "heroes": [
+        "关羽",
+        "吕布",
+        "夏侯惇",
+        "廉颇",
+        "猪八戒",
+        "蒙恬"
+      ]
+    },
+    "v03-41f42d4385712a94": {
+      "lane": "打野",
+      "heroes": [
+        "司空震",
+        "夏侯惇",
+        "娜可露露",
+        "宫本武藏",
+        "曜",
+        "梦奇"
+      ]
+    },
+    "v03-2a70c3c6198c126b": {
+      "lane": "打野",
+      "heroes": [
+        "兰陵王",
+        "夏侯惇",
+        "曹操",
+        "橘右京",
+        "猪八戒",
+        "白起"
+      ]
+    },
+    "v03-05ec13e4964ae679": {
+      "lane": "打野",
+      "heroes": [
+        "元流之子(坦克)",
+        "夏侯惇",
+        "大司命",
+        "杨玉环",
+        "梦奇",
+        "猪八戒"
+      ]
+    },
+    "v03-0a276bc404858c51": {
+      "lane": "中路",
+      "heroes": [
+        "不知火舞",
+        "周瑜",
+        "姜子牙",
+        "嬴政",
+        "弈星",
+        "沈梦溪"
+      ]
+    }
+  },
+  "roster": [
+    {
+      "id": "KPL2026S2",
+      "name": "2026 KPL 夏季赛",
+      "teamId": "10017",
+      "seasonId": "KPL2026S2",
+      "team": "广州TTG",
+      "players": [
+        {
+          "name": "萝卜",
+          "playerId": "E95F0D2DADA0BC7199DF173E56EB43EC"
+        },
+        {
+          "name": "小胖",
+          "playerId": "32A60408B2D697ABC6F8F84919412C37"
+        },
+        {
+          "name": "鹤辞",
+          "playerId": "DEB3F79E30E4B8A9A36755A08CA98AFD"
+        },
+        {
+          "name": "小雪",
+          "playerId": "B7CDD1A0F47574A6F7C827F9B7458C0D"
+        },
+        {
+          "name": "涵",
+          "playerId": "A7CA749AE227E70003392FAEC1543F9B"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=1054884368_23_1789208214"
+    },
+    {
+      "id": "KPL2025S1",
+      "name": "2025 KPL 春季赛",
+      "teamId": "10027",
+      "seasonId": "KPL2025S1",
+      "team": "成都AG超玩会",
+      "players": [
+        {
+          "name": "轩染",
+          "playerId": "8975B3F32EF8B562D51F79CCF10B9237"
+        },
+        {
+          "name": "钟意",
+          "playerId": "B474B7B36B32E5F99E09D3ADC732F844"
+        },
+        {
+          "name": "长生",
+          "playerId": "6818B8E83EBAF33F8468BF4347669EA5"
+        },
+        {
+          "name": "一诺",
+          "playerId": "924F7C93F262FC99443B7C27E9A3D6AA"
+        },
+        {
+          "name": "大帅",
+          "playerId": "2B8B4F16F808BA4F7BB5D862DBB85C89"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=1054884368_35_1746871740"
+    },
+    {
+      "id": "KPL2024F",
+      "name": "2024 KPL 年度总决赛",
+      "teamId": "10027",
+      "seasonId": "KPL2024S3",
+      "team": "成都AG超玩会",
+      "players": [
+        {
+          "name": "轩染",
+          "playerId": "8975B3F32EF8B562D51F79CCF10B9237"
+        },
+        {
+          "name": "钟意",
+          "playerId": "B474B7B36B32E5F99E09D3ADC732F844"
+        },
+        {
+          "name": "长生",
+          "playerId": "6818B8E83EBAF33F8468BF4347669EA5"
+        },
+        {
+          "name": "一诺",
+          "playerId": "924F7C93F262FC99443B7C27E9A3D6AA"
+        },
+        {
+          "name": "大帅",
+          "playerId": "2B8B4F16F808BA4F7BB5D862DBB85C89"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=501236240_32_1731751196"
+    },
+    {
+      "id": "KPL2024S2",
+      "name": "2024 KPL 夏季赛",
+      "teamId": "10027",
+      "seasonId": "KPL2024S2",
+      "team": "成都AG超玩会",
+      "players": [
+        {
+          "name": "轩染",
+          "playerId": "8975B3F32EF8B562D51F79CCF10B9237"
+        },
+        {
+          "name": "钟意",
+          "playerId": "B474B7B36B32E5F99E09D3ADC732F844"
+        },
+        {
+          "name": "长生",
+          "playerId": "6818B8E83EBAF33F8468BF4347669EA5"
+        },
+        {
+          "name": "一诺",
+          "playerId": "924F7C93F262FC99443B7C27E9A3D6AA"
+        },
+        {
+          "name": "大帅",
+          "playerId": "2B8B4F16F808BA4F7BB5D862DBB85C89"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=1054884368_36_1726395308"
+    },
+    {
+      "id": "KCC2023",
+      "name": "2023 挑战者杯",
+      "teamId": "10001",
+      "seasonId": "KCC2023",
+      "team": "重庆狼队",
+      "players": [
+        {
+          "name": "归期",
+          "playerId": "A19CF9FA3907681E92FA3E685122A32A"
+        },
+        {
+          "name": "小胖",
+          "playerId": "32A60408B2D697ABC6F8F84919412C37"
+        },
+        {
+          "name": "向鱼",
+          "playerId": "9D9BA884970D4843EBCBA67AE45DFB47"
+        },
+        {
+          "name": "妖刀",
+          "playerId": "C9D941685D82271FE93B9D835B50BDBE"
+        },
+        {
+          "name": "一笙",
+          "playerId": "A3CC4165FF162CA5177FF2B2A38C27C0"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=722928129_30_1699176376"
+    },
+    {
+      "id": "KPL2023S2",
+      "name": "2023 KPL 夏季赛",
+      "teamId": "10017",
+      "seasonId": "KPL2023S2",
+      "team": "广州TTG",
+      "players": [
+        {
+          "name": "清清",
+          "playerId": "7E1379DA0DE522674BE6D3D950792E19"
+        },
+        {
+          "name": "不然",
+          "playerId": "C0BDDF50FB07FCE424537BFE33078807"
+        },
+        {
+          "name": "紫幻",
+          "playerId": "DA45D588FCE4E4AD2F8E817EA4629B32"
+        },
+        {
+          "name": "风箫",
+          "playerId": "A9A6C2449683B006DBF49334AE23E939"
+        },
+        {
+          "name": "帆帆",
+          "playerId": "29F240524C1D1CD365DEF6C5FB3163D0"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=420938241_22_1694337425"
+    },
+    {
+      "id": "KPL2023S1",
+      "name": "2023 KPL 春季赛",
+      "teamId": "10001",
+      "seasonId": "KPL2023S1",
+      "team": "重庆狼队",
+      "players": [
+        {
+          "name": "Fly",
+          "playerId": "81AEA3A32BA205D61F400FA612808490"
+        },
+        {
+          "name": "小胖",
+          "playerId": "32A60408B2D697ABC6F8F84919412C37"
+        },
+        {
+          "name": "向鱼",
+          "playerId": "9D9BA884970D4843EBCBA67AE45DFB47"
+        },
+        {
+          "name": "妖刀",
+          "playerId": "C9D941685D82271FE93B9D835B50BDBE"
+        },
+        {
+          "name": "帆帆",
+          "playerId": "29F240524C1D1CD365DEF6C5FB3163D0"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=488047105_24_1683972869"
+    },
+    {
+      "id": "KCC2022C",
+      "name": "2022 挑战者杯",
+      "teamId": "10006",
+      "seasonId": "KCC2022S1",
+      "team": "武汉eStarPro",
+      "players": [
+        {
+          "name": "坦然",
+          "playerId": "98562D49FEF03808BFF786C0123E84AC"
+        },
+        {
+          "name": "花海",
+          "playerId": "6317ACA4810A9CE2501FA24B0050C02F"
+        },
+        {
+          "name": "清融",
+          "playerId": "B9134A31BCF50E4600D1DEDFB79A2735"
+        },
+        {
+          "name": "易峥",
+          "playerId": "E2DA8DAFB90822DA6DA39C6FC40C4172"
+        },
+        {
+          "name": "子阳",
+          "playerId": "6A3F17E8187CCCAB514B6BE9A8F7C209"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=2132214017_348_1665050977"
+    },
+    {
+      "id": "KPL2022S2",
+      "name": "2022 KPL 夏季赛",
+      "teamId": "10001",
+      "seasonId": "KPL2022S2",
+      "team": "重庆狼队",
+      "players": [
+        {
+          "name": "Fly",
+          "playerId": "81AEA3A32BA205D61F400FA612808490"
+        },
+        {
+          "name": "小胖",
+          "playerId": "32A60408B2D697ABC6F8F84919412C37"
+        },
+        {
+          "name": "向鱼",
+          "playerId": "9D9BA884970D4843EBCBA67AE45DFB47"
+        },
+        {
+          "name": "妖刀",
+          "playerId": "C9D941685D82271FE93B9D835B50BDBE"
+        },
+        {
+          "name": "帆帆",
+          "playerId": "29F240524C1D1CD365DEF6C5FB3163D0"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=387580417_21_1662199609"
+    },
+    {
+      "id": "KPL2022S1",
+      "name": "2022 KPL 春季赛",
+      "teamId": "10006",
+      "seasonId": "KPL2022S1",
+      "team": "武汉eStarPro",
+      "players": [
+        {
+          "name": "坦然",
+          "playerId": "98562D49FEF03808BFF786C0123E84AC"
+        },
+        {
+          "name": "花海",
+          "playerId": "6317ACA4810A9CE2501FA24B0050C02F"
+        },
+        {
+          "name": "清融",
+          "playerId": "B9134A31BCF50E4600D1DEDFB79A2735"
+        },
+        {
+          "name": "易峥",
+          "playerId": "E2DA8DAFB90822DA6DA39C6FC40C4172"
+        },
+        {
+          "name": "子阳",
+          "playerId": "6A3F17E8187CCCAB514B6BE9A8F7C209"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=2132410625_215_1652004218"
+    },
+    {
+      "id": "KPL2021S2",
+      "name": "2021 KPL 秋季赛",
+      "teamId": "10006",
+      "seasonId": "KPL2021S2",
+      "team": "武汉eStarPro",
+      "players": [
+        {
+          "name": "坦然",
+          "playerId": "98562D49FEF03808BFF786C0123E84AC"
+        },
+        {
+          "name": "花海",
+          "playerId": "6317ACA4810A9CE2501FA24B0050C02F"
+        },
+        {
+          "name": "清融",
+          "playerId": "B9134A31BCF50E4600D1DEDFB79A2735"
+        },
+        {
+          "name": "易峥",
+          "playerId": "E2DA8DAFB90822DA6DA39C6FC40C4172"
+        },
+        {
+          "name": "子阳",
+          "playerId": "6A3F17E8187CCCAB514B6BE9A8F7C209"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=689439233_10_1640427402"
+    },
+    {
+      "id": "KPL2021S1",
+      "name": "2021 KPL 春季赛",
+      "teamId": "10007",
+      "seasonId": "KPL2021S1",
+      "team": "南京Hero久竞",
+      "players": [
+        {
+          "name": "星痕",
+          "playerId": "9F13A5F29B96662F5C16147FB67AB955"
+        },
+        {
+          "name": "无畏",
+          "playerId": "F95EE73A43207678BF73129A2717E243"
+        },
+        {
+          "name": "清融",
+          "playerId": "B9134A31BCF50E4600D1DEDFB79A2735"
+        },
+        {
+          "name": "久酷",
+          "playerId": "173D32D798D7CA169EB60BE1B0D4E4FB"
+        },
+        {
+          "name": "子阳",
+          "playerId": "6A3F17E8187CCCAB514B6BE9A8F7C209"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=387449345_14_1624702897"
+    },
+    {
+      "id": "KCC2020W",
+      "name": "2020 冬季冠军杯",
+      "teamId": "10007",
+      "seasonId": "KCC2020W",
+      "team": "南京Hero久竞",
+      "players": [
+        {
+          "name": "星痕",
+          "playerId": "9F13A5F29B96662F5C16147FB67AB955"
+        },
+        {
+          "name": "无畏",
+          "playerId": "F95EE73A43207678BF73129A2717E243"
+        },
+        {
+          "name": "清融",
+          "playerId": "B9134A31BCF50E4600D1DEDFB79A2735"
+        },
+        {
+          "name": "久酷",
+          "playerId": "173D32D798D7CA169EB60BE1B0D4E4FB"
+        },
+        {
+          "name": "子阳",
+          "playerId": "6A3F17E8187CCCAB514B6BE9A8F7C209"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=35062273_16_1611393967"
+    },
+    {
+      "id": "KPL2020S2",
+      "name": "2020 KPL 秋季赛",
+      "teamId": "10008",
+      "seasonId": "KPL2020S2",
+      "team": "DYG",
+      "players": [
+        {
+          "name": "清清",
+          "playerId": "7E1379DA0DE522674BE6D3D950792E19"
+        },
+        {
+          "name": "小义",
+          "playerId": "7D1D29C1629432D8FA2E1CE299D1DF0C"
+        },
+        {
+          "name": "萧玦",
+          "playerId": "266AEF44E79032783D720F7709D50BEB"
+        },
+        {
+          "name": "易峥",
+          "playerId": "E2DA8DAFB90822DA6DA39C6FC40C4172"
+        },
+        {
+          "name": "星宇",
+          "playerId": "8B242820C3F35C0DEFB9F257D4020BC4"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=488047105_36_1608373510"
+    },
+    {
+      "id": "KCC2020",
+      "name": "2020 世界冠军杯",
+      "teamId": "10003",
+      "seasonId": "L20200003",
+      "team": "TS",
+      "players": [
+        {
+          "name": "神人",
+          "playerId": "217E45134E48B0E55522590E23FFE479"
+        },
+        {
+          "name": "暖阳",
+          "playerId": "B61E31C87EB42BE852DEADE5273AB0DE"
+        },
+        {
+          "name": "千世",
+          "playerId": "F1B2BA5A27FE61518DCC510C73288D9C"
+        },
+        {
+          "name": "诗酒",
+          "playerId": "5D73362D8689CDE756564426B11DF410"
+        },
+        {
+          "name": "阿豆",
+          "playerId": "6D54271544D17B374436D7189EEBC522"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=454492673_60_1597569247"
+    },
+    {
+      "id": "KPL2020S1",
+      "name": "2020 KPL 春季赛",
+      "teamId": "10003",
+      "seasonId": "L20200001",
+      "team": "TS",
+      "players": [
+        {
+          "name": "神人",
+          "playerId": "217E45134E48B0E55522590E23FFE479"
+        },
+        {
+          "name": "暖阳",
+          "playerId": "B61E31C87EB42BE852DEADE5273AB0DE"
+        },
+        {
+          "name": "千世",
+          "playerId": "F1B2BA5A27FE61518DCC510C73288D9C"
+        },
+        {
+          "name": "诗酒",
+          "playerId": "5D73362D8689CDE756564426B11DF410"
+        },
+        {
+          "name": "阿豆",
+          "playerId": "6D54271544D17B374436D7189EEBC522"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=34406913_73_1592043183"
+    },
+    {
+      "id": "KPL2019S2",
+      "name": "2019 KPL 秋季赛",
+      "teamId": "10027",
+      "seasonId": "L20190004",
+      "team": "AG超玩会",
+      "players": [
+        {
+          "name": "六点六",
+          "playerId": "BTL六点六"
+        },
+        {
+          "name": "麟羽轩",
+          "playerId": "A30C615EA7B9566AE41FBDCAA4CF16D9"
+        },
+        {
+          "name": "老帅",
+          "playerId": "BTL老帅"
+        },
+        {
+          "name": "一诺",
+          "playerId": "924F7C93F262FC99443B7C27E9A3D6AA"
+        },
+        {
+          "name": "爱思",
+          "playerId": "51C3A4979ADDE9E23CE73E176DE64319"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=34406913_29_1576316153"
+    },
+    {
+      "id": "KPL2019S1",
+      "name": "2019 KPL 春季赛",
+      "teamId": "10006",
+      "seasonId": "L20190001",
+      "team": "eStarPro",
+      "players": [
+        {
+          "name": "诺言",
+          "playerId": "CFD5FB9589587760CD3C44425C336E21"
+        },
+        {
+          "name": "Alan",
+          "playerId": "E5D1C89DE8A875B1187141E8BF55764B"
+        },
+        {
+          "name": "Cat",
+          "playerId": "A25A35A18EE5DC93117789871D929E83"
+        },
+        {
+          "name": "花海",
+          "playerId": "6317ACA4810A9CE2501FA24B0050C02F"
+        },
+        {
+          "name": "无铭",
+          "playerId": "BB176EBA5A040011260420E47F5D8D6C"
+        }
+      ],
+      "source": "https://prod.comp.smoba.qq.com/leaguesite/battle/open?battle_id=118293024_19_1559468822"
+    }
+  ],
+  "weights": {
+    "champion": [
+      46,
+      30,
+      15,
+      8,
+      1
+    ],
+    "heritage": [
+      45,
+      33,
+      14,
+      7,
+      1
+    ],
+    "fmvp": [
+      0,
+      0,
+      89,
+      10,
+      1
+    ],
+    "team-ag": [
+      48,
+      27,
+      16,
+      8,
+      1
+    ],
+    "team-wolves": [
+      65,
+      0,
+      25,
+      9,
+      1
+    ],
+    "team-estar": [
+      48,
+      28,
+      15,
+      8,
+      1
+    ],
+    "team-wb": [
+      54,
+      30,
+      16,
+      0,
+      0
+    ],
+    "team-ttg": [
+      58,
+      34,
+      0,
+      8,
+      0
+    ],
+    "team-hero": [
+      58,
+      34,
+      0,
+      8,
+      0
+    ],
+    "team-lgd": [
+      54,
+      30,
+      16,
+      0,
+      0
+    ],
+    "team-dyg": [
+      67,
+      0,
+      25,
+      8,
+      0
+    ],
+    "lane-clash": [
+      52,
+      31,
+      16,
+      0,
+      1
+    ],
+    "lane-jungle": [
+      0,
+      60,
+      31,
+      8,
+      1
+    ],
+    "lane-mid": [
+      51,
+      29,
+      12,
+      7,
+      1
+    ],
+    "lane-farm": [
+      54,
+      27,
+      12,
+      7,
+      0
+    ],
+    "lane-roam": [
+      58,
+      28,
+      14,
+      0,
+      0
+    ]
+  },
+  "badges": [
+    "10036",
+    "10002",
+    "10010",
+    "10032"
+  ]
+}

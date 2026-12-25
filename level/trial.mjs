@@ -1,6 +1,6 @@
 import {createCatalog} from './engine.mjs';
 
-export function trialCatalog(preview, rows, packs, rules, champions) {
+export function trialCatalog(preview, rows, packs, rules, champions, edition) {
   const {cards,teams,art}=structuredClone(preview);
   const byId=new Map(rows.map(row=>[row.id,row]));
   if(cards.length!==60 || byId.size!==60) throw new Error('试玩卡池不完整');
@@ -23,10 +23,30 @@ export function trialCatalog(preview, rows, packs, rules, champions) {
     }else throw new Error('未知人物版本');
   }
   for(const team of Object.values(teams))delete team.badges.flag;
-  const roster=structuredClone(champions);
-  for(const event of roster) for(const player of event.players){
-    const match=cards.find(c=>c.source.championEvent===event.id && c.name===player.name);
-    if(match)player.card=match.id;
+  // Freeze membership before corrections so old receipts remain valid.
+  const previous=createCatalog(structuredClone(cards),teams,packs,rules);
+  if(!edition)return {...previous,art,champions,trial:true};
+  for(const card of cards){
+    const season=edition.seasons[card.id];
+    card.lane=season.lane;
+    card.heroes=season.heroes;
   }
-  return {...createCatalog(cards,teams,packs,rules),art,champions:roster,trial:true};
+  for(const id of edition.badges){
+    teams[id].mark=id;
+    teams[id].badges[id]='assets/teams/'+id+'.png';
+  }
+  const configured=packs.map(p=>({...p,weights:edition.weights[p.id]}));
+  const catalog=createCatalog(cards,teams,configured,rules);
+  for(const pack of catalog.specials){
+    if(pack.pools.some((pool,i)=>Boolean(pool.length)!==Boolean(pack.weights[i])))
+      throw new Error('卡包权重与稀有度不匹配 '+pack.id);
+  }
+  const roster=structuredClone(edition.roster);
+  const lookup=new Map(cards.map(card=>[card.source.championEvent+'/'+card.playerId,card]));
+  for(const event of roster) for(const player of event.players){
+    const match=lookup.get(event.id+'/'+player.playerId);
+    if(match && (match.seasonId!==event.seasonId || match.team!==event.teamId))throw Error('冠军版本错误');
+    player.card=match?.id??null;
+  }
+  return {...catalog,previousPacks:previous.packs,art,champions:roster,trial:true};
 }

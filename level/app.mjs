@@ -40,7 +40,7 @@ function tearPose(progress) {
 
 const trial=new URLSearchParams(location.search).get('trial')==='60';
 const catalog = await (trial
-  ? Promise.all([import('./trial.mjs'), ...['../review/preview','../review/v03','packs','rarities','champions'].map(json)])
+  ? Promise.all([import('./trial.mjs'), ...['../review/preview','../review/v03','packs','rarities','champions','../review/history'].map(json)])
       .then(([module,...args])=>module.trialCatalog(...args))
   : Promise.all(['cards', 'teams', 'packs', 'rarities', 'art', 'champions'].map(json))
   .then(([cards, teams, packs, rarities, art, champions]) => ({ ...createCatalog(cards, teams, packs, rarities), art, champions })))

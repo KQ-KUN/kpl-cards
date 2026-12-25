@@ -21,9 +21,7 @@ async function load(path,priority){
     const timer=setTimeout(()=>controller.abort(),path.includes("illustrations/")?25000:4500);
     let url;
     try{
-      const urlPath=path.startsWith('avatar-library/sprites/')
-        ? new URL(path,'https://raw.githubusercontent.com/KQ-KUN/kpl-cards/5924d7232aae5b583331b662e9ac837063f13add/')
-        : new URL('../'+path,import.meta.url);
+      const urlPath=new URL('../'+path,import.meta.url);
       const response=await fetch(urlPath,{
         signal:controller.signal,priority,cache:i?'reload':'default'
       });

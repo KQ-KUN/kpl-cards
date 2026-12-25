@@ -59,7 +59,8 @@ export function validateSave(value, catalog) {
   let cursor = 0, xp = 0, modern = false;
   const ids = new Set();
   const ledger = value.ledger.map(batch => {
-    const pack = catalog.packs.get(batch?.pack);
+    const table = batch?.era === undefined && catalog.previousPacks ? catalog.previousPacks : catalog.packs;
+    const pack = table.get(batch?.pack);
     if (!pack || typeof batch.id !== 'string' || !/^[\w-]{12,64}$/.test(batch.id)
         || ids.has(batch.id) || !Number.isSafeInteger(batch.at) || batch.at < 0 || batch.at > 8.64e15
         || !Array.isArray(batch.cards) || batch.cards.length < 1 || batch.cards.length > 10
@@ -181,7 +182,7 @@ function cardXp(batch, id, catalog) {
   return (batch.legacy ? [1,2,3,5,8] : rules.xpPerCard)[tier];
 }
 
-function rewardPools(catalog, before, after) {
+export function rewardPools(catalog, before, after) {
   const pools = [];
   for (let lv = levelFor(before,catalog.rules)+1; lv <= levelFor(after,catalog.rules); lv++) {
     const ids = catalog.specials.map(p => p.id);
