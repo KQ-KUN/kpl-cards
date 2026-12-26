@@ -1,3 +1,4 @@
+import {checkReleases} from './check-releases.mjs';
 import {localArt} from './local-art.mjs';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -5,6 +6,7 @@ import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = resolve(root, 'dist');
+await checkReleases();
 // Each build replaces only the owned build directory.
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });

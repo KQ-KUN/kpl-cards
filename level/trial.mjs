@@ -1,3 +1,4 @@
+import heroCounts from './hero-counts.mjs';
 import {createCatalog} from './engine.mjs';
 
 export function trialCatalog(preview, rows, packs, rules, champions, edition) {
@@ -24,12 +25,16 @@ export function trialCatalog(preview, rows, packs, rules, champions, edition) {
   }
   for(const team of Object.values(teams))delete team.badges.flag;
   // Freeze membership before corrections so old receipts remain valid.
-  const previous=createCatalog(structuredClone(cards),teams,packs,rules);
-  if(!edition)return {...previous,art,champions,trial:true};
+
+  if(!edition)return {...createCatalog(cards,teams,packs,rules),art,champions,trial:true};
   for(const card of cards){
     const season=edition.seasons[card.id];
     card.lane=season.lane;
-    card.heroes=season.heroes;
+    card.heroCounts=heroCounts[card.id];
+    // The feed retroactively renamed an older hero. Keep the raw counts
+    // for auditing but omit that ambiguous label from historical displays.
+    card.heroes=Object.keys(card.heroCounts).filter(name=>name!=='苍')
+      .sort((a,b)=>card.heroCounts[b]-card.heroCounts[a]).slice(0,6);
   }
   for(const id of edition.badges){
     teams[id].mark=id;
@@ -48,5 +53,5 @@ export function trialCatalog(preview, rows, packs, rules, champions, edition) {
     if(match && (match.seasonId!==event.seasonId || match.team!==event.teamId))throw Error('冠军版本错误');
     player.card=match?.id??null;
   }
-  return {...catalog,previousPacks:previous.packs,art,champions:roster,trial:true};
+  return {...catalog,art,champions:roster,trial:true};
 }
