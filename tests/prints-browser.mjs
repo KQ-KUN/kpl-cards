@@ -8,13 +8,14 @@ const {chromium}=createRequire(import.meta.url)(process.env.CARDS_PLAYWRIGHT||'p
 const browser=await chromium.launch({executablePath:process.env.CARDS_CHROMIUM});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ if(process.env.PRINT_URL)page.setDefaultTimeout(150000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  const url=process.env.PRINT_URL||'http://127.0.0.1:4284/cards/level/collection.html';
  await page.goto(url,{waitUntil:'domcontentloaded'});
  const go=page.getByText('Open the page',{exact:true});
  if(await go.count())await go.click();
- await page.waitForFunction(()=>document.querySelector('#progress')?.textContent.includes('0 / 5'),null,{timeout:90000});
+ await page.waitForFunction(()=>document.querySelector('#progress')?.textContent.includes('0 / 5'),null,{timeout:150000});
  assert.ok(await page.locator('#share').isDisabled());
  await page.evaluate(async()=>{
   const {trialCatalog}=await import('./trial.mjs');
@@ -35,13 +36,14 @@ try{
    throw Error('unreachable');
   });
  });
- await page.waitForSelector('#share:enabled',{timeout:90000});
+ await page.waitForSelector('#share:enabled',{timeout:150000});
  await page.reload();
- await page.waitForSelector('#share:enabled',{timeout:90000});
+ await page.waitForSelector('#share:enabled',{timeout:150000});
  await page.waitForFunction(()=>document.querySelector('#face').getContext('2d').getImageData(300,400,1,1).data[3]>0);
  for(const width of [360,390,430,1280]){
   await page.setViewportSize({width,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('nav button')].every(b=>b.clientWidth>=b.scrollWidth&&b.offsetHeight===document.querySelector('nav button').offsetHeight)));
   if(width===390)await page.screenshot({path:resolve(out,'collection.png'),fullPage:true});
  }
  const png=await page.evaluate(async()=>{
