@@ -1,3 +1,4 @@
+import {printFace} from './prints.mjs';
 import {shareImage} from './artwork.mjs';
 import { artFor, sceneLayout } from './art.mjs';
 import { number, stars, themeFor } from './render.mjs';
@@ -171,5 +172,7 @@ export async function makeShare(card, catalog, format = 'card') {
   if (poster) ctx.restore();
   ctx.textAlign = 'center';
   text('KPL GAME  /  kplgame.cn', canvas.width / 2, poster ? 1614 : 976, poster ? 29 : 23, '#4e6056', { weight: 800 });
+  const finishIndex=catalog.prints?.[card.id];
+  if(finishIndex&&!poster)printFace(canvas,canvas,finishIndex);
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('无法生成 PNG')), 'image/png'));
 }

@@ -1,5 +1,5 @@
 export const prints=['普通','银色','折射','金色镭射','典藏'];
-export const thresholds=[1,2,3,5,10];
+export {control as thresholds} from './print-policy.mjs';
 export function collection(catalog,counts){
  const roster=catalog.champions.find(x=>x.id==='KPL2024S2'&&x.teamId==='10027');
  const cards=roster.players.map(p=>catalog.cards.get(p.card));

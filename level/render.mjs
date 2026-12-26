@@ -32,8 +32,8 @@ export function cardFace(card, catalog, showcase = false) {
   const pictureStyle = art.sprite ? ` style="--scene-ratio:${sceneLayout.ratio};--scene-x:${percent(sceneLayout.x)};--scene-y:${percent(sceneLayout.y)}"` : '';
   const colors = `--primary:${team.primary};--secondary:${team.secondary};--team-bg:${team.background};--team-border:${team.border};--team-text:${team.text};${finishStyle(card.rarity)}`;
   const honor = showcase ? '' : featuredHonor(card);
-  return `<div class="card-face${showcase ? ' showcase-face' : ''}" data-tier="${esc(card.rarity)}" data-team="${esc(card.team)}"${layout} style="${esc(colors)}">
-    <div class="card-top"><span class="card-series">KPL<span>赛季收藏</span></span><span class="tier">${esc(card.rarity)}</span></div>
+  return `<div class="card-face${showcase ? ' showcase-face' : ''}" data-print="${catalog.prints?.[card.id]??0}" data-tier="${esc(card.rarity)}" data-team="${esc(card.team)}"${layout} style="${esc(colors)}">
+    ${catalog.prints?.[card.id]?'<i class="applied-print" aria-hidden="true"></i>':''}<div class="card-top"><span class="card-series">KPL<span>赛季收藏</span></span><span class="tier">${esc(card.rarity)}</span></div>
     <div class="card-picture"${pictureStyle}>
       <img class="arena" ${imageAttrs(art.image,true)} alt="">
       ${team.badge ? `<img class="club-seal" ${imageAttrs(team.badge)} alt="">` : ''}

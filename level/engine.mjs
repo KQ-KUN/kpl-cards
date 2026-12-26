@@ -1,3 +1,4 @@
+import {validateBook} from './print-policy.mjs';
 import releases from './releases.mjs';
 import { drawStock } from './batch.mjs';
 
@@ -127,7 +128,7 @@ export function validateSave(value, catalog) {
     return record;
   });
   const pack = catalog.packs.get(value.pack)?.closed==='' ? value.pack : 'base';
-  return { version: SAVE_VERSION, ledger, settings: { sound: value.settings.sound, motion: value.settings.motion }, pack, market: { ...grant(market), past: past.map(grant) } };
+  return { ...(value.printBook===undefined?{}:{printBook:validateBook(value.printBook,catalog,ledger)}), version: SAVE_VERSION, ledger, settings: { sound: value.settings.sound, motion: value.settings.motion }, pack, market: { ...grant(market), past: past.map(grant) } };
 }
 
 export function parseSave(text, catalog) {

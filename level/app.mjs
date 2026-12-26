@@ -1,3 +1,6 @@
+import {collection,prints} from './prints.mjs';
+import {requirements} from './print-policy.mjs';
+import {celebrateCup} from './cup.mjs';
 import {makeRepository,sourceChoices} from './storage.mjs';
 import {preload,failed,requestImage} from './artwork.mjs';
 import { summarizeDraw } from './batch.mjs';
@@ -82,6 +85,7 @@ function start(catalog,repository) {
   let storageProblem = false;
   try { save = repository.read(); } catch { storageProblem = true; }
   let stats = tally(save, catalog);
+  catalog.prints=save.printBook?.selected;
   let page = catalog.cards.has(showcaseId()) ? 'album' : getPage();
   let phase = 'idle';
   let launchKind = 'packet';
@@ -137,6 +141,7 @@ function start(catalog,repository) {
   function reload(next) {
     save = next;
     stats = tally(save, catalog);
+    catalog.prints=save.printBook?.selected;
   }
 
   function synchronize() {
@@ -243,7 +248,7 @@ function start(catalog,repository) {
     const pages = ['卡牌', '冠军阵容', '选手生涯', '成就', '抽卡记录'];
     const tabs = `<div class="collection-tabs" aria-label="图鉴分类">${pages.map(section =>
       `<button type="button" data-action="album-section" data-id="${section}" aria-pressed="${section === albumSection}">${section === '抽卡记录' ? '记录' : section}</button>`).join('')}</div>`;
-    const title = `<div class="section-head archive-head"><h1>收藏图鉴</h1><div class="archive-progress"><span><b>${stats.counts.size} / ${catalog.cards.size}</b> 已收录</span><progress aria-label="卡牌收录进度" max="${catalog.cards.size}" value="${stats.counts.size}"></progress></div></div>`;
+    const title = `<div class="section-head archive-head"><h1>收藏图鉴</h1>${catalog.trial?'<a class="studio-link" href="./level/collection.html">✦ 典藏室</a>':''}<div class="archive-progress"><span><b>${stats.counts.size} / ${catalog.cards.size}</b> 已收录</span><progress aria-label="卡牌收录进度" max="${catalog.cards.size}" value="${stats.counts.size}"></progress></div></div>`;
     if (albumSection === '抽卡记录') return `${title}${tabs}${historyPage()}`;
     if (albumSection !== '卡牌') return `${title}${tabs}${collectionPage()}`;
     const output = [...catalog.cards.values()].filter(card => (album.rarity === 'all' || card.rarity === album.rarity)
@@ -544,12 +549,26 @@ function start(catalog,repository) {
       let completed;
       const next = await repository.update(fresh => {
         completed = draw(fresh, catalog, { packId, count });
+        if(catalog.trial){
+          const before=tally(fresh,catalog).counts,after=new Map(before);
+          for(const {card,copies} of completed.results)after.set(card.id,copies);
+          completed.cup=!collection(catalog,before).unlocked&&collection(catalog,after).unlocked;
+        }
         return completed.save;
       });
       reload(next);
       receipt = completed;
       index = 0;
       await launchCard('packet', keyboard, from, count);
+      if(catalog.trial){
+        const messages=[];
+        for(const {card,copies} of completed.results){
+          const k=requirements(card,next.printBook).indexOf(copies);
+          if(k>0)messages.push(card.name+' · '+prints[k]);
+        }
+        if(messages.length)say('印刷解锁　'+messages.slice(0,2).join(' / ')+(messages.length>2?' 等 '+messages.length+' 项':''));
+        if(completed.cup)celebrateCup(reduced());
+      }
     } catch (error) {
       const packet = main.querySelector('button.packet.under-tension');
       if (packet) relaxTear(packet);
@@ -1002,13 +1021,25 @@ function start(catalog,repository) {
     main.focus();
     window.scrollTo(0, 0);
   });
-  repository.listen(async()=>{
+  async function refreshFromStorage(){
     try { await repository.refresh(); }
     catch { say('无法同步存档，请刷新'); return; }
-    if (busy || dialog.matches('.showcase[open]')) { externalChange = true; return; }
+    if (dialog.matches('.showcase[open]')&&!busy){
+      synchronize();
+      const id=showcaseId();
+      if(catalog.cards.has(id)){
+        const face=dialog.querySelector('.card-face');
+        if(face)face.outerHTML=cardFace(catalog.cards.get(id),catalog,true);
+      }
+      render();
+      return;
+    }
+    if (busy) { externalChange = true; return; }
     synchronize();
     render();
-  });
+  }
+  repository.listen(refreshFromStorage);
+  window.addEventListener('pageshow',event=>{if(event.persisted)void refreshFromStorage()});
   systemMotion.addEventListener('change', () => { document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full'; });
   render();
   if (catalog.cards.has(showcaseId())) showCard(catalog.cards.get(showcaseId()));
