@@ -14,6 +14,17 @@ function refresh(path){
   }
 }
 
+// Source previews have no build step. Only resolve the two pinned build inputs.
+function resourceURL(path){
+  const local=new URL('../'+path,import.meta.url);
+  if(local.hostname!=='raw.githack.com'||!local.pathname.startsWith('/KQ-KUN/kpl-cards/'))return local;
+  if(/^avatar-library\/sprites\/[\w-]+\.png$/.test(path))
+    return new URL('/KQ-KUN/kpl-cards/5924d7232aae5b583331b662e9ac837063f13add/'+path,local);
+  const badge=/^assets\/teams\/(10036|10002|10010|10032)\.png$/.exec(path);
+  if(badge)return new URL('/KQ-KUN/kpl2k/e6d65d36a03823b1be7cfd0abc206c1c676e764c/app/assets/team_icons/'+badge[1]+'.png',local);
+  return local;
+}
+
 async function load(path,priority){
   for(let i=0;i<3;i++){
     if(i)await wait(400*i);
@@ -21,7 +32,7 @@ async function load(path,priority){
     const timer=setTimeout(()=>controller.abort(),path.includes("illustrations/")?25000:4500);
     let url;
     try{
-      const urlPath=new URL('../'+path,import.meta.url);
+      const urlPath=resourceURL(path);
       const response=await fetch(urlPath,{
         signal:controller.signal,priority,cache:i?'reload':'default'
       });
