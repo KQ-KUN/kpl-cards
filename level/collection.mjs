@@ -1,3 +1,4 @@
+import {updateSeries} from './series.mjs';
 import {requirements} from './print-policy.mjs';
 import {trophy,celebrateCup} from './cup.mjs';
 import {trialCatalog} from './trial.mjs';
@@ -146,6 +147,7 @@ async function init(){
   select.value=current||cards.find(x=>counts.has(x.id))?.id||cards[0].id;
   select.disabled=false;
   $('#share').disabled=true;
+  void updateSeries(c,counts).catch(fail);
   const state=collection(c,counts);
   const won=complete===false&&state.unlocked;
   complete=state.unlocked;

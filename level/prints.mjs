@@ -11,7 +11,7 @@ export function collection(catalog,counts){
 
 export function printFace(canvas,image,index,offset=0){
  const ctx=canvas.getContext('2d');
- ctx.drawImage(image,0,0);
+ if(image)ctx.drawImage(image,0,0);
  if(!index)return;
  const colors=[[],['#66889e','#ffffff','#b6d0e2','#ffffff','#7b93ad'],
  ['#30c4fc','#c5fcff','#ce98ff','#ff98a8','#93ffec'],

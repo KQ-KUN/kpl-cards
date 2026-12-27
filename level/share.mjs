@@ -169,10 +169,17 @@ export async function makeShare(card, catalog, format = 'card') {
     text('赛季使用英雄', 89, afterHonor + 16, 21, team.text, { weight: 730 });
     tags(card.heroes, afterHonor + 30, '#ffffffa8', team.text, 20);
   }
+  const finishIndex=catalog.prints?.[card.id];
+  if(finishIndex){
+    ctx.save();
+    ctx.beginPath();ctx.roundRect(53,60,662,863,17);ctx.clip();
+    ctx.translate(53,60);ctx.scale(662/768,863/1024);
+    printFace(canvas,null,finishIndex);
+    ctx.restore();
+  }
   if (poster) ctx.restore();
   ctx.textAlign = 'center';
   text('KPL GAME  /  kplgame.cn', canvas.width / 2, poster ? 1614 : 976, poster ? 29 : 23, '#4e6056', { weight: 800 });
-  const finishIndex=catalog.prints?.[card.id];
-  if(finishIndex&&!poster)printFace(canvas,canvas,finishIndex);
+
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('无法生成 PNG')), 'image/png'));
 }
