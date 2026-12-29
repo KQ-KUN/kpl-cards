@@ -12,15 +12,23 @@ canvas{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 12px
 select{width:100%;padding:6px;margin-top:16px}p{text-align:center;margin:14px 0}
 h2{font-size:20px;margin:30px 0 10px}#share{display:block;margin:auto;padding:0 24px}
 small{display:block;font-size:14px}#error{color:#ab3232}
-section button{display:block;margin:auto;padding:0 20px;background:#214355;color:white}</style>
+section button{display:block;margin:auto;padding:0 20px;background:#214355;color:white}.jump{display:flex;justify-content:space-around;border-block:1px solid #cbd6cd;margin:12px 0}
+.jump a,header a{display:flex;min-height:44px;align-items:center;text-decoration:none}
+section{scroll-margin-top:12px}section h2{margin:16px 0 8px;font-size:18px}
+section p{margin:9px 0;font-size:15px;text-wrap:balance}
+section p span{display:inline-block;margin-inline:4px;white-space:nowrap}
+section button:disabled{display:none!important}
+@media(min-width:740px){body{max-width:680px}}
+</style>
 <header><strong>✦ 赛场卡册　/　典藏室</strong><a href="../level.html?trial=60#album">返回图鉴</a></header>
 <p id="error" role="alert"></p>
 <select aria-label="选择赛季卡" disabled></select>
 <canvas id="face" width="768" height="1024" aria-label="印刷效果预览"></canvas>
 <nav aria-label="选择印刷工艺"></nav><p id="status" role="status">读取卡册…</p>
-<h2>冠军纪念 · 2024 夏季赛</h2>
+<div class="jump"><a href="#ag">AG 冠军</a><a href="#fly">Fly 生涯</a><a href="#ttg">TTG 收藏</a></div>
+<section id="ag"><h2>冠军纪念 · 2024 夏季赛</h2>
 <canvas id="team" width="2400" height="1350" aria-label="成都 AG 超玩会冠军纪念卡"></canvas>
-<p id="progress"></p><button id="share" disabled>保存纪念卡</button>
+<p id="progress"></p><button id="share" disabled>保存纪念卡</button></section>
 <section id="fly"><h2>Fly · 跨队生涯</h2><canvas width="2400" height="1350" aria-label="Fly · 跨队生涯"></canvas><p></p><button disabled>保存纪念卡</button></section>
 <section id="ttg"><h2>广州 TTG · 战队收藏</h2><canvas width="2400" height="1350" aria-label="广州 TTG · 战队收藏"></canvas><p></p><button disabled>保存纪念卡</button></section>
 <script type="module" src="./collection.mjs"></script></html>

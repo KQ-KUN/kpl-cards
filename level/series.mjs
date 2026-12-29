@@ -71,7 +71,13 @@ export async function updateSeries(c,counts){
   const missing=await paintSeries(c,key,counts,buffer);
   if(tick!==generation)return;
   canvas.getContext('2d').drawImage(buffer,0,0);
-  el.querySelector('p').textContent=missing.length?'还差 '+missing.map(x=>x.name+' #'+x.serial).join('、'):'已集齐';
+  const progress=el.querySelector('p');
+  progress.replaceChildren(missing.length?'还差 '+missing.length+' 张　':'已集齐');
+  for(const x of missing){
+   const label=document.createElement('span');
+   label.textContent=x.name+' #'+x.serial;
+   progress.append(label);
+  }
   button.disabled=!!missing.length;
   button.onclick=()=>{if(!missing.length)canvas.toBlob(b=>downloadBlob(b,key+'-collection.png'))};
  }));

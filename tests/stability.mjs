@@ -9,7 +9,7 @@ await mkdir(dir,{recursive:true});
 const getSave=page=>page.evaluate(async()=>{
   const {STORE}=await import('./level/engine.mjs');
   return new Promise((resolve,reject)=>{
-    const req=indexedDB.open(STORE);
+    const req=indexedDB.open(new URLSearchParams(location.search).get('trial')==='60'?'kplgame.cards.v03.trial':STORE);
     req.onsuccess=()=>{
       const db=req.result;
       const data=db.transaction('saves').objectStore('saves').get('current');
@@ -77,15 +77,6 @@ for(const [width,height] of [[390,844],[360,640],[412,915],[430,932],[1440,900]]
   await tear();
   await page.waitForTimeout(500);
   assert.equal((await getSave(page)).ledger.length,2);
-  if(width===390){
-    await cdp.send('Page.stopScreencast');
-    const list=[];
-    for(const [i,[time,data]] of frames.entries()){
-      await writeFile(dir+'/'+i+'.jpg',Buffer.from(data,'base64'));
-      list.push('file '+i+'.jpg','duration '+(frames[i+1]?frames[i+1][0]-time:.5));
-    }
-    await writeFile(dir+'/frames.txt',list.join('\n'));
-  }
   await click('prepare-one');
   await action('ten').evaluate(b=>{for(let i=0;i<12;i++)b.click()});
   await page.waitForSelector('.rank-up');
@@ -100,6 +91,16 @@ for(const [width,height] of [[390,844],[360,640],[412,915],[430,932],[1440,900]]
   assert.equal(first.ledger.length,3);
   assert.equal(first.ledger.at(-1).rewards.length,1);
   await snap('ten');
+  if(width===390){
+    await cdp.send('Page.stopScreencast');
+    const list=[];
+    for(const [i,[time,data]] of frames.entries()){
+      await writeFile(dir+'/'+i+'.jpg',Buffer.from(data,'base64'));
+      list.push('file '+i+'.jpg','duration '+(frames[i+1]?frames[i+1][0]-time:.5));
+    }
+    await writeFile(dir+'/frames.txt',list.join('\n'));
+  }
+
   await page.locator('[data-route=market]').click();
   await snap('market');
   const pack=await action('claim').getAttribute('data-id');

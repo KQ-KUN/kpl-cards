@@ -41,6 +41,10 @@ function tearPose(progress) {
   };
 }
 
+const protectionKey='kplgame.cards.trial60.retry';
+function protectionEnabled(){
+  try { return localStorage.getItem(protectionKey)!=='off'; } catch { return false; }
+}
 const trial=new URLSearchParams(location.search).get('trial')==='60';
 const catalog = await (trial
   ? Promise.all([import('./trial.mjs'), ...['../review/preview','../review/v03','packs','rarities','champions','../review/history'].map(json)])
@@ -442,6 +446,7 @@ function start(catalog,repository) {
       const last = save.ledger.at(-1);
       present(`<div class="dialog-content"><h2 id="dialog-title">设置与存档</h2>
         <label class="check-row"><input type="checkbox" data-setting="sound" ${save.settings.sound ? 'checked' : ''}> 交互音效</label>
+        ${trial ? `<label class="check-row"><input type="checkbox" data-retry ${protectionEnabled()?'checked':''}> 主题包重复保护（同档重抽一次）</label>` : ''}
         <label class="motion-row">开包动画<select data-setting="motion">
           ${chooseOption('system', save.settings.motion, systemMotion.matches ? '跟随系统（简化）' : '跟随系统（完整）')}
           ${chooseOption('full', save.settings.motion, '完整动画')}
@@ -548,7 +553,7 @@ function start(catalog,repository) {
       sound('tear');
       let completed;
       const next = await repository.update(fresh => {
-        completed = draw(fresh, catalog, { packId, count });
+        completed = draw(fresh, catalog, { packId, count, protect: trial && protectionEnabled() });
         if(catalog.trial){
           const before=tally(fresh,catalog).counts,after=new Map(before);
           for(const {card,copies} of completed.results)after.set(card.id,copies);
@@ -838,6 +843,11 @@ function start(catalog,repository) {
   });
   document.addEventListener('change', async event => {
     const changed = event.target;
+    if (trial && changed.hasAttribute('data-retry')) {
+      try { localStorage.setItem(protectionKey, changed.checked?'on':'off'); }
+      catch { changed.checked=protectionEnabled(); dialog.querySelector('#import-feedback').textContent='无法保存重复保护设置'; }
+      return;
+    }
     const filter = changed.dataset.filter;
     const setting = changed.dataset.setting;
     if (filter) {

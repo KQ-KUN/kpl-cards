@@ -21,13 +21,25 @@ try{
   const data=await page.locator('#team').evaluate(el=>el.toDataURL().split(',')[1]);
   await writeFile(resolve(out,name+'.png'),Buffer.from(data,'base64'));
  };
+ async function captureSeries(state){
+  for(const id of ['ag','fly','ttg']){
+   const el=page.locator('#'+id);
+   await el.locator('p:not(:empty)').waitFor();
+   assert.equal(await el.locator('button').isEnabled(),state==='full');
+   await el.screenshot({path:resolve(out,id+'-'+state+'.png')});
+  }
+ }
+ await captureSeries('locked');
+ await page.evaluate(()=>scrollTo(0,0));
  await exportTeam('locked');
  assert.ok(await page.locator('#share').isDisabled());
  for(const width of [360,390,412,430,1280]){
   for(const p of [page,game]){
    await p.setViewportSize({width,height:844});
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   await p.bringToFront();await p.screenshot({animations:"disabled",path:resolve(out,(p===page?'room':'album')+width+'.png')});
+   await p.bringToFront();
+   if(p===page)await p.screenshot({fullPage:true,path:resolve(out,'full-room'+width+'.png')});
+  await p.screenshot({animations:"disabled",path:resolve(out,(p===page?'room':'album')+width+'.png')});
   }
  }
  await page.setViewportSize({width:390,height:844});
@@ -118,6 +130,19 @@ try{
  await game.waitForSelector('.result-spread [data-print="1"]');
  await page.locator('select').selectOption(id);
  await page.waitForSelector('nav button:nth-child(4)[aria-pressed=true]');
+ await add([2,15,9,10,20,35,36,37,43,44,45]);
+ await page.waitForSelector('#ttg button:enabled');
+ await page.waitForSelector('#fly button:enabled');
+ await page.waitForSelector('#share:enabled');
+ await captureSeries('full');
+ await game.goto(url);
+ for(const enabled of [true,false]){
+  await game.locator('[data-action=settings]').click();
+  const toggle=game.locator('[data-retry]');
+  assert.equal(await toggle.isChecked(),enabled);
+  await toggle.click();
+  await game.reload();
+ }
  assert.deepEqual(errors,[]);
  console.log('PASS 5 widths, locked/partial/full, gallery, persistence, two tabs, frames',frames.length);
 }finally{await browser.close()}

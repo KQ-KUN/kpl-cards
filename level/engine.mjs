@@ -296,13 +296,15 @@ function pickTier(weights, random) {
   return weights.findLastIndex(weight => weight > 0);
 }
 
-export function sampleCard(pack, odds, random) {
+export function sampleCard(pack, odds, random, owned = null) {
   const tier = pickTier(odds, random);
   const pool = pack.pools[tier];
-  return { tier, card: pool[Math.floor(random() * pool.length)] };
+  const first = pool[Math.floor(random() * pool.length)];
+  const retry = pack.id !== 'base' && owned?.(first);
+  return { tier, card: retry ? pool[Math.floor(random() * pool.length)] : first };
 }
 
-export function draw(save, catalog, { packId, count, random = Math.random, id = crypto.randomUUID(), at = Date.now() }) {
+export function draw(save, catalog, { packId, count, protect = false, random = Math.random, id = crypto.randomUUID(), at = Date.now() }) {
   const pack = catalog.packs.get(packId);
   if (!pack || !Number.isSafeInteger(count) || count < 1 || drawStock(count) !== count || save.ledger.some(batch => batch.id === id)) {
     throw new Error('无效抽卡请求');
@@ -314,7 +316,8 @@ export function draw(save, catalog, { packId, count, random = Math.random, id = 
   const { counts, xp } = tally(save, catalog);
   let runningXp = xp;
   const results = Array.from({ length: count }, () => {
-    const { tier, card } = sampleCard(pack, probabilities(catalog, pack, levelFor(runningXp, catalog.rules)), random);
+    const { tier, card } = sampleCard(pack, probabilities(catalog, pack, levelFor(runningXp, catalog.rules)), random,
+      catalog.trial && protect ? candidate => counts.has(candidate.id) : null);
     const copies = (counts.get(card.id) ?? 0) + 1;
     counts.set(card.id, copies);
     runningXp += market ? catalog.rules.market.xpPerCard : catalog.rules.xpPerCard[tier];
