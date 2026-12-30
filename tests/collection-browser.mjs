@@ -33,13 +33,31 @@ try{
  await page.evaluate(()=>scrollTo(0,0));
  await exportTeam('locked');
  assert.ok(await page.locator('#share').isDisabled());
- for(const width of [360,390,412,430,1280]){
+ for(const width of [360,390,412,430,1280,1440]){
   for(const p of [page,game]){
    await p.setViewportSize({width,height:844});
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await p.bringToFront();
+   if(p===page){
+    for(const name of ['ag','fly','ttg']){
+     const canvas=p.locator('#'+name+' canvas');
+     await canvas.click();
+     await p.locator('dialog[open] canvas').waitFor();
+     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+     if(name==='ttg'&&width===390){
+      await p.screenshot({path:resolve(out,'ttg-zoom.png')});
+      await p.locator('#zoom').click();
+      assert.ok(await p.locator('#pan').evaluate(el=>el.scrollWidth<=el.clientWidth));
+     }
+     if(name==='ag')await p.keyboard.press('Escape');
+     else if(name==='fly')await p.goBack();
+     else await p.locator('#close').click();
+     await p.locator('dialog').waitFor({state:'hidden'});
+    }
+    await p.evaluate(()=>scrollTo(0,0));
+   }
    if(p===page)await p.screenshot({fullPage:true,path:resolve(out,'full-room'+width+'.png')});
-  await p.screenshot({animations:"disabled",path:resolve(out,(p===page?'room':'album')+width+'.png')});
+   await p.screenshot({animations:"disabled",path:resolve(out,(p===page?'room':'album')+width+'.png')});
   }
  }
  await page.setViewportSize({width:390,height:844});
@@ -73,6 +91,7 @@ try{
  await page.locator('nav button').nth(3).click();
  await game.waitForSelector('dialog .card-face[data-print="3"]');
  await page.bringToFront();await page.locator('#team').scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>document.querySelector('#face').getContext('2d').getImageData(384,512,1,1).data[3]>0);
  const start=performance.now(),frames=[];
  let added=false;
  while(performance.now()-start<4200){
@@ -137,12 +156,15 @@ try{
  await captureSeries('full');
  await game.goto(url);
  for(const enabled of [true,false]){
+  await game.bringToFront();
+  await game.waitForSelector('[data-action=single]');
   await game.locator('[data-action=settings]').click();
   const toggle=game.locator('[data-retry]');
   assert.equal(await toggle.isChecked(),enabled);
   await toggle.click();
+  assert.equal(await toggle.isChecked(),!enabled);
   await game.reload();
  }
  assert.deepEqual(errors,[]);
- console.log('PASS 5 widths, locked/partial/full, gallery, persistence, two tabs, frames',frames.length);
+ console.log('PASS 6 widths, locked/partial/full, gallery, persistence, two tabs, frames',frames.length);
 }finally{await browser.close()}

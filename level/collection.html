@@ -19,6 +19,16 @@ section p{margin:9px 0;font-size:15px;text-wrap:balance}
 section p span{display:inline-block;margin-inline:4px;white-space:nowrap}
 section button:disabled{display:none!important}
 @media(min-width:740px){body{max-width:680px}}
+section canvas{cursor:zoom-in}
+section canvas:focus-visible{outline:3px solid #176251}
+dialog{width:min(98vw,1200px);border:0;border-radius:14px;padding:10px;background:#f8f7ee;color:inherit}
+dialog::backdrop{background:#17344499}
+dialog header{margin-bottom:8px}
+dialog button{min-width:52px}
+#pan{overflow:auto;max-height:72dvh;overscroll-behavior:contain}
+#pan canvas{width:max(100%,620px);box-shadow:none}
+#pan.wide canvas{width:max(100%,940px)}
+#pan.fit canvas{width:100%}
 </style>
 <header><strong>✦ 赛场卡册　/　典藏室</strong><a href="../level.html?trial=60#album">返回图鉴</a></header>
 <p id="error" role="alert"></p>
@@ -31,4 +41,5 @@ section button:disabled{display:none!important}
 <p id="progress"></p><button id="share" disabled>保存纪念卡</button></section>
 <section id="fly"><h2>Fly · 跨队生涯</h2><canvas width="2400" height="1350" aria-label="Fly · 跨队生涯"></canvas><p></p><button disabled>保存纪念卡</button></section>
 <section id="ttg"><h2>广州 TTG · 战队收藏</h2><canvas width="2400" height="1350" aria-label="广州 TTG · 战队收藏"></canvas><p></p><button disabled>保存纪念卡</button></section>
+<dialog aria-labelledby="title"><header><strong id="title"></strong><button id="zoom">全图</button><button id="close">关闭</button></header><div id="pan" tabindex="0"></div></dialog>
 <script type="module" src="./collection.mjs"></script></html>

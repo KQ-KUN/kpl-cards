@@ -631,6 +631,7 @@ body[data-page="album"] main { width: min(1090px, 100% - 32px); }
 .base-shelf .mini .packet-border img { width: 27px; height: 27px; }
 .market-caption { align-self: start; min-width: 0; padding: 2px 2px 5px; }
 .base-shelf .market-caption { align-self: center; }
+.market-caption .pack-gaps { display:block; font-weight:700; color:#176251; text-wrap:balance; }
 .market-caption h3 { font: 800 clamp(14px, 3.7vw, 16px)/1.22 var(--sans); overflow-wrap: anywhere; }
 .market-caption span { color: #4f5d53; font-size: 14px; }
 .market-actions { display: flex; align-items: end; gap: 4px; }

@@ -4,7 +4,7 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 const {chromium}=createRequire(import.meta.url)(process.env.CARDS_PLAYWRIGHT??'playwright');
 const browser=await chromium.launch({executablePath:process.env.CARDS_CHROMIUM});
 const url=process.env.CARDS_URL??'http://127.0.0.1:4211/cards/';
-const dir='verification/v021';
+const dir=process.env.CARDS_FRAMES||'verification/v021';
 await mkdir(dir,{recursive:true});
 const getSave=page=>page.evaluate(async()=>{
   const {STORE}=await import('./level/engine.mjs');

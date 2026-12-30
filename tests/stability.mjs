@@ -4,7 +4,8 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 const {chromium}=createRequire(import.meta.url)(process.env.CARDS_PLAYWRIGHT??'playwright');
 const browser=await chromium.launch({executablePath:process.env.CARDS_CHROMIUM});
 const url=process.env.CARDS_URL??'http://127.0.0.1:4211/cards/';
-const dir='verification/v021';
+import {settle} from './settle.mjs';
+const dir=process.env.CARDS_FRAMES||'verification/v021';
 await mkdir(dir,{recursive:true});
 const getSave=page=>page.evaluate(async()=>{
   const {STORE}=await import('./level/engine.mjs');
@@ -19,7 +20,7 @@ const getSave=page=>page.evaluate(async()=>{
   });
 });
 try {
-for(const [width,height] of [[390,844],[360,640],[412,915],[430,932],[1440,900]]){
+for(const [width,height] of [[390,844],[360,640],[412,915],[430,932],[1280,800],[1440,900]]){
   if(process.argv[2]&&width!==Number(process.argv[2]))continue;
   const page=await browser.newPage({viewport:{width,height},isMobile:width<600,hasTouch:width<600});
   const issues=[];
@@ -29,7 +30,7 @@ for(const [width,height] of [[390,844],[360,640],[412,915],[430,932],[1440,900]]
   const click=name=>action(name).click();
   const snap=async name=>{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name);
-    await page.screenshot({path:dir+'/'+width+'-'+name+'.png'});
+    await page.screenshot({fullPage:name==='album'||name==='ten',path:dir+'/'+width+'-'+name+'.png'});
   };
   const landed=()=>page.locator('.reveal-stage:not(.is-launching) .turn-front:not([inert])').waitFor();
   await page.goto(url);
@@ -90,7 +91,18 @@ for(const [width,height] of [[390,844],[360,640],[412,915],[430,932],[1440,900]]
   const first=await getSave(page);
   assert.equal(first.ledger.length,3);
   assert.equal(first.ledger.at(-1).rewards.length,1);
+  await settle(page,'.result-spread .card-tile');
+  await page.locator('#toast').waitFor({state:'hidden'});
   await snap('ten');
+  if(width===390){
+    await page.waitForTimeout(600);
+    for(let i=0;i<32;i++){
+      await page.evaluate(()=>scrollBy({top:36,behavior:'instant'}));
+      await page.waitForTimeout(45);
+    }
+    await page.waitForTimeout(1200);
+    assert.ok(await page.evaluate(()=>document.querySelector('.result-spread .card-tile:last-child').getBoundingClientRect().bottom<=document.querySelector('.bottom-nav').getBoundingClientRect().top+1));
+  }
   if(width===390){
     await cdp.send('Page.stopScreencast');
     const list=[];
@@ -103,6 +115,7 @@ for(const [width,height] of [[390,844],[360,640],[412,915],[430,932],[1440,900]]
 
   await page.locator('[data-route=market]').click();
   await snap('market');
+  assert.equal(await page.locator('.pack-gaps').count()>0,url.includes('trial=60'));
   const pack=await action('claim').getAttribute('data-id');
   await click('claim');
   await page.locator('[data-action=choose][data-id="'+pack+'"]').click();
@@ -112,6 +125,7 @@ for(const [width,height] of [[390,844],[360,640],[412,915],[430,932],[1440,900]]
   assert.equal(saved.ledger.at(-1).pack,pack);
   await page.locator('[data-route=album]').click();
   await page.locator('.series summary').first().click();
+  await settle(page,'.series[open] .card-tile');
   await snap('album');
   await page.locator('.series[open] .card-tile').first().click();
   await page.locator('.showcase-export summary').click();

@@ -41,6 +41,12 @@ function tearPose(progress) {
   };
 }
 
+function collectionHint(pack,odds,counts){
+  if(!trial||pack.id==='base'||pack.closed)return '';
+  const {missing,chance}=missingOdds(pack,odds,counts,protectionEnabled());
+  return '<span class="pack-gaps">'+(missing?'缺 '+missing+' 张 · 新卡 '+percent(chance):'已集齐')+'</span>';
+}
+import {missingOdds} from './missing.mjs';
 const protectionKey='kplgame.cards.trial60.retry';
 function protectionEnabled(){
   try { return localStorage.getItem(protectionKey)!=='off'; } catch { return false; }
@@ -336,7 +342,7 @@ function start(catalog,repository) {
     const claim = `<button type="button" data-action="claim" data-id="${id}"${disabled}${available ? ' aria-label="领取一包"' : ''}>${available ? '<span aria-hidden="true">+</span>' : '领取一包'}</button>`;
     return `<article class="market-pack${base ? ' base-shelf' : ''}" data-market-state="${available ? 'owned' : claimable ? 'available' : 'unavailable'}" style="--mini:${esc(theme.theme)};--shelf-ink:${esc(theme.color)}">
       <div class="mini-stage">${packArt(catalog, pack, { mini: true })}</div>
-      <div class="market-caption"><h3>${name}</h3><span>${esc(status)}</span></div>
+      <div class="market-caption"><h3>${name}</h3><span>${esc(status)}</span>${collectionHint(pack,probabilities(catalog,pack,level()),stats.counts)}</div>
       <div class="market-actions">
         ${available ? `<button type="button" data-action="choose" data-id="${id}"${disabled}>去开包 <span aria-hidden="true">›</span></button>` : ''}
         ${claimable && !base ? claim : ''}
@@ -439,9 +445,10 @@ function start(catalog,repository) {
       const odds = probabilities(catalog, pack, level());
       present(`<div class="dialog-content"><h2 id="dialog-title">抽卡概率</h2><p>${esc(pack.name)} · Lv. ${level()}</p>
         <dl class="odds-list">${catalog.rules.tiers.map((tier, i) => `<div><dt>${tier}</dt><dd>${percent(odds[i])}</dd></div>`).join('')}</dl>
-        <p class="feedback">${pack.id === 'base' ? 'N / R / SR / SSR / UR 分别获得 1 / 2 / 4 / 8 / 16 XP。每 10 XP 升一级，基础包掉率随等级提升至 25 级。' : '本包使用固定掉率，每张提供 1 XP。'}</p></div>`, opener);
+        <p class="feedback">${pack.id === 'base' ? 'N / R / SR / SSR / UR 分别获得 1 / 2 / 4 / 8 / 16 XP。每 10 XP 升一级，基础包掉率随等级提升至 25 级。' : '本包使用固定掉率，每张提供 1 XP。'}</p>
+        ${trial?`<p class="feedback">主题包重复保护已${protectionEnabled()?'开启':'关闭'}。开启时，主题包抽到已有卡会在同一稀有度内重抽一次，仍可能重复。基础包不参与。</p>`:''}</div>`, opener);
     } else if (action === 'market-rules') {
-      present(`<div class="dialog-content"><h2 id="dialog-title">领取规则</h2><p>基础包免费不限量。主题包每 ${catalog.rules.market.hours} 小时轮换，每轮可免费领取 ${catalog.rules.market.claims} 包，已领卡包永久保留。每升一级自动开一个宝箱，每逢 5 的倍数级加赠冠军或 FMVP 包。</p><p>主题卡每张提供 ${catalog.rules.market.xpPerCard} XP。空卡池的档位不参与抽取，卡池太小的主题包会暂停上架。</p></div>`, opener);
+      present(`<div class="dialog-content"><h2 id="dialog-title">领取规则</h2>${trial?'<p>新卡概率按当前收藏计算。开启重复保护时，主题包抽到已有卡会在同档重抽一次，仍可能重复。</p>':''}<p>基础包免费不限量。主题包每 ${catalog.rules.market.hours} 小时轮换，每轮可免费领取 ${catalog.rules.market.claims} 包，已领卡包永久保留。每升一级自动开一个宝箱，每逢 5 的倍数级加赠冠军或 FMVP 包。</p><p>主题卡每张提供 ${catalog.rules.market.xpPerCard} XP。空卡池的档位不参与抽取，卡池太小的主题包会暂停上架。</p></div>`, opener);
     } else {
       const last = save.ledger.at(-1);
       present(`<div class="dialog-content"><h2 id="dialog-title">设置与存档</h2>

@@ -98,12 +98,6 @@ async function init(){
  function paint(offset=0){
   if(!image)return;
   printFace(face,image,index,offset);
-  if((counts.get(select.value)??0)<thresholds[index]){
-   const ctx=face.getContext('2d');
-   ctx.save();ctx.fillStyle='#193745';ctx.fillRect(295,940,178,62);
-   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 34px system-ui';
-   ctx.fillText('试印预览',384,984);ctx.restore();
-  }
  }
  function show(i){
   index=i;
@@ -165,3 +159,40 @@ async function init(){
  await refresh();
 }
 init().catch(fail);
+const viewer=$('dialog'),pan=$('#pan'),zoom=$('#zoom');
+function closeViewer(){
+ if(history.state?.cardZoom)history.back();
+ else viewer.close();
+}
+viewer.oncancel=e=>{e.preventDefault();closeViewer()};
+$('#close').onclick=closeViewer;
+window.addEventListener('popstate',()=>viewer.close());
+zoom.onclick=()=>{
+ const fit=pan.classList.toggle('fit');
+ zoom.textContent=fit?'放大':'全图';
+};
+for(const source of document.querySelectorAll('section canvas')){
+ const title=source.getAttribute('aria-label');
+ source.setAttribute('role','button');
+ source.setAttribute('aria-label','放大查看 '+title);
+ source.tabIndex=0;
+ source.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();source.click()}
+ };
+ source.onclick=()=>{
+  if(viewer.open)return;
+  const copy=document.createElement('canvas');
+  copy.width=source.width;copy.height=source.height;
+  copy.getContext('2d').drawImage(source,0,0);
+  copy.setAttribute('aria-label',title);
+  pan.className=source.closest('#ttg')?'wide':'';
+  pan.replaceChildren(copy);
+  $('#title').textContent=source.closest('section').querySelector('h2').textContent.split(' · ')[0];
+  history.pushState({cardZoom:true},'',location.href);
+  viewer.showModal();
+  pan.scrollTo(0,0);
+  zoom.hidden=pan.scrollWidth<=pan.clientWidth;
+  zoom.textContent='全图';
+  pan.focus();
+ };
+}
